@@ -64,7 +64,11 @@ export function CategoryModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-md rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xl dark:border-white/12 dark:bg-slate-900">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="w-full max-w-md rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xl dark:border-white/12 dark:bg-slate-900"
+      >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
             {isEdit ? t.editCategory : t.addCategory}
@@ -72,6 +76,7 @@ export function CategoryModal({
           <button
             type="button"
             onClick={onClose}
+            aria-label={t.cancel}
             className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-slate-200"
           >
             <X className="h-4 w-4" />

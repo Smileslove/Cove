@@ -88,8 +88,8 @@ export const THEME_PRESETS: ThemePreset[] = [
     darkBg: '#09090b',
     lightFallback: '#ffffff',
     darkFallback: '#09090b',
-    swatchLight: 'linear-gradient(135deg, #ffffff 0%, #f4f4f5 100%)',
-    swatchDark: 'linear-gradient(135deg, #18181b 0%, #09090b 100%)',
+    swatchLight: 'linear-gradient(135deg, #ffffff 48%, #d4d4d8 100%)',
+    swatchDark: 'linear-gradient(135deg, #09090b 55%, #27272a 100%)',
   },
 ];
 
