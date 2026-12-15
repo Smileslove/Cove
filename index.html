@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cove</title>
+    <link rel="icon" type="image/svg+xml" href="./icons/cove.svg" />
+    <script>
+      // Zero-flash theme bootstrap before React mounts
+      (function () {
+        try {
+          var raw = localStorage.getItem('cove_boot_theme');
+          if (raw) {
+            var boot = JSON.parse(raw);
+            var mode = boot.mode || 'system';
+            var isDark =
+              mode === 'dark' ||
+              (mode === 'system' &&
+                window.matchMedia('(prefers-color-scheme: dark)').matches);
+            if (isDark) document.documentElement.classList.add('dark');
+            if (boot.bg) {
+              document.documentElement.style.background = boot.bg;
+            }
+          } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.background = '#0b0d12';
+          } else {
+            document.documentElement.style.background = '#f7f7f5';
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="antialiased selection:bg-indigo-500/20 selection:text-indigo-600 dark:selection:text-indigo-300">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
