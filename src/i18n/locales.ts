@@ -1,0 +1,227 @@
+import type { Locale } from '../types';
+
+export interface Dictionary {
+  appName: string;
+  searchPlaceholder: string;
+  addCategory: string;
+  editCategory: string;
+  deleteCategory: string;
+  deleteCategoryConfirm: string;
+  addLink: string;
+  editLink: string;
+  deleteLink: string;
+  categoryTitle: string;
+  categoryTitlePlaceholder: string;
+  categoryIcon: string;
+  linkTitle: string;
+  linkTitlePlaceholder: string;
+  linkUrl: string;
+  linkUrlPlaceholder: string;
+  iconStyle: string;
+  iconTabAuto: string;
+  iconTabLucide: string;
+  iconTabBrand: string;
+  iconTabMonogram: string;
+  iconSearchPlaceholder: string;
+  iconAutoHint: string;
+  iconMonogramLabel: string;
+  iconMonogramPlaceholder: string;
+  iconColorLabel: string;
+  cancel: string;
+  save: string;
+  add: string;
+  delete: string;
+  settings: string;
+  settingsAppearance: string;
+  settingsWallpaper: string;
+  settingsClock: string;
+  settingsSearch: string;
+  settingsLayout: string;
+  settingsData: string;
+  themeMode: string;
+  themeSystem: string;
+  themeLight: string;
+  themeDark: string;
+  themePreset: string;
+  uploadWallpaper: string;
+  removeWallpaper: string;
+  wallpaperHint: string;
+  wallpaperBlur: string;
+  wallpaperScrim: string;
+  cardOpacity: string;
+  showClock: string;
+  use24Hour: string;
+  showDate: string;
+  showSeconds: string;
+  openInNewTab: string;
+  columnsLabel: string;
+  columnsAuto: string;
+  language: string;
+  customEngines: string;
+  addEngine: string;
+  engineName: string;
+  engineTemplate: string;
+  engineTemplateHint: string;
+  exportJson: string;
+  importJson: string;
+  resetDefaults: string;
+  resetConfirm: string;
+  importSuccess: string;
+  importError: string;
+  syncStatusBrowser: string;
+  syncStatusLocal: string;
+  emptyCategory: string;
+  emptyBoard: string;
+  noIconsFound: string;
+}
+
+export const LOCALES: Record<Locale, Dictionary> = {
+  'zh-CN': {
+    appName: 'Cove',
+    searchPlaceholder: '搜索网页…',
+    addCategory: '新建分类',
+    editCategory: '编辑分类',
+    deleteCategory: '删除分类',
+    deleteCategoryConfirm: '确定删除该分类及其中的所有链接吗？',
+    addLink: '添加链接',
+    editLink: '编辑链接',
+    deleteLink: '删除链接',
+    categoryTitle: '分类名称',
+    categoryTitlePlaceholder: '例如：常用工具、前端文档',
+    categoryIcon: '分类图标（可选）',
+    linkTitle: '网站名称',
+    linkTitlePlaceholder: '支持完整长标题，无需刻意缩写',
+    linkUrl: '网址',
+    linkUrlPlaceholder: 'https://example.com',
+    iconStyle: '图标样式',
+    iconTabAuto: '自动抓取',
+    iconTabLucide: '线条图标',
+    iconTabBrand: '品牌图标',
+    iconTabMonogram: '首字母徽章',
+    iconSearchPlaceholder: '搜索图标名称…',
+    iconAutoHint: '自动优先加载网站高清 Favicon，若加载失败则平滑降级为首字母徽章。',
+    iconMonogramLabel: '自定义字符（1-2 字，留空则自动取首字）',
+    iconMonogramPlaceholder: '如：G、设',
+    iconColorLabel: '徽章色调',
+    cancel: '取消',
+    save: '保存',
+    add: '添加',
+    delete: '删除',
+    settings: '设置',
+    settingsAppearance: '主题与外观',
+    settingsWallpaper: '自定义壁纸与质感',
+    settingsClock: '时钟与日期',
+    settingsSearch: '搜索引擎管理',
+    settingsLayout: '布局与行为',
+    settingsData: '数据同步与备份',
+    themeMode: '明暗模式',
+    themeSystem: '跟随系统',
+    themeLight: '浅色',
+    themeDark: '深色',
+    themePreset: '精选主题色',
+    uploadWallpaper: '上传本地壁纸',
+    removeWallpaper: '移除壁纸',
+    wallpaperHint: '壁纸仅保存在本地浏览器 IndexedDB 中，不占用云同步配额，且自动开启毛玻璃保护文字可读性。',
+    wallpaperBlur: '背景模糊度',
+    wallpaperScrim: '暗角遮罩强度',
+    cardOpacity: '卡片不透明度',
+    showClock: '显示时钟',
+    use24Hour: '24 小时制',
+    showDate: '显示日期',
+    showSeconds: '显示秒数',
+    openInNewTab: '在新标签页中打开链接',
+    columnsLabel: '每行列数',
+    columnsAuto: '自适应',
+    language: '界面语言',
+    customEngines: '搜索引擎列表',
+    addEngine: '添加自定义搜索引擎',
+    engineName: '引擎名称',
+    engineTemplate: '搜索 URL 模板（用 %s 表示关键词）',
+    engineTemplateHint: '例如：https://www.zhihu.com/search?q=%s',
+    exportJson: '导出 JSON 备份',
+    importJson: '导入 JSON 备份',
+    resetDefaults: '恢复默认配置',
+    resetConfirm: '确定将所有分类、链接和设置恢复为初始默认状态吗？',
+    importSuccess: '配置导入成功',
+    importError: '导入失败：JSON 文件格式不正确',
+    syncStatusBrowser: '已开启浏览器原生云同步 (chrome.storage.sync)',
+    syncStatusLocal: '本地预览模式（安装为扩展后自动启用云同步）',
+    emptyCategory: '悬停点击 + 添加链接，或将其他链接拖入此处',
+    emptyBoard: '还没有任何分类，点击下方按钮创建第一个分类吧',
+    noIconsFound: '未找到匹配的图标',
+  },
+  'en-US': {
+    appName: 'Cove',
+    searchPlaceholder: 'Search the web…',
+    addCategory: 'New Category',
+    editCategory: 'Edit Category',
+    deleteCategory: 'Delete Category',
+    deleteCategoryConfirm: 'Delete this category and all links inside it?',
+    addLink: 'Add Link',
+    editLink: 'Edit Link',
+    deleteLink: 'Delete Link',
+    categoryTitle: 'Category Name',
+    categoryTitlePlaceholder: 'e.g. Daily Tools, Engineering',
+    categoryIcon: 'Category Icon (optional)',
+    linkTitle: 'Title',
+    linkTitlePlaceholder: 'Full page titles display cleanly without truncation',
+    linkUrl: 'URL',
+    linkUrlPlaceholder: 'https://example.com',
+    iconStyle: 'Icon Style',
+    iconTabAuto: 'Auto Favicon',
+    iconTabLucide: 'Line Icons',
+    iconTabBrand: 'Brand Icons',
+    iconTabMonogram: 'Monogram',
+    iconSearchPlaceholder: 'Search icons…',
+    iconAutoHint: 'Automatically fetches site favicon with graceful fallback to a clean monogram badge.',
+    iconMonogramLabel: 'Custom text (1–2 chars, leave blank for auto)',
+    iconMonogramPlaceholder: 'e.g. G, AI',
+    iconColorLabel: 'Badge Tone',
+    cancel: 'Cancel',
+    save: 'Save',
+    add: 'Add',
+    delete: 'Delete',
+    settings: 'Settings',
+    settingsAppearance: 'Appearance & Theme',
+    settingsWallpaper: 'Custom Wallpaper & Glass',
+    settingsClock: 'Clock & Date',
+    settingsSearch: 'Search Engines',
+    settingsLayout: 'Layout & Behavior',
+    settingsData: 'Sync & Backup',
+    themeMode: 'Color Mode',
+    themeSystem: 'System',
+    themeLight: 'Light',
+    themeDark: 'Dark',
+    themePreset: 'Curated Themes',
+    uploadWallpaper: 'Upload Wallpaper',
+    removeWallpaper: 'Remove',
+    wallpaperHint: 'Stored locally in IndexedDB so it never uses sync quota. Adaptive scrim keeps text crisp.',
+    wallpaperBlur: 'Background Blur',
+    wallpaperScrim: 'Scrim Dimming',
+    cardOpacity: 'Card Opacity',
+    showClock: 'Show Clock',
+    use24Hour: '24-Hour Time',
+    showDate: 'Show Date',
+    showSeconds: 'Show Seconds',
+    openInNewTab: 'Open links in new tab',
+    columnsLabel: 'Columns',
+    columnsAuto: 'Auto',
+    language: 'Language',
+    customEngines: 'Search Engines',
+    addEngine: 'Add Custom Engine',
+    engineName: 'Engine Name',
+    engineTemplate: 'URL Template (use %s for query)',
+    engineTemplateHint: 'e.g. https://en.wikipedia.org/w/index.php?search=%s',
+    exportJson: 'Export JSON',
+    importJson: 'Import JSON',
+    resetDefaults: 'Reset to Defaults',
+    resetConfirm: 'Reset all categories, links, and settings back to defaults?',
+    importSuccess: 'Backup imported successfully',
+    importError: 'Import failed: invalid JSON format',
+    syncStatusBrowser: 'Browser native sync active (chrome.storage.sync)',
+    syncStatusLocal: 'Local preview mode (sync activates when installed as extension)',
+    emptyCategory: 'Hover + to add a link, or drag one here',
+    emptyBoard: 'No categories yet. Create your first category below.',
+    noIconsFound: 'No matching icons found',
+  },
+};
