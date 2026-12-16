@@ -34,6 +34,7 @@ export function PopupApp() {
   const [data, setData] = useState<CoveData>(() => loadCachedCoveDataSync());
   const [url, setUrl] = useState('');
   const [title, setTitle] = useState('');
+  const [shortTitle, setShortTitle] = useState('');
   const [icon, setIcon] = useState<IconSpec>({ type: 'auto' });
   const [spaceId, setSpaceId] = useState<string>('');
   const [targetId, setTargetId] = useState<string>(PINNED_TARGET);
@@ -130,6 +131,7 @@ export function PopupApp() {
     const newLink: LinkItem = {
       id: uid(targetId === PINNED_TARGET ? 'pin' : 'link'),
       title: title.trim(),
+      shortTitle: shortTitle.trim() || undefined,
       url: normalizeUrl(url),
       icon,
     };
@@ -238,6 +240,17 @@ export function PopupApp() {
                 className="w-full rounded-md border border-zinc-200 bg-white py-1.5 pl-8 pr-2.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-500"
               />
             </div>
+
+            {/* Optional Short Title (shown when pinning) */}
+            {targetId === PINNED_TARGET && (
+              <input
+                type="text"
+                value={shortTitle}
+                onChange={(e) => setShortTitle(e.target.value)}
+                placeholder={i18nValue.t.linkShortTitlePlaceholder}
+                className="w-full rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-500"
+              />
+            )}
 
             {/* Space + Destination Custom Select Menus */}
             <div className="grid grid-cols-2 gap-2">

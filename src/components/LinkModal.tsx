@@ -22,6 +22,7 @@ export function LinkModal({
 }: LinkModalProps) {
   const { t } = useI18n();
   const [title, setTitle] = useState('');
+  const [shortTitle, setShortTitle] = useState('');
   const [url, setUrl] = useState('');
   const [icon, setIcon] = useState<IconSpec>({ type: 'auto' });
 
@@ -29,10 +30,12 @@ export function LinkModal({
     if (!open) return;
     if (initialLink) {
       setTitle(initialLink.title);
+      setShortTitle(initialLink.shortTitle ?? '');
       setUrl(initialLink.url);
       setIcon(initialLink.icon);
     } else {
       setTitle('');
+      setShortTitle('');
       setUrl('');
       setIcon({ type: 'auto' });
     }
@@ -55,7 +58,12 @@ export function LinkModal({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!canSubmit) return;
-    onSubmit({ title: title.trim(), url: url.trim(), icon });
+    onSubmit({
+      title: title.trim(),
+      shortTitle: shortTitle.trim() || undefined,
+      url: url.trim(),
+      icon,
+    });
     onClose();
   };
 
@@ -108,6 +116,19 @@ export function LinkModal({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder={t.linkTitlePlaceholder}
+              className="w-full rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-500"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
+              {t.linkShortTitle}
+            </label>
+            <input
+              type="text"
+              value={shortTitle}
+              onChange={(e) => setShortTitle(e.target.value)}
+              placeholder={t.linkShortTitlePlaceholder}
               className="w-full rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-500"
             />
           </div>

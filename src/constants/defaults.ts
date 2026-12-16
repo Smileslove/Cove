@@ -58,6 +58,7 @@ export function createDefaultData(): CoveData {
       columns: 'auto',
       spaceNavPosition: 'center',
       cardStyle: 'card',
+      pinnedStyle: 'compact',
       activeSpaceId: 'space-home',
       clock: {
         show: true,

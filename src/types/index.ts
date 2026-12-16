@@ -6,6 +6,8 @@ export type SpaceNavPosition = 'center' | 'left';
 
 export type CardStyle = 'card' | 'minimal';
 
+export type PinnedStyle = 'compact' | 'icon';
+
 export type FontPresetId = 'system' | 'sans' | 'mono' | 'serif' | 'rounded';
 
 export type ClockStyle = 'minimal' | 'dot-matrix' | 'pixel' | 'segment';
@@ -19,6 +21,7 @@ export type IconSpec =
 export interface LinkItem {
   id: string;
   title: string;
+  shortTitle?: string;
   url: string;
   icon: IconSpec;
 }
@@ -75,6 +78,7 @@ export interface AppSettings {
   columns: 'auto' | 2 | 3 | 4;
   spaceNavPosition: SpaceNavPosition;
   cardStyle: CardStyle;
+  pinnedStyle: PinnedStyle;
   activeSpaceId: string;
   clock: ClockConfig;
   wallpaper: WallpaperConfig;

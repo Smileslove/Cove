@@ -29,6 +29,7 @@ import type {
   ClockStyle,
   CoveData,
   Locale,
+  PinnedStyle,
   SearchEngine,
   SpaceNavPosition,
   ThemeMode,
@@ -569,6 +570,35 @@ export function SettingsModal({
                         onClick={() => onUpdateSettings({ cardStyle: opt.id })}
                         className={`rounded-md py-1.5 text-xs font-medium transition-all ${
                           settings.cardStyle === opt.id
+                            ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
+                            : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <span className="mb-2 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                    {t.pinnedStyleLabel}
+                  </span>
+                  <div className="grid grid-cols-2 gap-1.5 rounded-md bg-zinc-100/90 p-1 dark:bg-zinc-900">
+                    {(
+                      [
+                        { id: 'compact', label: t.pinnedStyleCompact },
+                        { id: 'icon', label: t.pinnedStyleIcon },
+                      ] as { id: PinnedStyle; label: string }[]
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() =>
+                          onUpdateSettings({ pinnedStyle: opt.id })
+                        }
+                        className={`rounded-md py-1.5 text-xs font-medium transition-all ${
+                          settings.pinnedStyle === opt.id
                             ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
                             : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                         }`}

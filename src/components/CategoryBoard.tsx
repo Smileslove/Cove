@@ -17,7 +17,7 @@ import {
 import { FolderPlus } from 'lucide-react';
 import { useState } from 'react';
 import { useI18n } from '../i18n/useI18n';
-import type { CardStyle, Category, LinkItem } from '../types';
+import type { CardStyle, Category, LinkItem, PinnedStyle } from '../types';
 import { CategoryColumn } from './CategoryColumn';
 import { LinkRow } from './LinkRow';
 import {
@@ -34,6 +34,7 @@ interface CategoryBoardProps {
   hasWallpaper: boolean;
   cardOpacity: number;
   cardStyle: CardStyle;
+  pinnedStyle: PinnedStyle;
   isDark: boolean;
   onChangeSpaceContent: (pinned: LinkItem[], categories: Category[]) => void;
   onAddPinned: () => void;
@@ -58,6 +59,7 @@ export function CategoryBoard({
   hasWallpaper,
   cardOpacity,
   cardStyle,
+  pinnedStyle,
   isDark,
   onChangeSpaceContent,
   onAddPinned,
@@ -258,6 +260,7 @@ export function CategoryBoard({
       <div className={pinned.length > 0 || isDraggingLink ? 'mb-5' : ''}>
         <PinnedStrip
           items={pinned}
+          pinnedStyle={pinnedStyle}
           openInNewTab={openInNewTab}
           hasWallpaper={hasWallpaper}
           isDraggingLink={isDraggingLink}
@@ -311,6 +314,7 @@ export function CategoryBoard({
           (activeDrag.containerId === PINNED_CONTAINER_ID ? (
             <PinnedChip
               link={activeDrag.link}
+              pinnedStyle={pinnedStyle}
               openInNewTab={openInNewTab}
               hasWallpaper={hasWallpaper}
               onEdit={() => {}}

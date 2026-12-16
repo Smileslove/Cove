@@ -6,14 +6,17 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Pencil, Pin, Plus } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { useI18n } from '../i18n/useI18n';
-import type { LinkItem } from '../types';
+import type { LinkItem, PinnedStyle } from '../types';
+import { getPinnedDisplayTitle } from '../utils/linkTitle';
 import { LinkIcon } from './LinkIcon';
 
 export const PINNED_CONTAINER_ID = '__pinned__';
 
 interface PinnedChipProps {
   link: LinkItem;
+  pinnedStyle: PinnedStyle;
   openInNewTab: boolean;
   hasWallpaper: boolean;
   onEdit: () => void;
@@ -22,12 +25,16 @@ interface PinnedChipProps {
 
 export function PinnedChip({
   link,
+  pinnedStyle,
   openInNewTab,
   hasWallpaper,
   onEdit,
   isOverlay = false,
 }: PinnedChipProps) {
   const { t } = useI18n();
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const [showTooltip, setShowTooltip] = useState(false);
+
   const {
     attributes,
     listeners,
@@ -50,12 +57,34 @@ export function PinnedChip({
     transition,
   };
 
+  const displayLabel = getPinnedDisplayTitle(link);
+  const isIconOnly = pinnedStyle === 'icon';
+
+  const handleMouseEnter = () => {
+    if (isIconOnly) {
+      setShowTooltip(true);
+      return;
+    }
+    const el = labelRef.current;
+    const isTruncated = Boolean(el && el.scrollWidth > el.clientWidth + 1);
+    const isShortened = displayLabel !== link.title.trim();
+    if (isTruncated || isShortened) {
+      setShowTooltip(true);
+    }
+  };
+
+  const handleMouseLeave = () => {
+    setShowTooltip(false);
+  };
+
   return (
     <div
       ref={setNodeRef}
       style={style}
       {...attributes}
       {...listeners}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
       className={`group/chip relative flex items-center rounded-md border transition-colors duration-150 ${
         isDragging
           ? 'opacity-35'
@@ -70,13 +99,33 @@ export function PinnedChip({
         href={link.url}
         target={openInNewTab ? '_blank' : undefined}
         rel={openInNewTab ? 'noopener noreferrer' : undefined}
-        title={`${link.title}\n${link.url}`}
         draggable={false}
-        className="flex items-center gap-2 py-1.5 pl-2 pr-3 text-xs font-medium focus:outline-none group-hover/chip:pr-6"
+        aria-label={link.title}
+        className={
+          isIconOnly
+            ? 'flex h-9 w-9 items-center justify-center focus:outline-none'
+            : 'flex items-center gap-2 py-1.5 pl-2 pr-3 text-xs font-medium focus:outline-none group-hover/chip:pr-6'
+        }
       >
-        <LinkIcon icon={link.icon} title={link.title} url={link.url} size="sm" />
-        <span className="max-w-[140px] truncate">{link.title}</span>
+        <LinkIcon
+          icon={link.icon}
+          title={link.title}
+          url={link.url}
+          size={isIconOnly ? 'md' : 'sm'}
+        />
+        {!isIconOnly && (
+          <span ref={labelRef} className="max-w-[104px] truncate">
+            {displayLabel}
+          </span>
+        )}
       </a>
+
+      {/* Instant full-title popover */}
+      {!isOverlay && !isDragging && showTooltip && (
+        <div className="pointer-events-none absolute -top-2 left-1/2 z-40 max-w-[280px] -translate-x-1/2 -translate-y-full truncate rounded-md border border-zinc-200 bg-zinc-900 px-2.5 py-1 text-xs font-medium text-zinc-50 shadow-md dark:border-zinc-700 dark:bg-zinc-100 dark:text-zinc-950">
+          {link.title}
+        </div>
+      )}
 
       {!isOverlay && (
         <button
@@ -89,7 +138,11 @@ export function PinnedChip({
           }}
           title={t.editPinned}
           aria-label={t.editPinned}
-          className="absolute right-1 flex h-5 w-5 items-center justify-center rounded text-zinc-400 opacity-0 transition-opacity hover:bg-zinc-100 hover:text-zinc-800 group-hover/chip:opacity-100 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+          className={
+            isIconOnly
+              ? 'absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded border border-zinc-200 bg-white text-zinc-500 opacity-0 shadow-xs transition-opacity hover:text-zinc-900 group-hover/chip:opacity-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300'
+              : 'absolute right-1 flex h-5 w-5 items-center justify-center rounded text-zinc-400 opacity-0 transition-opacity hover:bg-zinc-100 hover:text-zinc-800 group-hover/chip:opacity-100 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
+          }
         >
           <Pencil className="h-2.5 w-2.5" />
         </button>
@@ -100,6 +153,7 @@ export function PinnedChip({
 
 interface PinnedStripProps {
   items: LinkItem[];
+  pinnedStyle: PinnedStyle;
   openInNewTab: boolean;
   hasWallpaper: boolean;
   isDraggingLink: boolean;
@@ -109,6 +163,7 @@ interface PinnedStripProps {
 
 export function PinnedStrip({
   items,
+  pinnedStyle,
   openInNewTab,
   hasWallpaper,
   isDraggingLink,
@@ -151,6 +206,7 @@ export function PinnedStrip({
           <PinnedChip
             key={link.id}
             link={link}
+            pinnedStyle={pinnedStyle}
             openInNewTab={openInNewTab}
             hasWallpaper={hasWallpaper}
             onEdit={() => onEdit(link)}
@@ -177,7 +233,9 @@ export function PinnedStrip({
           onClick={onAdd}
           title={t.addPinned}
           aria-label={t.addPinned}
-          className={`flex h-8 w-8 items-center justify-center rounded-md border border-dashed opacity-0 transition-all focus:opacity-100 group-hover/pinned:opacity-100 ${
+          className={`flex items-center justify-center rounded-md border border-dashed opacity-0 transition-all focus:opacity-100 group-hover/pinned:opacity-100 ${
+            pinnedStyle === 'icon' ? 'h-9 w-9' : 'h-8 w-8'
+          } ${
             hasWallpaper
               ? 'border-white/25 bg-black/25 text-white/75 hover:border-white/50 hover:text-white'
               : 'border-zinc-300 bg-transparent text-zinc-400 hover:border-zinc-500 hover:text-zinc-800 dark:border-zinc-700 dark:text-zinc-500 dark:hover:border-zinc-500 dark:hover:text-zinc-200'

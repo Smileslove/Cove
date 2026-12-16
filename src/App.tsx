@@ -196,6 +196,7 @@ export function App() {
               hasWallpaper={hasWallpaper}
               cardOpacity={settings.wallpaper.cardOpacity}
               cardStyle={settings.cardStyle}
+              pinnedStyle={settings.pinnedStyle}
               isDark={isDark}
               onChangeSpaceContent={setSpaceContent}
               onAddPinned={() =>

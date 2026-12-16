@@ -15,6 +15,8 @@ export interface Dictionary {
   categoryIcon: string;
   linkTitle: string;
   linkTitlePlaceholder: string;
+  linkShortTitle: string;
+  linkShortTitlePlaceholder: string;
   linkUrl: string;
   linkUrlPlaceholder: string;
   iconStyle: string;
@@ -97,6 +99,9 @@ export interface Dictionary {
   cardStyleLabel: string;
   cardStyleCard: string;
   cardStyleMinimal: string;
+  pinnedStyleLabel: string;
+  pinnedStyleCompact: string;
+  pinnedStyleIcon: string;
   addSpace: string;
   editSpace: string;
   deleteSpace: string;
@@ -152,6 +157,8 @@ export const LOCALES: Record<Locale, Dictionary> = {
     categoryIcon: '分类图标（可选）',
     linkTitle: '网站名称',
     linkTitlePlaceholder: '支持完整长标题，无需刻意缩写',
+    linkShortTitle: '简称（可选，置顶时优先显示）',
+    linkShortTitlePlaceholder: '留空则置顶时自动提取短名，如：GitHub、B站',
     linkUrl: '网址',
     linkUrlPlaceholder: 'https://example.com',
     iconStyle: '图标样式',
@@ -234,6 +241,9 @@ export const LOCALES: Record<Locale, Dictionary> = {
     cardStyleLabel: '分组卡片风格',
     cardStyleCard: '轻质感卡片',
     cardStyleMinimal: '无边框极简',
+    pinnedStyleLabel: '置顶区展示样式',
+    pinnedStyleCompact: '图标 + 简称',
+    pinnedStyleIcon: '纯图标',
     addSpace: '新建场景',
     editSpace: '编辑场景',
     deleteSpace: '删除场景',
@@ -287,6 +297,8 @@ export const LOCALES: Record<Locale, Dictionary> = {
     categoryIcon: 'Category Icon (optional)',
     linkTitle: 'Title',
     linkTitlePlaceholder: 'Full page titles display cleanly without truncation',
+    linkShortTitle: 'Short Name (optional, used when pinned)',
+    linkShortTitlePlaceholder: 'Leave blank to auto-shorten when pinned',
     linkUrl: 'URL',
     linkUrlPlaceholder: 'https://example.com',
     iconStyle: 'Icon Style',
@@ -369,6 +381,9 @@ export const LOCALES: Record<Locale, Dictionary> = {
     cardStyleLabel: 'Group Surface Style',
     cardStyleCard: 'Soft Cards',
     cardStyleMinimal: 'Borderless Minimal',
+    pinnedStyleLabel: 'Pinned Strip Style',
+    pinnedStyleCompact: 'Icon + Short Name',
+    pinnedStyleIcon: 'Icon Only',
     addSpace: 'New Space',
     editSpace: 'Edit Space',
     deleteSpace: 'Delete Space',
