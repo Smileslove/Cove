@@ -8,6 +8,8 @@ export type CardStyle = 'card' | 'minimal';
 
 export type FontPresetId = 'system' | 'sans' | 'mono' | 'serif' | 'rounded';
 
+export type ClockStyle = 'minimal' | 'dot-matrix' | 'pixel' | 'segment';
+
 export type IconSpec =
   | { type: 'auto' }
   | { type: 'lucide'; name: string; color?: string }
@@ -54,9 +56,13 @@ export interface WallpaperConfig {
 
 export interface ClockConfig {
   show: boolean;
+  style: ClockStyle;
   use24Hour: boolean;
   showDate: boolean;
   showSeconds: boolean;
+  useCustomFont: boolean;
+  fontPreset: FontPresetId;
+  customFont: string;
 }
 
 export interface AppSettings {

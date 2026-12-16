@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { THEME_PRESETS } from '../constants/themes';
+import { ClockDisplay } from './ClockHeader';
 import { FontSelect } from './FontSelect';
 import { useI18n } from '../i18n/useI18n';
 import { exportCoveBackup, validateBackupJson } from '../storage/backup';
@@ -25,6 +26,7 @@ import { hasChromeSync } from '../storage/syncStorage';
 import type {
   AppSettings,
   CardStyle,
+  ClockStyle,
   CoveData,
   Locale,
   SearchEngine,
@@ -178,18 +180,12 @@ export function SettingsModal({
     { id: 4, label: '4' },
   ];
 
-  const now = new Date();
-  const previewTime = now.toLocaleTimeString(locale, {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: settings.clock.showSeconds ? '2-digit' : undefined,
-    hour12: !settings.clock.use24Hour,
-  });
-  const previewDate = now.toLocaleDateString(locale, {
-    month: 'long',
-    day: 'numeric',
-    weekday: 'long',
-  });
+  const clockStyles: { id: ClockStyle; label: string }[] = [
+    { id: 'minimal', label: t.clockStyleMinimal },
+    { id: 'dot-matrix', label: t.clockStyleDotMatrix },
+    { id: 'pixel', label: t.clockStylePixel },
+    { id: 'segment', label: t.clockStyleSegment },
+  ];
 
   return (
     <div
@@ -648,28 +644,53 @@ export function SettingsModal({
             {activeTab === 'clock' && (
               <div className="space-y-5">
                 {/* Live Mini Clock Preview */}
-                <div className="flex flex-col items-center justify-center rounded-lg border border-zinc-200/70 bg-slate-50/75 py-6 dark:border-white/10 dark:bg-white/[0.03]">
+                <div className="flex min-h-[108px] flex-col items-center justify-center rounded-lg border border-zinc-200/80 bg-zinc-50/80 py-5 dark:border-zinc-800 dark:bg-zinc-950/60">
                   {settings.clock.show ? (
-                    <>
-                      <span className="text-4xl font-extralight tracking-[-0.04em] text-slate-900 tabular-nums dark:text-white">
-                        {previewTime}
-                      </span>
-                      {settings.clock.showDate && (
-                        <span className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                          {previewDate}
-                        </span>
-                      )}
-                    </>
+                    <ClockDisplay
+                      clock={settings.clock}
+                      locale={locale}
+                      hasWallpaper={false}
+                      size="sm"
+                    />
                   ) : (
-                    <span className="text-xs text-slate-400">
-                      {t.showClock}: Off
+                    <span className="font-mono text-xs text-zinc-400">
+                      {t.showClock}: OFF
                     </span>
                   )}
                 </div>
 
-                <div className="divide-y divide-slate-200/70 rounded-lg border border-zinc-200/70 bg-slate-50/50 dark:divide-white/[0.06] dark:border-white/10 dark:bg-white/[0.025]">
+                {/* Clock Style Selector */}
+                {settings.clock.show && (
+                  <div>
+                    <span className="mb-2 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                      {t.clockStyleLabel}
+                    </span>
+                    <div className="grid grid-cols-2 gap-1.5 rounded-md bg-zinc-100/90 p-1 sm:grid-cols-4 dark:bg-zinc-900">
+                      {clockStyles.map((st) => (
+                        <button
+                          key={st.id}
+                          type="button"
+                          onClick={() =>
+                            onUpdateSettings({
+                              clock: { ...settings.clock, style: st.id },
+                            })
+                          }
+                          className={`rounded-md py-1.5 text-xs font-medium transition-all ${
+                            settings.clock.style === st.id
+                              ? 'bg-white text-zinc-900 shadow-xs dark:bg-zinc-800 dark:text-white'
+                              : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200'
+                          }`}
+                        >
+                          {st.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="divide-y divide-zinc-200/70 rounded-lg border border-zinc-200/70 bg-zinc-50/50 dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-950/40">
                   <div className="flex items-center justify-between px-4 py-3">
-                    <span className="text-xs font-medium text-slate-700 dark:text-slate-200">
+                    <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
                       {t.showClock}
                     </span>
                     <Toggle
@@ -684,7 +705,7 @@ export function SettingsModal({
                   {settings.clock.show && (
                     <>
                       <div className="flex items-center justify-between px-4 py-3">
-                        <span className="text-xs text-slate-600 dark:text-slate-300">
+                        <span className="text-xs text-zinc-600 dark:text-zinc-300">
                           {t.use24Hour}
                         </span>
                         <Toggle
@@ -697,7 +718,7 @@ export function SettingsModal({
                         />
                       </div>
                       <div className="flex items-center justify-between px-4 py-3">
-                        <span className="text-xs text-slate-600 dark:text-slate-300">
+                        <span className="text-xs text-zinc-600 dark:text-zinc-300">
                           {t.showDate}
                         </span>
                         <Toggle
@@ -710,7 +731,7 @@ export function SettingsModal({
                         />
                       </div>
                       <div className="flex items-center justify-between px-4 py-3">
-                        <span className="text-xs text-slate-600 dark:text-slate-300">
+                        <span className="text-xs text-zinc-600 dark:text-zinc-300">
                           {t.showSeconds}
                         </span>
                         <Toggle
@@ -722,9 +743,48 @@ export function SettingsModal({
                           }
                         />
                       </div>
+                      <div className="flex items-center justify-between px-4 py-3">
+                        <span className="text-xs text-zinc-600 dark:text-zinc-300">
+                          {t.clockCustomFontToggle}
+                        </span>
+                        <Toggle
+                          checked={settings.clock.useCustomFont}
+                          onChange={(v) =>
+                            onUpdateSettings({
+                              clock: { ...settings.clock, useCustomFont: v },
+                            })
+                          }
+                        />
+                      </div>
                     </>
                   )}
                 </div>
+
+                {/* Independent Clock & Date Font Dropdown */}
+                {settings.clock.show && settings.clock.useCustomFont && (
+                  <div className="space-y-2">
+                    <span className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                      {t.clockCustomFontLabel}
+                    </span>
+                    <FontSelect
+                      fontPreset={settings.clock.fontPreset}
+                      customFont={settings.clock.customFont}
+                      onChange={(patch) =>
+                        onUpdateSettings({
+                          clock: {
+                            ...settings.clock,
+                            ...(patch.fontPreset !== undefined
+                              ? { fontPreset: patch.fontPreset }
+                              : {}),
+                            ...(patch.customFont !== undefined
+                              ? { customFont: patch.customFont }
+                              : {}),
+                          },
+                        })
+                      }
+                    />
+                  </div>
+                )}
               </div>
             )}
 
