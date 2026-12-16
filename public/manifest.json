@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Cove — Minimalist New Tab",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A calm, minimalist, open-source new tab launcher with multi-column categories and clean icon customization.",
   "chrome_url_overrides": {
     "newtab": "index.html"
