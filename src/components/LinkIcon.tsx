@@ -77,6 +77,8 @@ export function LinkIcon({ icon, title, url, size = 'md' }: LinkIconProps) {
   const boxClass =
     size === 'sm' ? 'h-6 w-6 rounded-md' : 'h-7 w-7 rounded-lg';
   const glyphClass = size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4';
+  const surfaceRing =
+    'bg-white shadow-[0_1px_2px_rgba(15,23,42,0.06)] ring-1 ring-slate-900/[0.06] dark:bg-white/[0.07] dark:shadow-none dark:ring-white/[0.08]';
 
   if (icon.type === 'brand') {
     const brand = BRAND_ICON_MAP[icon.slug];
@@ -84,7 +86,7 @@ export function LinkIcon({ icon, title, url, size = 'md' }: LinkIconProps) {
       const darkBrand = isVeryDarkHex(brand.hex);
       return (
         <span
-          className={`flex shrink-0 items-center justify-center ${boxClass} bg-slate-900/[0.045] dark:bg-white/[0.07]`}
+          className={`flex shrink-0 items-center justify-center ${boxClass} ${surfaceRing}`}
         >
           <svg
             viewBox="0 0 24 24"
@@ -131,7 +133,7 @@ export function LinkIcon({ icon, title, url, size = 'md' }: LinkIconProps) {
   if (icon.type === 'auto' && faviconUrl && !imgFailed) {
     return (
       <span
-        className={`flex shrink-0 items-center justify-center overflow-hidden ${boxClass} bg-slate-900/[0.04] dark:bg-white/[0.06]`}
+        className={`flex shrink-0 items-center justify-center overflow-hidden ${boxClass} ${surfaceRing}`}
       >
         <img
           src={faviconUrl}

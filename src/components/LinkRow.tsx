@@ -66,12 +66,12 @@ export function LinkRow({
       {...listeners}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className={`group/row relative flex h-10 items-center rounded-xl px-2.5 transition-colors ${
+      className={`group/row relative flex h-9 items-center rounded-xl px-2 transition-all duration-150 ${
         isDragging
           ? 'opacity-35'
           : isOverlay
             ? 'border border-indigo-400/40 bg-white/95 shadow-lg backdrop-blur-xl dark:bg-slate-900/95'
-            : 'hover:bg-slate-900/[0.045] dark:hover:bg-white/[0.07]'
+            : 'hover:bg-slate-900/[0.04] dark:hover:bg-white/[0.07]'
       }`}
     >
       <a

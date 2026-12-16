@@ -144,7 +144,7 @@ export function App() {
 
         {/* Main Canvas */}
         <main
-          className={`mx-auto flex min-h-screen w-full max-w-6xl flex-col px-5 pb-16 pt-16 sm:px-8 sm:pt-20 ${
+          className={`mx-auto flex min-h-screen w-full max-w-7xl flex-col px-5 pb-14 pt-10 sm:px-8 sm:pt-12 ${
             isLeftRail ? 'md:pl-24' : ''
           }`}
         >
@@ -156,7 +156,7 @@ export function App() {
           />
 
           {/* Search Bar */}
-          <div className={settings.clock.show ? 'mt-7' : 'mt-6'}>
+          <div className={settings.clock.show ? 'mt-5' : 'mt-4'}>
             <SearchBar
               engines={searchEngines}
               activeEngineId={settings.activeSearchEngineId}
@@ -169,7 +169,7 @@ export function App() {
 
           {/* Centered SpaceNav when position === 'center' */}
           {!isLeftRail && (
-            <div className="mt-5">
+            <div className="mt-4">
               <SpaceNav
                 spaces={spaces}
                 activeSpaceId={activeSpace.id}
@@ -184,7 +184,7 @@ export function App() {
 
           {/* Ungrouped Pinned Quick Strip */}
           {activeSpace.pinned.length > 0 && (
-            <div className="mt-5">
+            <div className="mt-3.5">
               <PinnedStrip
                 items={activeSpace.pinned}
                 openInNewTab={settings.openInNewTab}
@@ -210,7 +210,7 @@ export function App() {
           )}
 
           {/* Multi-Column Categorized Links */}
-          <div className="mt-8 w-full">
+          <div className="mt-6 w-full">
             <CategoryBoard
               categories={activeSpace.categories}
               columns={settings.columns}

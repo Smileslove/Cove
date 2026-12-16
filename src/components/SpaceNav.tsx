@@ -47,11 +47,13 @@ export function SpaceNav({
                 onDoubleClick={() => onEdit(sp)}
                 className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-all ${
                   active
-                    ? 'bg-indigo-600 text-white shadow-xs'
+                    ? hasWallpaper
+                      ? 'bg-white text-slate-900 shadow-xs group-hover/item:pr-7'
+                      : 'bg-slate-900 text-white shadow-xs group-hover/item:pr-7 dark:bg-white dark:text-slate-950'
                     : hasWallpaper
                       ? 'text-white/80 hover:bg-white/12 hover:text-white'
                       : 'text-slate-600 hover:bg-slate-900/5 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/8 dark:hover:text-white'
-                } ${active ? 'pr-7' : ''}`}
+                }`}
               >
                 {IconComp && (
                   <IconComp className="h-3.5 w-3.5 shrink-0" strokeWidth={1.9} />
@@ -68,7 +70,11 @@ export function SpaceNav({
                   }}
                   title={t.editSpace}
                   aria-label={t.editSpace}
-                  className="absolute right-1.5 flex h-5 w-5 items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/20 hover:text-white"
+                  className={`absolute right-1.5 flex h-5 w-5 items-center justify-center rounded-full opacity-0 transition-opacity group-hover/item:opacity-100 ${
+                    hasWallpaper
+                      ? 'text-slate-500 hover:bg-slate-900/10 hover:text-slate-900'
+                      : 'text-white/75 hover:bg-white/20 hover:text-white dark:text-slate-500 dark:hover:bg-slate-900/10 dark:hover:text-slate-900'
+                  }`}
                 >
                   <Pencil className="h-2.5 w-2.5" />
                 </button>
@@ -128,7 +134,9 @@ export function SpaceNav({
                   title={sp.title}
                   className={`flex w-12 flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[11px] font-medium transition-all ${
                     active
-                      ? 'bg-indigo-600 text-white shadow-xs'
+                      ? hasWallpaper
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-950'
                       : hasWallpaper
                         ? 'text-white/75 hover:bg-white/12 hover:text-white'
                         : 'text-slate-500 hover:bg-slate-900/5 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/8 dark:hover:text-white'
