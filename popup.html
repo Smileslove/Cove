@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Save to Cove</title>
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('cove_boot_theme');
+          if (raw) {
+            var boot = JSON.parse(raw);
+            var mode = boot.mode || 'system';
+            var isDark =
+              mode === 'dark' ||
+              (mode === 'system' &&
+                window.matchMedia('(prefers-color-scheme: dark)').matches);
+            if (isDark) document.documentElement.classList.add('dark');
+            if (boot.font) {
+              document.documentElement.style.setProperty('--cove-font', boot.font);
+            }
+          } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="w-[360px] bg-white text-zinc-900 antialiased dark:bg-[#111113] dark:text-zinc-100">
+    <div id="root"></div>
+    <script type="module" src="/src/popup.tsx"></script>
+  </body>
+</html>

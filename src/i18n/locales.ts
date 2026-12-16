@@ -126,6 +126,13 @@ export interface Dictionary {
   emptyCategory: string;
   emptyBoard: string;
   noIconsFound: string;
+  popupTitle: string;
+  popupSpaceLabel: string;
+  popupTargetLabel: string;
+  popupTargetPinned: string;
+  popupAlreadySaved: string;
+  popupSaveButton: string;
+  popupSavedSuccess: string;
 }
 
 export const LOCALES: Record<Locale, Dictionary> = {
@@ -255,6 +262,13 @@ export const LOCALES: Record<Locale, Dictionary> = {
     emptyCategory: '悬停点击 + 添加链接，或将其他链接拖入此处',
     emptyBoard: '还没有任何分类，点击下方按钮创建第一个分类吧',
     noIconsFound: '未找到匹配的图标',
+    popupTitle: '快速收藏到 Cove',
+    popupSpaceLabel: '目标场景',
+    popupTargetLabel: '保存到',
+    popupTargetPinned: '顶部置顶区（不分组）',
+    popupAlreadySaved: '该网址已存在于',
+    popupSaveButton: '保存到 Cove',
+    popupSavedSuccess: '已保存到 Cove',
   },
   'en-US': {
     appName: 'Cove',
@@ -382,5 +396,12 @@ export const LOCALES: Record<Locale, Dictionary> = {
     emptyCategory: 'Hover + to add a link, or drag one here',
     emptyBoard: 'No categories yet. Create your first category below.',
     noIconsFound: 'No matching icons found',
+    popupTitle: 'Save to Cove',
+    popupSpaceLabel: 'Space',
+    popupTargetLabel: 'Destination',
+    popupTargetPinned: 'Top Pinned Strip (Ungrouped)',
+    popupAlreadySaved: 'Already saved in',
+    popupSaveButton: 'Save to Cove',
+    popupSavedSuccess: 'Saved to Cove',
   },
 };
