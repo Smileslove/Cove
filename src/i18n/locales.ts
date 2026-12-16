@@ -58,6 +58,13 @@ export interface Dictionary {
   customFontLabel: string;
   customFontPlaceholder: string;
   customFontHint: string;
+  detectLocalFonts: string;
+  detectingFonts: string;
+  localFontsLoaded: string;
+  localFontsUnsupported: string;
+  localFontsDenied: string;
+  searchLocalFontsPlaceholder: string;
+  clearCustomFont: string;
   uploadWallpaper: string;
   removeWallpaper: string;
   wallpaperHint: string;
@@ -164,9 +171,16 @@ export const LOCALES: Record<Locale, Dictionary> = {
     themeDark: '深色',
     themePreset: '精选主题色',
     fontPresetLabel: '界面字体',
-    customFontLabel: '自定义本机字体（可选）',
-    customFontPlaceholder: '如：霞鹜文楷, Geist, Maple Mono, MiSans',
-    customFontHint: '直接输入系统已安装的字体名称（多个用逗号分隔），实时生效且零网络延迟。',
+    customFontLabel: '本机自定义字体（可选）',
+    customFontPlaceholder: '输入字体名，或点击右侧检测本机字体',
+    customFontHint: 'Chrome / Edge / Arc 支持一键读取本机字体列表；也可手动输入任意系统字体名。',
+    detectLocalFonts: '检测本机字体',
+    detectingFonts: '读取中…',
+    localFontsLoaded: '已读取本机字体',
+    localFontsUnsupported: '当前浏览器不支持自动读取本机字体，请手动输入字体名。',
+    localFontsDenied: '未授予读取本机字体权限，你仍可手动输入字体名。',
+    searchLocalFontsPlaceholder: '搜索本机字体…',
+    clearCustomFont: '清除',
     uploadWallpaper: '上传本地壁纸',
     removeWallpaper: '移除壁纸',
     wallpaperHint: '壁纸仅保存在本地浏览器 IndexedDB 中，不占用云同步配额，且自动开启毛玻璃保护文字可读性。',
@@ -272,8 +286,15 @@ export const LOCALES: Record<Locale, Dictionary> = {
     themePreset: 'Curated Themes',
     fontPresetLabel: 'Typography',
     customFontLabel: 'Custom Local Font (optional)',
-    customFontPlaceholder: 'e.g. Geist, JetBrains Mono, LXGW WenKai',
-    customFontHint: 'Enter any locally installed font family (comma-separated). Applies instantly with zero network requests.',
+    customFontPlaceholder: 'Type a font name or detect local fonts',
+    customFontHint: 'Chrome / Edge / Arc can detect installed fonts directly; manual input works everywhere.',
+    detectLocalFonts: 'Detect Local Fonts',
+    detectingFonts: 'Loading…',
+    localFontsLoaded: 'local fonts found',
+    localFontsUnsupported: 'Your browser does not support Local Font Access; please type the font name manually.',
+    localFontsDenied: 'Font permission denied. You can still type a font name manually.',
+    searchLocalFontsPlaceholder: 'Filter local fonts…',
+    clearCustomFont: 'Clear',
     uploadWallpaper: 'Upload Wallpaper',
     removeWallpaper: 'Remove',
     wallpaperHint: 'Stored locally in IndexedDB so it never uses sync quota. Adaptive scrim keeps text crisp.',
