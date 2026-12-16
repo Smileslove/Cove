@@ -6,8 +6,8 @@
   body,
   #root {
     min-height: 100%;
-    font-family:
-      "Inter",
+    font-family: var(
+      --cove-font,
       -apple-system,
       BlinkMacSystemFont,
       "SF Pro Text",
@@ -15,7 +15,8 @@
       "Hiragino Sans GB",
       "Microsoft YaHei",
       system-ui,
-      sans-serif;
+      sans-serif
+    );
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }

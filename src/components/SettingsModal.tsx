@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { FONT_PRESETS } from '../constants/fonts';
 import { THEME_PRESETS } from '../constants/themes';
 import { useI18n } from '../i18n/useI18n';
 import { exportCoveBackup, validateBackupJson } from '../storage/backup';
@@ -334,6 +335,60 @@ export function SettingsModal({
                         </button>
                       );
                     })}
+                  </div>
+                </div>
+
+                {/* Typography / Font Selector */}
+                <div className="space-y-3 border-t border-zinc-200/80 pt-5 dark:border-zinc-800">
+                  <span className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                    {t.fontPresetLabel}
+                  </span>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {FONT_PRESETS.map((fp) => {
+                      const selected = settings.fontPreset === fp.id;
+                      return (
+                        <button
+                          key={fp.id}
+                          type="button"
+                          onClick={() =>
+                            onUpdateSettings({ fontPreset: fp.id })
+                          }
+                          className={`flex flex-col items-start rounded-lg border px-3 py-2 text-left transition-colors ${
+                            selected
+                              ? 'border-zinc-900 bg-zinc-50 dark:border-zinc-100 dark:bg-zinc-900'
+                              : 'border-zinc-200 hover:border-zinc-400 dark:border-zinc-800 dark:hover:border-zinc-600'
+                          }`}
+                        >
+                          <span
+                            className="text-sm font-medium text-zinc-900 dark:text-zinc-100"
+                            style={{ fontFamily: fp.family }}
+                          >
+                            {fp.sample}
+                          </span>
+                          <span className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                            {locale === 'zh-CN' ? fp.nameZh : fp.nameEn}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                      {t.customFontLabel}
+                    </label>
+                    <input
+                      type="text"
+                      value={settings.customFont}
+                      onChange={(e) =>
+                        onUpdateSettings({ customFont: e.target.value })
+                      }
+                      placeholder={t.customFontPlaceholder}
+                      className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-500"
+                    />
+                    <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-400 dark:text-zinc-500">
+                      {t.customFontHint}
+                    </p>
                   </div>
                 </div>
               </div>

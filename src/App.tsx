@@ -46,7 +46,12 @@ export function App() {
   } = useCoveStore();
 
   const { settings, searchEngines, spaces } = data;
-  const { isDark, preset } = useTheme(settings.themeMode, settings.themePresetId);
+  const { isDark, preset } = useTheme(
+    settings.themeMode,
+    settings.themePresetId,
+    settings.fontPreset,
+    settings.customFont
+  );
   const hasWallpaper = settings.wallpaper.enabled && Boolean(wallpaperUrl);
   const isLeftRail = settings.spaceNavPosition === 'left';
 

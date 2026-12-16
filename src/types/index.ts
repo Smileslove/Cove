@@ -6,6 +6,8 @@ export type SpaceNavPosition = 'center' | 'left';
 
 export type CardStyle = 'card' | 'minimal';
 
+export type FontPresetId = 'system' | 'sans' | 'mono' | 'serif' | 'rounded';
+
 export type IconSpec =
   | { type: 'auto' }
   | { type: 'lucide'; name: string; color?: string }
@@ -61,6 +63,8 @@ export interface AppSettings {
   locale: Locale;
   themeMode: ThemeMode;
   themePresetId: string;
+  fontPreset: FontPresetId;
+  customFont: string;
   openInNewTab: boolean;
   columns: 'auto' | 2 | 3 | 4;
   spaceNavPosition: SpaceNavPosition;

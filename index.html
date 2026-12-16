@@ -21,6 +21,9 @@
             if (boot.bg) {
               document.documentElement.style.background = boot.bg;
             }
+            if (boot.font) {
+              document.documentElement.style.setProperty('--cove-font', boot.font);
+            }
           } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
             document.documentElement.classList.add('dark');
             document.documentElement.style.background = '#0b0d12';

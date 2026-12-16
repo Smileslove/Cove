@@ -54,6 +54,10 @@ export interface Dictionary {
   themeLight: string;
   themeDark: string;
   themePreset: string;
+  fontPresetLabel: string;
+  customFontLabel: string;
+  customFontPlaceholder: string;
+  customFontHint: string;
   uploadWallpaper: string;
   removeWallpaper: string;
   wallpaperHint: string;
@@ -159,6 +163,10 @@ export const LOCALES: Record<Locale, Dictionary> = {
     themeLight: '浅色',
     themeDark: '深色',
     themePreset: '精选主题色',
+    fontPresetLabel: '界面字体',
+    customFontLabel: '自定义本机字体（可选）',
+    customFontPlaceholder: '如：霞鹜文楷, Geist, Maple Mono, MiSans',
+    customFontHint: '直接输入系统已安装的字体名称（多个用逗号分隔），实时生效且零网络延迟。',
     uploadWallpaper: '上传本地壁纸',
     removeWallpaper: '移除壁纸',
     wallpaperHint: '壁纸仅保存在本地浏览器 IndexedDB 中，不占用云同步配额，且自动开启毛玻璃保护文字可读性。',
@@ -262,6 +270,10 @@ export const LOCALES: Record<Locale, Dictionary> = {
     themeLight: 'Light',
     themeDark: 'Dark',
     themePreset: 'Curated Themes',
+    fontPresetLabel: 'Typography',
+    customFontLabel: 'Custom Local Font (optional)',
+    customFontPlaceholder: 'e.g. Geist, JetBrains Mono, LXGW WenKai',
+    customFontHint: 'Enter any locally installed font family (comma-separated). Applies instantly with zero network requests.',
     uploadWallpaper: 'Upload Wallpaper',
     removeWallpaper: 'Remove',
     wallpaperHint: 'Stored locally in IndexedDB so it never uses sync quota. Adaptive scrim keeps text crisp.',

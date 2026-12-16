@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react';
+import { resolveFontFamily } from '../constants/fonts';
 import { getThemePreset } from '../constants/themes';
-import type { ThemeMode } from '../types';
+import type { FontPresetId, ThemeMode } from '../types';
 
 function getSystemPrefersDark(): boolean {
   if (typeof window === 'undefined') return false;
   return window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
-export function useTheme(mode: ThemeMode, presetId: string) {
+export function useTheme(
+  mode: ThemeMode,
+  presetId: string,
+  fontPreset: FontPresetId = 'system',
+  customFont = ''
+) {
   const [systemDark, setSystemDark] = useState(getSystemPrefersDark);
 
   useEffect(() => {
@@ -19,22 +25,24 @@ export function useTheme(mode: ThemeMode, presetId: string) {
 
   const isDark = mode === 'dark' || (mode === 'system' && systemDark);
   const preset = getThemePreset(presetId);
+  const fontFamily = resolveFontFamily(fontPreset, customFont);
 
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('dark', isDark);
     const fallback = isDark ? preset.darkFallback : preset.lightFallback;
     root.style.background = fallback;
+    root.style.setProperty('--cove-font', fontFamily);
 
     try {
       localStorage.setItem(
         'cove_boot_theme',
-        JSON.stringify({ mode, bg: fallback })
+        JSON.stringify({ mode, bg: fallback, font: fontFamily })
       );
     } catch {
       // ignore
     }
-  }, [isDark, mode, preset]);
+  }, [isDark, mode, preset, fontFamily]);
 
   return { isDark, preset };
 }

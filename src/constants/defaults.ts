@@ -52,6 +52,8 @@ export function createDefaultData(): CoveData {
       locale,
       themeMode: 'system',
       themePresetId: 'alabaster',
+      fontPreset: 'system',
+      customFont: '',
       openInNewTab: false,
       columns: 'auto',
       spaceNavPosition: 'center',
