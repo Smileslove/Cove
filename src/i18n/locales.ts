@@ -65,6 +65,12 @@ export interface Dictionary {
   localFontsDenied: string;
   searchLocalFontsPlaceholder: string;
   clearCustomFont: string;
+  fontGroupBuiltin: string;
+  fontGroupLocal: string;
+  fontTagMono: string;
+  fontFilterAll: string;
+  fontFilterMono: string;
+  fontCustomApply: string;
   uploadWallpaper: string;
   removeWallpaper: string;
   wallpaperHint: string;
@@ -179,8 +185,14 @@ export const LOCALES: Record<Locale, Dictionary> = {
     localFontsLoaded: '已读取本机字体',
     localFontsUnsupported: '当前浏览器不支持自动读取本机字体，请手动输入字体名。',
     localFontsDenied: '未授予读取本机字体权限，你仍可手动输入字体名。',
-    searchLocalFontsPlaceholder: '搜索本机字体…',
+    searchLocalFontsPlaceholder: '搜索字体或输入字体名回车…',
     clearCustomFont: '清除',
+    fontGroupBuiltin: '内置预设',
+    fontGroupLocal: '本机字体',
+    fontTagMono: '等宽',
+    fontFilterAll: '全部',
+    fontFilterMono: '仅等宽',
+    fontCustomApply: '使用自定义字体',
     uploadWallpaper: '上传本地壁纸',
     removeWallpaper: '移除壁纸',
     wallpaperHint: '壁纸仅保存在本地浏览器 IndexedDB 中，不占用云同步配额，且自动开启毛玻璃保护文字可读性。',
@@ -293,8 +305,14 @@ export const LOCALES: Record<Locale, Dictionary> = {
     localFontsLoaded: 'local fonts found',
     localFontsUnsupported: 'Your browser does not support Local Font Access; please type the font name manually.',
     localFontsDenied: 'Font permission denied. You can still type a font name manually.',
-    searchLocalFontsPlaceholder: 'Filter local fonts…',
+    searchLocalFontsPlaceholder: 'Search or type font name + Enter…',
     clearCustomFont: 'Clear',
+    fontGroupBuiltin: 'Built-in Presets',
+    fontGroupLocal: 'Local Fonts',
+    fontTagMono: 'Mono',
+    fontFilterAll: 'All',
+    fontFilterMono: 'Mono',
+    fontCustomApply: 'Use custom font',
     uploadWallpaper: 'Upload Wallpaper',
     removeWallpaper: 'Remove',
     wallpaperHint: 'Stored locally in IndexedDB so it never uses sync quota. Adaptive scrim keeps text crisp.',

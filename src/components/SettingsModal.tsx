@@ -17,8 +17,8 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { FONT_PRESETS } from '../constants/fonts';
 import { THEME_PRESETS } from '../constants/themes';
+import { FontSelect } from './FontSelect';
 import { useI18n } from '../i18n/useI18n';
 import { exportCoveBackup, validateBackupJson } from '../storage/backup';
 import { hasChromeSync } from '../storage/syncStorage';
@@ -103,10 +103,6 @@ export function SettingsModal({
   const [activeTab, setActiveTab] = useState<SettingsTab>('appearance');
   const [newEngineName, setNewEngineName] = useState('');
   const [newEngineUrl, setNewEngineUrl] = useState('');
-  const [localFonts, setLocalFonts] = useState<string[]>([]);
-  const [fontLoading, setFontLoading] = useState(false);
-  const [fontQuery, setFontQuery] = useState('');
-  const [fontNotice, setFontNotice] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
     type: 'ok' | 'err';
     text: string;
@@ -168,38 +164,6 @@ export function SettingsModal({
     setNewEngineName('');
     setNewEngineUrl('');
   };
-
-  const handleDetectLocalFonts = async () => {
-    const win = window as Window & {
-      queryLocalFonts?: () => Promise<Array<{ family: string }>>;
-    };
-    if (typeof win.queryLocalFonts !== 'function') {
-      setFontNotice(t.localFontsUnsupported);
-      return;
-    }
-    setFontLoading(true);
-    setFontNotice(null);
-    try {
-      const fonts = await win.queryLocalFonts();
-      const uniqueFamilies = Array.from(
-        new Set(fonts.map((f) => f.family).filter(Boolean))
-      ).sort((a, b) => a.localeCompare(b));
-      setLocalFonts(uniqueFamilies);
-      if (uniqueFamilies.length === 0) {
-        setFontNotice(t.localFontsDenied);
-      }
-    } catch {
-      setFontNotice(t.localFontsDenied);
-    } finally {
-      setFontLoading(false);
-    }
-  };
-
-  const filteredLocalFonts = fontQuery.trim()
-    ? localFonts.filter((f) =>
-        f.toLowerCase().includes(fontQuery.trim().toLowerCase())
-      )
-    : localFonts;
 
   const themeModes: { id: ThemeMode; label: string }[] = [
     { id: 'system', label: t.themeSystem },
@@ -374,125 +338,19 @@ export function SettingsModal({
                   </div>
                 </div>
 
-                {/* Typography / Font Selector */}
-                <div className="space-y-3 border-t border-zinc-200/80 pt-5 dark:border-zinc-800">
+                {/* Typography / Font Dropdown */}
+                <div className="space-y-2 border-t border-zinc-200/80 pt-5 dark:border-zinc-800">
                   <span className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                     {t.fontPresetLabel}
                   </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {FONT_PRESETS.map((fp) => {
-                      const selected =
-                        settings.fontPreset === fp.id &&
-                        !settings.customFont.trim();
-                      return (
-                        <button
-                          key={fp.id}
-                          type="button"
-                          onClick={() =>
-                            onUpdateSettings({
-                              fontPreset: fp.id,
-                              customFont: '',
-                            })
-                          }
-                          className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
-                            selected
-                              ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
-                              : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-zinc-600'
-                          }`}
-                        >
-                          {locale === 'zh-CN' ? fp.nameZh : fp.nameEn}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="space-y-2 pt-1">
-                    <div className="flex items-center justify-between">
-                      <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                        {t.customFontLabel}
-                      </label>
-                      {settings.customFont && (
-                        <button
-                          type="button"
-                          onClick={() => onUpdateSettings({ customFont: '' })}
-                          className="text-[11px] text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
-                        >
-                          {t.clearCustomFont}
-                        </button>
-                      )}
-                    </div>
-
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        value={settings.customFont}
-                        onChange={(e) =>
-                          onUpdateSettings({ customFont: e.target.value })
-                        }
-                        placeholder={t.customFontPlaceholder}
-                        className="min-w-0 flex-1 rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-500"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => void handleDetectLocalFonts()}
-                        disabled={fontLoading}
-                        className="shrink-0 rounded-md border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-400 hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
-                      >
-                        {fontLoading ? t.detectingFonts : t.detectLocalFonts}
-                      </button>
-                    </div>
-
-                    {fontNotice && (
-                      <p className="text-[11px] text-amber-600 dark:text-amber-400">
-                        {fontNotice}
-                      </p>
-                    )}
-
-                    {localFonts.length > 0 && (
-                      <div className="rounded-lg border border-zinc-200 bg-zinc-50/70 p-2 dark:border-zinc-800 dark:bg-zinc-900/60">
-                        <div className="mb-1.5 flex items-center justify-between gap-2">
-                          <input
-                            type="text"
-                            value={fontQuery}
-                            onChange={(e) => setFontQuery(e.target.value)}
-                            placeholder={t.searchLocalFontsPlaceholder}
-                            className="w-full rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
-                          />
-                          <span className="shrink-0 font-mono text-[10px] text-zinc-400">
-                            {filteredLocalFonts.length}
-                          </span>
-                        </div>
-                        <div className="max-h-36 overflow-y-auto pr-1">
-                          <div className="grid grid-cols-2 gap-1">
-                            {filteredLocalFonts.map((family) => {
-                              const active = settings.customFont === family;
-                              return (
-                                <button
-                                  key={family}
-                                  type="button"
-                                  onClick={() =>
-                                    onUpdateSettings({ customFont: family })
-                                  }
-                                  title={family}
-                                  className={`truncate rounded px-2 py-1 text-left text-xs transition-colors ${
-                                    active
-                                      ? 'bg-zinc-900 font-medium text-white dark:bg-zinc-100 dark:text-zinc-950'
-                                      : 'text-zinc-700 hover:bg-zinc-200/70 dark:text-zinc-300 dark:hover:bg-zinc-800'
-                                  }`}
-                                >
-                                  {family}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    <p className="text-[11px] leading-relaxed text-zinc-400 dark:text-zinc-500">
-                      {t.customFontHint}
-                    </p>
-                  </div>
+                  <FontSelect
+                    fontPreset={settings.fontPreset}
+                    customFont={settings.customFont}
+                    onChange={(patch) => onUpdateSettings(patch)}
+                  />
+                  <p className="text-[11px] leading-relaxed text-zinc-400 dark:text-zinc-500">
+                    {t.customFontHint}
+                  </p>
                 </div>
               </div>
             )}
