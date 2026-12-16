@@ -106,6 +106,7 @@ export interface Dictionary {
   spaceIcon: string;
   addPinned: string;
   editPinned: string;
+  dropToPin: string;
   collapseGroup: string;
   expandGroup: string;
   collapsedCount: string;
@@ -242,6 +243,7 @@ export const LOCALES: Record<Locale, Dictionary> = {
     spaceIcon: '场景图标（可选）',
     addPinned: '添加置顶',
     editPinned: '编辑置顶链接',
+    dropToPin: '拖到此处置顶',
     collapseGroup: '收起分组',
     expandGroup: '展开分组',
     collapsedCount: '个链接已收起',
@@ -376,6 +378,7 @@ export const LOCALES: Record<Locale, Dictionary> = {
     spaceIcon: 'Space Icon (optional)',
     addPinned: 'Pin Link',
     editPinned: 'Edit Pinned Link',
+    dropToPin: 'Drop here to pin',
     collapseGroup: 'Collapse group',
     expandGroup: 'Expand group',
     collapsedCount: 'links hidden',

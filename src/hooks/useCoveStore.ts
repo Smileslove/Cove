@@ -304,6 +304,17 @@ export function useCoveStore() {
     [updateActiveSpace]
   );
 
+  const setSpaceContent = useCallback(
+    (pinned: LinkItem[], categories: Category[]) => {
+      updateActiveSpace((sp) => ({
+        ...sp,
+        pinned,
+        categories,
+      }));
+    },
+    [updateActiveSpace]
+  );
+
   // Category Link CRUD inside active space
   const addLink = useCallback(
     (categoryId: string, link: Omit<LinkItem, 'id'>) => {
@@ -464,6 +475,7 @@ export function useCoveStore() {
     toggleCategoryCollapse,
     deleteCategory,
     setCategories,
+    setSpaceContent,
     addLink,
     updateLink,
     deleteLink,

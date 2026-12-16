@@ -5,7 +5,6 @@ import { CategoryBoard } from './components/CategoryBoard';
 import { CategoryModal } from './components/CategoryModal';
 import { ClockHeader } from './components/ClockHeader';
 import { LinkModal } from './components/LinkModal';
-import { PinnedStrip } from './components/PinnedStrip';
 import { SearchBar } from './components/SearchBar';
 import { SettingsModal } from './components/SettingsModal';
 import { SpaceModal } from './components/SpaceModal';
@@ -33,7 +32,7 @@ export function App() {
     updateCategory,
     toggleCategoryCollapse,
     deleteCategory,
-    setCategories,
+    setSpaceContent,
     addLink,
     updateLink,
     deleteLink,
@@ -187,36 +186,10 @@ export function App() {
             </div>
           )}
 
-          {/* Ungrouped Pinned Quick Strip */}
-          {activeSpace.pinned.length > 0 && (
-            <div className="mt-3.5">
-              <PinnedStrip
-                items={activeSpace.pinned}
-                openInNewTab={settings.openInNewTab}
-                hasWallpaper={hasWallpaper}
-                onAdd={() =>
-                  setLinkModal({
-                    open: true,
-                    target: 'pinned',
-                    categoryId: '',
-                    link: null,
-                  })
-                }
-                onEdit={(link) =>
-                  setLinkModal({
-                    open: true,
-                    target: 'pinned',
-                    categoryId: '',
-                    link,
-                  })
-                }
-              />
-            </div>
-          )}
-
-          {/* Multi-Column Categorized Links */}
-          <div className="mt-6 w-full">
+          {/* Unified Pinned Strip + Multi-Column Categorized Links (cross-container DnD) */}
+          <div className="mt-4 w-full">
             <CategoryBoard
+              pinned={activeSpace.pinned}
               categories={activeSpace.categories}
               columns={settings.columns}
               openInNewTab={settings.openInNewTab}
@@ -224,7 +197,23 @@ export function App() {
               cardOpacity={settings.wallpaper.cardOpacity}
               cardStyle={settings.cardStyle}
               isDark={isDark}
-              onChangeCategories={setCategories}
+              onChangeSpaceContent={setSpaceContent}
+              onAddPinned={() =>
+                setLinkModal({
+                  open: true,
+                  target: 'pinned',
+                  categoryId: '',
+                  link: null,
+                })
+              }
+              onEditPinned={(link) =>
+                setLinkModal({
+                  open: true,
+                  target: 'pinned',
+                  categoryId: '',
+                  link,
+                })
+              }
               onAddCategory={() =>
                 setCategoryModal({ open: true, category: null })
               }

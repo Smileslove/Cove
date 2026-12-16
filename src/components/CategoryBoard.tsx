@@ -20,8 +20,14 @@ import { useI18n } from '../i18n/useI18n';
 import type { CardStyle, Category, LinkItem } from '../types';
 import { CategoryColumn } from './CategoryColumn';
 import { LinkRow } from './LinkRow';
+import {
+  PINNED_CONTAINER_ID,
+  PinnedChip,
+  PinnedStrip,
+} from './PinnedStrip';
 
 interface CategoryBoardProps {
+  pinned: LinkItem[];
   categories: Category[];
   columns: 'auto' | 2 | 3 | 4;
   openInNewTab: boolean;
@@ -29,7 +35,9 @@ interface CategoryBoardProps {
   cardOpacity: number;
   cardStyle: CardStyle;
   isDark: boolean;
-  onChangeCategories: (next: Category[]) => void;
+  onChangeSpaceContent: (pinned: LinkItem[], categories: Category[]) => void;
+  onAddPinned: () => void;
+  onEditPinned: (link: LinkItem) => void;
   onAddCategory: () => void;
   onEditCategory: (cat: Category) => void;
   onToggleCollapse: (categoryId: string) => void;
@@ -39,10 +47,11 @@ interface CategoryBoardProps {
 
 type ActiveDrag =
   | { type: 'category'; category: Category }
-  | { type: 'link'; categoryId: string; link: LinkItem }
+  | { type: 'link'; containerId: string; link: LinkItem }
   | null;
 
 export function CategoryBoard({
+  pinned,
   categories,
   columns,
   openInNewTab,
@@ -50,7 +59,9 @@ export function CategoryBoard({
   cardOpacity,
   cardStyle,
   isDark,
-  onChangeCategories,
+  onChangeSpaceContent,
+  onAddPinned,
+  onEditPinned,
   onAddCategory,
   onEditCategory,
   onToggleCollapse,
@@ -68,8 +79,16 @@ export function CategoryBoard({
     })
   );
 
-  const findCategoryByLinkId = (linkId: string): Category | undefined =>
-    categories.find((c) => c.items.some((i) => i.id === linkId));
+  const findContainerByLinkId = (linkId: string): string | null => {
+    if (pinned.some((i) => i.id === linkId)) return PINNED_CONTAINER_ID;
+    const cat = categories.find((c) => c.items.some((i) => i.id === linkId));
+    return cat ? cat.id : null;
+  };
+
+  const getItemsByContainer = (containerId: string): LinkItem[] => {
+    if (containerId === PINNED_CONTAINER_ID) return pinned;
+    return categories.find((c) => c.id === containerId)?.items ?? [];
+  };
 
   const handleDragStart = (event: DragStartEvent) => {
     const data = event.active.data.current;
@@ -78,7 +97,7 @@ export function CategoryBoard({
     } else if (data?.type === 'link') {
       setActiveDrag({
         type: 'link',
-        categoryId: data.categoryId as string,
+        containerId: data.categoryId as string,
         link: data.link as LinkItem,
       });
     }
@@ -92,35 +111,60 @@ export function CategoryBoard({
     if (activeType !== 'link') return;
 
     const activeLinkId = String(active.id);
-    const sourceCat = findCategoryByLinkId(activeLinkId);
-    if (!sourceCat) return;
+    const sourceId = findContainerByLinkId(activeLinkId);
+    if (!sourceId) return;
 
     const overData = over.data.current;
-    let targetCatId: string | null = null;
+    let targetId: string | null = null;
     let overLinkId: string | null = null;
 
     if (overData?.type === 'link') {
-      targetCatId = overData.categoryId as string;
+      targetId = overData.categoryId as string;
       overLinkId = String(over.id);
-    } else if (overData?.type === 'category-drop') {
-      targetCatId = overData.categoryId as string;
+    } else if (
+      overData?.type === 'category-drop' ||
+      overData?.type === 'pinned-drop'
+    ) {
+      targetId = overData.categoryId as string;
     } else if (overData?.type === 'category') {
-      targetCatId = String(over.id);
+      targetId = String(over.id);
     }
 
-    if (!targetCatId || sourceCat.id === targetCatId) return;
+    if (!targetId || sourceId === targetId) return;
 
-    const movingItem = sourceCat.items.find((i) => i.id === activeLinkId);
+    const sourceItems = getItemsByContainer(sourceId);
+    const movingItem = sourceItems.find((i) => i.id === activeLinkId);
     if (!movingItem) return;
 
-    const next = categories.map((cat) => {
-      if (cat.id === sourceCat.id) {
-        return {
-          ...cat,
-          items: cat.items.filter((i) => i.id !== activeLinkId),
-        };
+    let nextPinned = pinned;
+    let nextCategories = categories;
+
+    // 1. Remove from source
+    if (sourceId === PINNED_CONTAINER_ID) {
+      nextPinned = pinned.filter((i) => i.id !== activeLinkId);
+    } else {
+      nextCategories = categories.map((cat) =>
+        cat.id === sourceId
+          ? { ...cat, items: cat.items.filter((i) => i.id !== activeLinkId) }
+          : cat
+      );
+    }
+
+    // 2. Insert into target
+    if (targetId === PINNED_CONTAINER_ID) {
+      const filtered = nextPinned.filter((i) => i.id !== activeLinkId);
+      const overIndex = overLinkId
+        ? filtered.findIndex((i) => i.id === overLinkId)
+        : -1;
+      if (overIndex >= 0) {
+        filtered.splice(overIndex, 0, movingItem);
+      } else {
+        filtered.push(movingItem);
       }
-      if (cat.id === targetCatId) {
+      nextPinned = filtered;
+    } else {
+      nextCategories = nextCategories.map((cat) => {
+        if (cat.id !== targetId) return cat;
         const filtered = cat.items.filter((i) => i.id !== activeLinkId);
         const overIndex = overLinkId
           ? filtered.findIndex((i) => i.id === overLinkId)
@@ -131,11 +175,10 @@ export function CategoryBoard({
           filtered.push(movingItem);
         }
         return { ...cat, items: filtered };
-      }
-      return cat;
-    });
+      });
+    }
 
-    onChangeCategories(next);
+    onChangeSpaceContent(nextPinned, nextCategories);
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -147,15 +190,14 @@ export function CategoryBoard({
 
     if (activeType === 'category') {
       const oldIndex = categories.findIndex((c) => c.id === active.id);
+      const overData = over.data.current;
       const overId =
-        over.data.current?.type === 'category-drop'
-          ? (over.data.current.categoryId as string)
-          : over.data.current?.type === 'link'
-            ? (over.data.current.categoryId as string)
-            : String(over.id);
+        overData?.type === 'category-drop' || overData?.type === 'link'
+          ? (overData.categoryId as string)
+          : String(over.id);
       const newIndex = categories.findIndex((c) => c.id === overId);
       if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
-        onChangeCategories(arrayMove(categories, oldIndex, newIndex));
+        onChangeSpaceContent(pinned, arrayMove(categories, oldIndex, newIndex));
       }
       return;
     }
@@ -163,18 +205,32 @@ export function CategoryBoard({
     if (activeType === 'link') {
       const activeLinkId = String(active.id);
       const overLinkId = String(over.id);
-      const cat = findCategoryByLinkId(activeLinkId);
-      if (!cat) return;
+      const containerId = findContainerByLinkId(activeLinkId);
+      if (!containerId) return;
 
+      if (containerId === PINNED_CONTAINER_ID) {
+        const oldIndex = pinned.findIndex((i) => i.id === activeLinkId);
+        const newIndex = pinned.findIndex((i) => i.id === overLinkId);
+        if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
+          onChangeSpaceContent(
+            arrayMove(pinned, oldIndex, newIndex),
+            categories
+          );
+        }
+        return;
+      }
+
+      const cat = categories.find((c) => c.id === containerId);
+      if (!cat) return;
       const oldIndex = cat.items.findIndex((i) => i.id === activeLinkId);
       const newIndex = cat.items.findIndex((i) => i.id === overLinkId);
       if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
-        const next = categories.map((c) =>
+        const nextCategories = categories.map((c) =>
           c.id === cat.id
             ? { ...c, items: arrayMove(c.items, oldIndex, newIndex) }
             : c
         );
-        onChangeCategories(next);
+        onChangeSpaceContent(pinned, nextCategories);
       }
     }
   };
@@ -188,23 +244,7 @@ export function CategoryBoard({
           ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
           : 'grid-cols-[repeat(auto-fill,minmax(250px,1fr))]';
 
-  if (categories.length === 0) {
-    return (
-      <div className="mx-auto flex max-w-md flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300/70 bg-white/50 px-6 py-12 text-center backdrop-blur-md dark:border-white/12 dark:bg-white/[0.03]">
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          {t.emptyBoard}
-        </p>
-        <button
-          type="button"
-          onClick={onAddCategory}
-          className="mt-4 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-medium text-white shadow-xs transition-colors hover:bg-indigo-500"
-        >
-          <FolderPlus className="h-4 w-4" />
-          {t.addCategory}
-        </button>
-      </div>
-    );
-  }
+  const isDraggingLink = activeDrag?.type === 'link';
 
   return (
     <DndContext
@@ -214,41 +254,79 @@ export function CategoryBoard({
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
     >
-      <SortableContext
-        items={categories.map((c) => c.id)}
-        strategy={rectSortingStrategy}
-      >
-        <div className={`grid items-stretch gap-4 ${gridColsClass}`}>
-          {categories.map((category) => (
-            <CategoryColumn
-              key={category.id}
-              category={category}
-              openInNewTab={openInNewTab}
-              hasWallpaper={hasWallpaper}
-              cardOpacity={cardOpacity}
-              cardStyle={cardStyle}
-              isDark={isDark}
-              onAddLink={() => onAddLink(category.id)}
-              onEditCategory={() => onEditCategory(category)}
-              onToggleCollapse={() => onToggleCollapse(category.id)}
-              onEditLink={(link) => onEditLink(category.id, link)}
-            />
-          ))}
+      {/* Unified Pinned Strip (supports dragging links in & out) */}
+      <div className={pinned.length > 0 || isDraggingLink ? 'mb-5' : ''}>
+        <PinnedStrip
+          items={pinned}
+          openInNewTab={openInNewTab}
+          hasWallpaper={hasWallpaper}
+          isDraggingLink={isDraggingLink}
+          onAdd={onAddPinned}
+          onEdit={onEditPinned}
+        />
+      </div>
+
+      {/* Categorized Columns */}
+      {categories.length === 0 ? (
+        <div className="mx-auto flex max-w-md flex-col items-center justify-center rounded-lg border border-dashed border-zinc-300 bg-white/60 px-6 py-10 text-center dark:border-zinc-800 dark:bg-zinc-900/40">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            {t.emptyBoard}
+          </p>
+          <button
+            type="button"
+            onClick={onAddCategory}
+            className="mt-3.5 inline-flex items-center gap-1.5 rounded-md bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+          >
+            <FolderPlus className="h-3.5 w-3.5" />
+            {t.addCategory}
+          </button>
         </div>
-      </SortableContext>
+      ) : (
+        <SortableContext
+          items={categories.map((c) => c.id)}
+          strategy={rectSortingStrategy}
+        >
+          <div className={`grid items-stretch gap-4 ${gridColsClass}`}>
+            {categories.map((category) => (
+              <CategoryColumn
+                key={category.id}
+                category={category}
+                openInNewTab={openInNewTab}
+                hasWallpaper={hasWallpaper}
+                cardOpacity={cardOpacity}
+                cardStyle={cardStyle}
+                isDark={isDark}
+                onAddLink={() => onAddLink(category.id)}
+                onEditCategory={() => onEditCategory(category)}
+                onToggleCollapse={() => onToggleCollapse(category.id)}
+                onEditLink={(link) => onEditLink(category.id, link)}
+              />
+            ))}
+          </div>
+        </SortableContext>
+      )}
 
       <DragOverlay dropAnimation={null}>
-        {activeDrag?.type === 'link' && (
-          <div className="w-72">
-            <LinkRow
+        {activeDrag?.type === 'link' &&
+          (activeDrag.containerId === PINNED_CONTAINER_ID ? (
+            <PinnedChip
               link={activeDrag.link}
-              categoryId={activeDrag.categoryId}
               openInNewTab={openInNewTab}
+              hasWallpaper={hasWallpaper}
               onEdit={() => {}}
               isOverlay
             />
-          </div>
-        )}
+          ) : (
+            <div className="w-72">
+              <LinkRow
+                link={activeDrag.link}
+                categoryId={activeDrag.containerId}
+                openInNewTab={openInNewTab}
+                onEdit={() => {}}
+                isOverlay
+              />
+            </div>
+          ))}
         {activeDrag?.type === 'category' && (
           <div className="w-80 opacity-95">
             <CategoryColumn
