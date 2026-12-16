@@ -1,5 +1,6 @@
-import { Check, Folder, Link2, Pin, Type } from 'lucide-react';
+import { Check, Folder, Layers, Link2, Pin, Type } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { LUCIDE_ICON_MAP } from '../constants/icons';
 import { normalizeUrl } from '../hooks/useCoveStore';
 import { useTheme } from '../hooks/useTheme';
 import { LOCALES } from '../i18n/locales';
@@ -12,6 +13,7 @@ import {
 import type { CoveData, IconSpec, LinkItem } from '../types';
 import { IconPicker } from './IconPicker';
 import { LinkIcon } from './LinkIcon';
+import { SelectMenu, type SelectOption } from './SelectMenu';
 
 const PINNED_TARGET = '__pinned__';
 
@@ -237,45 +239,56 @@ export function PopupApp() {
               />
             </div>
 
-            {/* Space + Destination Selectors */}
+            {/* Space + Destination Custom Select Menus */}
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="mb-1 flex items-center gap-1 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-                  <Folder className="h-3 w-3" />
+                <label className="mb-1 block text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                   {i18nValue.t.popupSpaceLabel}
                 </label>
-                <select
+                <SelectMenu
                   value={selectedSpace?.id ?? ''}
-                  onChange={(e) => handleSelectSpace(e.target.value)}
-                  className="w-full rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
-                >
-                  {spaces.map((sp) => (
-                    <option key={sp.id} value={sp.id}>
-                      {sp.title}
-                    </option>
-                  ))}
-                </select>
+                  onChange={handleSelectSpace}
+                  options={spaces.map((sp): SelectOption => {
+                    const IconComp =
+                      (sp.icon && LUCIDE_ICON_MAP[sp.icon]) || Layers;
+                    return {
+                      value: sp.id,
+                      label: sp.title,
+                      icon: <IconComp className="h-3.5 w-3.5" strokeWidth={1.8} />,
+                    };
+                  })}
+                />
               </div>
 
               <div>
-                <label className="mb-1 flex items-center gap-1 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-                  <Pin className="h-3 w-3" />
+                <label className="mb-1 block text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                   {i18nValue.t.popupTargetLabel}
                 </label>
-                <select
+                <SelectMenu
                   value={targetId}
-                  onChange={(e) => setTargetId(e.target.value)}
-                  className="w-full rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
-                >
-                  <option value={PINNED_TARGET}>
-                    {i18nValue.t.popupTargetPinned}
-                  </option>
-                  {(selectedSpace?.categories ?? []).map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.title}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setTargetId}
+                  options={[
+                    {
+                      value: PINNED_TARGET,
+                      label: i18nValue.t.popupTargetPinned,
+                      icon: <Pin className="h-3.5 w-3.5" strokeWidth={1.8} />,
+                      dividerAfter: (selectedSpace?.categories.length ?? 0) > 0,
+                    },
+                    ...(selectedSpace?.categories ?? []).map(
+                      (cat): SelectOption => {
+                        const IconComp =
+                          (cat.icon && LUCIDE_ICON_MAP[cat.icon]) || Folder;
+                        return {
+                          value: cat.id,
+                          label: cat.title,
+                          icon: (
+                            <IconComp className="h-3.5 w-3.5" strokeWidth={1.8} />
+                          ),
+                        };
+                      }
+                    ),
+                  ]}
+                />
               </div>
             </div>
 
