@@ -7,7 +7,7 @@ import { ClockHeader } from './components/ClockHeader';
 import { LinkModal } from './components/LinkModal';
 import { PinnedStrip } from './components/PinnedStrip';
 import { SearchBar } from './components/SearchBar';
-import { SettingsDrawer } from './components/SettingsDrawer';
+import { SettingsModal } from './components/SettingsModal';
 import { SpaceModal } from './components/SpaceModal';
 import { SpaceNav } from './components/SpaceNav';
 import { useCoveStore } from './hooks/useCoveStore';
@@ -322,7 +322,7 @@ export function App() {
           }
         />
 
-        <SettingsDrawer
+        <SettingsModal
           open={settingsOpen}
           data={data}
           isDark={isDark}

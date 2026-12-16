@@ -38,6 +38,17 @@ export interface Dictionary {
   settingsSearch: string;
   settingsLayout: string;
   settingsData: string;
+  navAppearance: string;
+  navWallpaper: string;
+  navLayout: string;
+  navClock: string;
+  navSearch: string;
+  navData: string;
+  wallpaperDropHint: string;
+  wallpaperEmptyTitle: string;
+  setAsDefault: string;
+  defaultBadge: string;
+  aboutOpenSource: string;
   themeMode: string;
   themeSystem: string;
   themeLight: string;
@@ -132,6 +143,17 @@ export const LOCALES: Record<Locale, Dictionary> = {
     settingsSearch: '搜索引擎管理',
     settingsLayout: '布局与行为',
     settingsData: '数据同步与备份',
+    navAppearance: '外观主题',
+    navWallpaper: '壁纸质感',
+    navLayout: '布局行为',
+    navClock: '时钟日期',
+    navSearch: '搜索引擎',
+    navData: '同步备份',
+    wallpaperDropHint: '支持 JPG / PNG / WebP，点击选择本地高清图片',
+    wallpaperEmptyTitle: '尚未设置自定义壁纸',
+    setAsDefault: '设为默认',
+    defaultBadge: '当前默认',
+    aboutOpenSource: 'Cove v1.0 · 纯净开源 · MIT License',
     themeMode: '明暗模式',
     themeSystem: '跟随系统',
     themeLight: '浅色',
@@ -224,6 +246,17 @@ export const LOCALES: Record<Locale, Dictionary> = {
     settingsSearch: 'Search Engines',
     settingsLayout: 'Layout & Behavior',
     settingsData: 'Sync & Backup',
+    navAppearance: 'Appearance',
+    navWallpaper: 'Wallpaper',
+    navLayout: 'Layout',
+    navClock: 'Clock',
+    navSearch: 'Search',
+    navData: 'Sync & Data',
+    wallpaperDropHint: 'Supports JPG / PNG / WebP — stored locally in IndexedDB',
+    wallpaperEmptyTitle: 'No custom wallpaper set',
+    setAsDefault: 'Set default',
+    defaultBadge: 'Default',
+    aboutOpenSource: 'Cove v1.0 · Open Source · MIT License',
     themeMode: 'Color Mode',
     themeSystem: 'System',
     themeLight: 'Light',
