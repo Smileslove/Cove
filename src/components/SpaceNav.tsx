@@ -30,10 +30,10 @@ export function SpaceNav({
       className={`flex justify-center ${extraClass}`}
     >
       <div
-        className={`group/nav inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border p-1 transition-all ${
+        className={`group/nav inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full p-1 transition-all ${
           hasWallpaper
-            ? 'border-white/20 bg-black/25 backdrop-blur-xl'
-            : 'border-slate-200/80 bg-white/75 shadow-[0_2px_10px_rgba(15,23,42,0.03)] backdrop-blur-md dark:border-white/10 dark:bg-white/[0.04]'
+            ? 'border border-white/18 bg-black/25 backdrop-blur-xl'
+            : 'bg-slate-900/[0.04] dark:bg-white/[0.05]'
         }`}
       >
         {spaces.map((sp) => {

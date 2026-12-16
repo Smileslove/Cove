@@ -86,10 +86,10 @@ export function SearchBar({
     <div className="relative mx-auto w-full max-w-xl" ref={dropdownRef}>
       <form
         onSubmit={handleSubmit}
-        className={`group flex items-center rounded-2xl border transition-all duration-200 ${
+        className={`group flex items-center rounded-2xl transition-all duration-200 ${
           hasWallpaper
-            ? 'border-white/25 bg-white/80 shadow-[0_8px_32px_rgba(0,0,0,0.18)] backdrop-blur-xl focus-within:border-white/50 focus-within:bg-white/92 dark:border-white/15 dark:bg-slate-900/72 dark:focus-within:border-white/30 dark:focus-within:bg-slate-900/86'
-            : 'border-slate-200/80 bg-white/85 shadow-[0_2px_12px_rgba(15,23,42,0.04)] backdrop-blur-md focus-within:border-indigo-400/70 focus-within:bg-white focus-within:shadow-[0_6px_24px_rgba(99,102,241,0.1)] dark:border-white/10 dark:bg-white/[0.05] dark:shadow-none dark:focus-within:border-indigo-400/50 dark:focus-within:bg-white/[0.08]'
+            ? 'border border-white/25 bg-white/80 shadow-[0_8px_32px_rgba(0,0,0,0.18)] backdrop-blur-xl focus-within:border-white/50 focus-within:bg-white/92 dark:border-white/15 dark:bg-slate-900/72 dark:focus-within:border-white/30 dark:focus-within:bg-slate-900/86'
+            : 'cove-glass-search'
         }`}
       >
         {/* Engine Switcher Button */}

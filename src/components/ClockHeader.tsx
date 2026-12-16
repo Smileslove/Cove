@@ -35,20 +35,20 @@ export function ClockHeader({ clock, locale, hasWallpaper }: ClockHeaderProps) {
   return (
     <header className="flex flex-col items-center select-none">
       <time
-        className={`text-5xl font-light tracking-[-0.03em] tabular-nums sm:text-6xl ${
+        className={`text-[54px] font-extralight leading-none tracking-[-0.04em] tabular-nums sm:text-[64px] ${
           hasWallpaper
-            ? 'text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.32)]'
-            : 'text-slate-900 dark:text-slate-100'
+            ? 'text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.32)]'
+            : 'bg-gradient-to-b from-slate-900 via-slate-800 to-slate-600 bg-clip-text text-transparent dark:from-white dark:via-slate-100 dark:to-slate-400'
         }`}
       >
         {timeString}
       </time>
       {clock.showDate && (
         <p
-          className={`mt-1.5 text-sm font-normal tracking-wide ${
+          className={`mt-2 text-[13px] font-medium tracking-[0.04em] ${
             hasWallpaper
               ? 'text-white/85 drop-shadow-[0_1px_6px_rgba(0,0,0,0.35)]'
-              : 'text-slate-500 dark:text-slate-400'
+              : 'text-slate-500/90 dark:text-slate-400/90'
           }`}
         >
           {dateString}

@@ -84,11 +84,11 @@ export function CategoryColumn({
 
   const surfaceClass = isMinimal
     ? hasWallpaper
-      ? 'rounded-2xl bg-slate-950/35 p-3 backdrop-blur-md'
+      ? 'rounded-[20px] bg-slate-950/35 p-3.5 backdrop-blur-md'
       : 'px-1.5 py-1'
     : hasWallpaper
-      ? 'rounded-2xl border border-white/25 p-3 shadow-[0_8px_30px_rgba(0,0,0,0.16)] backdrop-blur-xl dark:border-white/12'
-      : 'rounded-2xl border border-slate-200/80 bg-white/88 p-3 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-6px_rgba(15,23,42,0.05)] backdrop-blur-md dark:border-white/[0.08] dark:bg-white/[0.035] dark:shadow-none';
+      ? 'rounded-[20px] border border-white/25 p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_12px_36px_rgba(0,0,0,0.18)] backdrop-blur-2xl dark:border-white/12'
+      : 'cove-glass-card rounded-[20px] p-3.5';
 
   return (
     <section

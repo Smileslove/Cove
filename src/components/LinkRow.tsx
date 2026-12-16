@@ -71,7 +71,7 @@ export function LinkRow({
           ? 'opacity-35'
           : isOverlay
             ? 'border border-indigo-400/40 bg-white/95 shadow-lg backdrop-blur-xl dark:bg-slate-900/95'
-            : 'hover:bg-slate-900/[0.04] dark:hover:bg-white/[0.07]'
+            : 'hover:bg-white/85 hover:shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08)] dark:hover:bg-white/[0.08] dark:hover:shadow-none'
       }`}
     >
       <a
