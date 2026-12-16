@@ -80,7 +80,7 @@ export function CategoryColumn({
     <section
       ref={setSortableRef}
       style={cardStyle}
-      className={`group/col flex flex-col rounded-2xl border p-3.5 transition-all duration-200 ${
+      className={`group/col flex h-full flex-col rounded-2xl border p-3.5 transition-all duration-200 ${
         isDragging ? 'opacity-40' : ''
       } ${
         hasWallpaper

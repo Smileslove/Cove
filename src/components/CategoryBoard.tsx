@@ -214,7 +214,7 @@ export function CategoryBoard({
         items={categories.map((c) => c.id)}
         strategy={rectSortingStrategy}
       >
-        <div className={`grid items-start gap-4 ${gridColsClass}`}>
+        <div className={`grid items-stretch gap-4 ${gridColsClass}`}>
           {categories.map((category) => (
             <CategoryColumn
               key={category.id}
