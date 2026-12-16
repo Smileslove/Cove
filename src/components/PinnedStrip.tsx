@@ -23,14 +23,14 @@ export function PinnedStrip({
   if (items.length === 0) return null;
 
   return (
-    <div className="group/pinned flex flex-wrap items-center justify-center gap-2.5">
+    <div className="group/pinned flex flex-wrap items-center justify-center gap-2">
       {items.map((link) => (
         <div
           key={link.id}
-          className={`group/chip relative flex items-center rounded-2xl transition-all duration-200 hover:-translate-y-0.5 ${
+          className={`group/chip relative flex items-center rounded-md border transition-colors duration-150 ${
             hasWallpaper
-              ? 'border border-white/22 bg-white/18 text-white shadow-[0_4px_16px_rgba(0,0,0,0.16)] backdrop-blur-xl hover:bg-white/28 dark:border-white/15 dark:bg-slate-900/55 dark:hover:bg-slate-900/75'
-              : 'cove-dock-tile text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white'
+              ? 'border-white/20 bg-black/30 text-white backdrop-blur-xl hover:border-white/40 hover:bg-black/45'
+              : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400 hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#111113] dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:text-white'
           }`}
         >
           <a
@@ -38,7 +38,7 @@ export function PinnedStrip({
             target={openInNewTab ? '_blank' : undefined}
             rel={openInNewTab ? 'noopener noreferrer' : undefined}
             title={`${link.title}\n${link.url}`}
-            className="flex items-center gap-2.5 py-2 pl-2.5 pr-4 text-[13px] font-medium focus:outline-none group-hover/chip:pr-7"
+            className="flex items-center gap-2 py-1.5 pl-2 pr-3 text-xs font-medium focus:outline-none group-hover/chip:pr-6"
           >
             <LinkIcon icon={link.icon} title={link.title} url={link.url} size="sm" />
             <span className="max-w-[140px] truncate">{link.title}</span>
@@ -53,9 +53,9 @@ export function PinnedStrip({
             }}
             title={t.editPinned}
             aria-label={t.editPinned}
-            className="absolute right-1.5 flex h-5 w-5 items-center justify-center rounded-lg text-slate-400 opacity-0 transition-all hover:bg-slate-900/10 hover:text-slate-700 group-hover/chip:opacity-100 dark:text-slate-400 dark:hover:bg-white/15 dark:hover:text-white"
+            className="absolute right-1 flex h-5 w-5 items-center justify-center rounded text-zinc-400 opacity-0 transition-opacity hover:bg-zinc-100 hover:text-zinc-800 group-hover/chip:opacity-100 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
           >
-            <Pencil className="h-3 w-3" />
+            <Pencil className="h-2.5 w-2.5" />
           </button>
         </div>
       ))}
@@ -65,10 +65,10 @@ export function PinnedStrip({
         onClick={onAdd}
         title={t.addPinned}
         aria-label={t.addPinned}
-        className={`flex h-9 w-9 items-center justify-center rounded-2xl border border-dashed opacity-0 transition-all focus:opacity-100 group-hover/pinned:opacity-100 ${
+        className={`flex h-8 w-8 items-center justify-center rounded-md border border-dashed opacity-0 transition-all focus:opacity-100 group-hover/pinned:opacity-100 ${
           hasWallpaper
-            ? 'border-white/30 bg-black/20 text-white/80 hover:bg-black/35 hover:text-white'
-            : 'border-slate-300/80 bg-white/50 text-slate-400 hover:border-slate-400 hover:text-slate-700 dark:border-white/15 dark:bg-white/[0.03] dark:text-slate-500 dark:hover:border-white/30 dark:hover:text-slate-200'
+            ? 'border-white/25 bg-black/25 text-white/75 hover:border-white/50 hover:text-white'
+            : 'border-zinc-300 bg-transparent text-zinc-400 hover:border-zinc-500 hover:text-zinc-800 dark:border-zinc-700 dark:text-zinc-500 dark:hover:border-zinc-500 dark:hover:text-zinc-200'
         }`}
       >
         <Plus className="h-3.5 w-3.5" />

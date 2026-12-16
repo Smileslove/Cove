@@ -69,7 +69,7 @@ export function LinkModal({
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-md rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xl dark:border-white/12 dark:bg-slate-900"
+        className="w-full max-w-md rounded-[10px] border border-zinc-200 bg-white p-5 shadow-2xl dark:border-zinc-800 dark:bg-[#111113]"
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">

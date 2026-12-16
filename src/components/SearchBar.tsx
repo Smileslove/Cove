@@ -17,14 +17,14 @@ function EngineGlyph({ engine }: { engine: SearchEngine }) {
     return (
       <svg
         viewBox="0 0 24 24"
-        className="h-4 w-4 shrink-0 fill-current"
+        className="h-3.5 w-3.5 shrink-0 fill-current"
         aria-hidden="true"
       >
         <path d={brand.path} />
       </svg>
     );
   }
-  return <Globe className="h-4 w-4 shrink-0" />;
+  return <Globe className="h-3.5 w-3.5 shrink-0" />;
 }
 
 export function SearchBar({
@@ -86,27 +86,27 @@ export function SearchBar({
     <div className="relative mx-auto w-full max-w-xl" ref={dropdownRef}>
       <form
         onSubmit={handleSubmit}
-        className={`group flex items-center rounded-2xl transition-all duration-200 ${
+        className={`group flex items-center rounded-lg border transition-colors duration-150 ${
           hasWallpaper
-            ? 'border border-white/25 bg-white/80 shadow-[0_8px_32px_rgba(0,0,0,0.18)] backdrop-blur-xl focus-within:border-white/50 focus-within:bg-white/92 dark:border-white/15 dark:bg-slate-900/72 dark:focus-within:border-white/30 dark:focus-within:bg-slate-900/86'
-            : 'cove-glass-search'
+            ? 'border-white/20 bg-white/85 backdrop-blur-xl focus-within:border-white/60 focus-within:bg-white/95 dark:border-white/15 dark:bg-zinc-950/75 dark:focus-within:border-white/35 dark:focus-within:bg-zinc-950/90'
+            : 'border-zinc-200 bg-white focus-within:border-zinc-900 dark:border-zinc-800 dark:bg-[#111113] dark:focus-within:border-zinc-500'
         }`}
       >
         {/* Engine Switcher Button */}
         <button
           type="button"
           onClick={() => setMenuOpen((o) => !o)}
-          className="ml-2 flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-900/5 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
+          className="ml-1.5 flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
           title={activeEngine?.name}
         >
           {activeEngine && <EngineGlyph engine={activeEngine} />}
           <span className="hidden max-w-[80px] truncate sm:inline">
             {activeEngine?.name}
           </span>
-          <ChevronDown className="h-3.5 w-3.5 opacity-60" />
+          <ChevronDown className="h-3 w-3 opacity-55" />
         </button>
 
-        <div className="h-5 w-px bg-slate-200/80 dark:bg-white/10" />
+        <div className="h-4 w-px bg-zinc-200 dark:bg-zinc-800" />
 
         {/* Search Input */}
         <input
@@ -117,22 +117,29 @@ export function SearchBar({
           onKeyDown={handleKeyDown}
           autoFocus
           placeholder={t.searchPlaceholder}
-          className="w-full bg-transparent px-3.5 py-3.5 text-[15px] text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-slate-100 dark:placeholder:text-slate-500"
+          className="w-full bg-transparent px-3 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100 dark:placeholder:text-zinc-500"
         />
+
+        {/* Subtle Tab keycap hint when empty */}
+        {query === '' && engines.length > 1 && (
+          <kbd className="mr-1.5 hidden shrink-0 rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 sm:inline-block dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-500">
+            Tab
+          </kbd>
+        )}
 
         {/* Submit Button */}
         <button
           type="submit"
           aria-label="Search"
-          className="mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-slate-900/5 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-slate-100"
+          className="mr-1.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
         >
-          <Search className="h-4 w-4" />
+          <Search className="h-3.5 w-3.5" />
         </button>
       </form>
 
       {/* Engine Dropdown */}
       {menuOpen && (
-        <div className="absolute left-2 top-full z-30 mt-2 w-48 overflow-hidden rounded-xl border border-slate-200/80 bg-white/95 p-1.5 shadow-xl backdrop-blur-xl dark:border-white/12 dark:bg-slate-900/95">
+        <div className="absolute left-0 top-full z-30 mt-1.5 w-44 overflow-hidden rounded-lg border border-zinc-200 bg-white p-1 shadow-lg dark:border-zinc-800 dark:bg-[#111113]">
           {engines.map((engine) => {
             const selected = engine.id === activeEngine?.id;
             return (
@@ -144,10 +151,10 @@ export function SearchBar({
                   setMenuOpen(false);
                   inputRef.current?.focus();
                 }}
-                className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors ${
+                className={`flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs transition-colors ${
                   selected
-                    ? 'bg-indigo-500/12 font-medium text-indigo-600 dark:bg-indigo-400/15 dark:text-indigo-300'
-                    : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/8'
+                    ? 'bg-zinc-900 font-medium text-white dark:bg-zinc-100 dark:text-zinc-950'
+                    : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-50'
                 }`}
               >
                 <EngineGlyph engine={engine} />

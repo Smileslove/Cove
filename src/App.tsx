@@ -78,12 +78,12 @@ export function App() {
   }>({ open: false, target: 'category', categoryId: '', link: null });
 
   const topActionBtnClass = hasWallpaper
-    ? 'border-white/20 bg-black/20 text-white/85 backdrop-blur-md hover:bg-black/35 hover:text-white'
-    : 'border-slate-200/70 bg-white/60 text-slate-500 backdrop-blur-md hover:bg-white hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white';
+    ? 'border-white/20 bg-black/30 text-white/80 backdrop-blur-md hover:border-white/40 hover:bg-black/45 hover:text-white'
+    : 'border-zinc-200 bg-white text-zinc-500 hover:border-zinc-400 hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#111113] dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-100';
 
   return (
     <I18nContext.Provider value={i18nValue}>
-      <div className="relative min-h-screen w-full text-slate-900 dark:text-slate-100">
+      <div className="relative min-h-screen w-full text-zinc-900 dark:text-zinc-100">
         <BackgroundLayer
           isDark={isDark}
           preset={preset}
@@ -92,7 +92,7 @@ export function App() {
         />
 
         {/* Top-right subtle controls */}
-        <div className="fixed right-5 top-5 z-20 flex items-center gap-1.5">
+        <div className="fixed right-4 top-4 z-20 flex items-center gap-1.5">
           <button
             type="button"
             onClick={() =>
@@ -105,27 +105,27 @@ export function App() {
             }
             title={i18nValue.t.addPinned}
             aria-label={i18nValue.t.addPinned}
-            className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-all ${topActionBtnClass}`}
+            className={`flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${topActionBtnClass}`}
           >
-            <Pin className="h-4 w-4" />
+            <Pin className="h-3.5 w-3.5" />
           </button>
           <button
             type="button"
             onClick={() => setCategoryModal({ open: true, category: null })}
             title={i18nValue.t.addCategory}
             aria-label={i18nValue.t.addCategory}
-            className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-all ${topActionBtnClass}`}
+            className={`flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${topActionBtnClass}`}
           >
-            <FolderPlus className="h-4 w-4" />
+            <FolderPlus className="h-3.5 w-3.5" />
           </button>
           <button
             type="button"
             onClick={() => setSettingsOpen(true)}
             title={i18nValue.t.settings}
             aria-label={i18nValue.t.settings}
-            className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-all ${topActionBtnClass}`}
+            className={`flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${topActionBtnClass}`}
           >
-            <Settings className="h-4 w-4" />
+            <Settings className="h-3.5 w-3.5" />
           </button>
         </div>
 

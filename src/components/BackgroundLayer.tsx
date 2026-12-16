@@ -28,26 +28,22 @@ export function BackgroundLayer({
               filter: wallpaper.blur > 0 ? `blur(${wallpaper.blur}px)` : undefined,
             }}
           />
-          {/* Adaptive scrim for crisp text legibility */}
           <div
             className="absolute inset-0 transition-colors duration-300"
             style={{
               backgroundColor: isDark
-                ? `rgba(8, 10, 15, ${wallpaper.scrim / 100})`
-                : `rgba(15, 23, 42, ${Math.max(0.08, (wallpaper.scrim * 0.72) / 100)})`,
+                ? `rgba(9, 9, 11, ${wallpaper.scrim / 100})`
+                : `rgba(9, 9, 11, ${Math.max(0.08, (wallpaper.scrim * 0.72) / 100)})`,
             }}
           />
         </>
       ) : (
-        <>
-          <div
-            className="h-full w-full transition-colors duration-300"
-            style={{
-              background: isDark ? preset.darkBg : preset.lightBg,
-            }}
-          />
-          <div className="cove-noise absolute inset-0" />
-        </>
+        <div
+          className="h-full w-full transition-colors duration-200"
+          style={{
+            background: isDark ? preset.darkBg : preset.lightBg,
+          }}
+        />
       )}
     </div>
   );

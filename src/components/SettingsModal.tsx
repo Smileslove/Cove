@@ -200,25 +200,25 @@ export function SettingsModal({
       <div
         role="dialog"
         aria-modal="true"
-        className="flex h-[min(580px,86vh)] w-full max-w-3xl flex-col overflow-hidden rounded-[22px] border border-white/70 bg-white/92 shadow-[0_24px_64px_-12px_rgba(15,23,42,0.22)] backdrop-blur-2xl sm:flex-row dark:border-white/12 dark:bg-slate-950/92 dark:shadow-[0_24px_64px_-12px_rgba(0,0,0,0.65)]"
+        className="flex h-[min(560px,86vh)] w-full max-w-3xl flex-col overflow-hidden rounded-[10px] border border-zinc-200 bg-white shadow-2xl sm:flex-row dark:border-zinc-800 dark:bg-[#111113]"
       >
         {/* Left Navigation Sidebar (horizontal pill bar on mobile, vertical rail on sm+) */}
-        <aside className="flex shrink-0 flex-col border-b border-slate-200/70 bg-slate-50/75 sm:w-48 sm:border-b-0 sm:border-r dark:border-white/[0.08] dark:bg-white/[0.025]">
-          <div className="flex items-center justify-between px-4 py-3.5 sm:px-5 sm:py-4">
-            <span className="text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+        <aside className="flex shrink-0 flex-col border-b border-zinc-200 bg-zinc-50/80 sm:w-44 sm:border-b-0 sm:border-r dark:border-zinc-800 dark:bg-[#0c0c0e]">
+          <div className="flex items-center justify-between px-4 py-3 sm:px-4 sm:py-3.5">
+            <span className="text-xs font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
               {t.settings}
             </span>
             <button
               type="button"
               onClick={onClose}
               aria-label={t.cancel}
-              className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-200/70 hover:text-slate-700 sm:hidden dark:hover:bg-white/10 dark:hover:text-slate-200"
+              className="rounded-md p-1 text-zinc-400 transition-colors hover:bg-zinc-200/70 hover:text-zinc-700 sm:hidden dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          <nav className="flex gap-1 overflow-x-auto px-3 pb-3 sm:flex-1 sm:flex-col sm:overflow-visible sm:px-2.5 sm:pb-4">
+          <nav className="flex gap-1 overflow-x-auto px-2.5 pb-2.5 sm:flex-1 sm:flex-col sm:overflow-visible sm:px-2 sm:pb-3">
             {navItems.map((item) => {
               const IconComp = item.icon;
               const active = activeTab === item.id;
@@ -227,20 +227,20 @@ export function SettingsModal({
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition-all ${
+                  className={`flex shrink-0 items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
                     active
-                      ? 'bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-950'
-                      : 'text-slate-600 hover:bg-slate-200/60 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.07] dark:hover:text-slate-100'
+                      ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                      : 'text-zinc-600 hover:bg-zinc-200/60 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-100'
                   }`}
                 >
-                  <IconComp className="h-3.5 w-3.5 shrink-0" strokeWidth={1.9} />
+                  <IconComp className="h-3.5 w-3.5 shrink-0" strokeWidth={1.85} />
                   <span>{item.label}</span>
                 </button>
               );
             })}
           </nav>
 
-          <div className="hidden border-t border-slate-200/60 px-4 py-3 text-[11px] text-slate-400 sm:block dark:border-white/[0.06] dark:text-slate-500">
+          <div className="hidden border-t border-zinc-200/80 px-4 py-2.5 font-mono text-[11px] text-zinc-400 sm:block dark:border-zinc-800 dark:text-zinc-600">
             Cove v1.0
           </div>
         </aside>
@@ -276,13 +276,13 @@ export function SettingsModal({
                   <span className="mb-2 block text-xs font-medium text-slate-700 dark:text-slate-300">
                     {t.themeMode}
                   </span>
-                  <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-100/90 p-1 dark:bg-white/[0.06]">
+                  <div className="grid grid-cols-3 gap-1.5 rounded-md bg-zinc-100/90 p-1 dark:bg-zinc-900">
                     {themeModes.map((m) => (
                       <button
                         key={m.id}
                         type="button"
                         onClick={() => onUpdateSettings({ themeMode: m.id })}
-                        className={`rounded-lg py-2 text-xs font-medium transition-all ${
+                        className={`rounded-md py-1.5 text-xs font-medium transition-all ${
                           settings.themeMode === m.id
                             ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
                             : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
@@ -308,14 +308,14 @@ export function SettingsModal({
                           onClick={() =>
                             onUpdateSettings({ themePresetId: preset.id })
                           }
-                          className={`group flex flex-col items-start rounded-2xl border p-2.5 text-left transition-all ${
+                          className={`group flex flex-col items-start rounded-lg border p-2 text-left transition-all ${
                             selected
                               ? 'border-slate-900 ring-1 ring-slate-900/20 dark:border-white dark:ring-white/25'
                               : 'border-slate-200/80 hover:border-slate-300 dark:border-white/10 dark:hover:border-white/20'
                           }`}
                         >
                           <div
-                            className="relative mb-2 h-14 w-full rounded-xl border border-black/5 dark:border-white/10"
+                            className="relative mb-2 h-14 w-full rounded-md border border-black/5 dark:border-white/10"
                             style={{
                               background: isDark
                                 ? preset.swatchDark
@@ -351,7 +351,7 @@ export function SettingsModal({
                 />
 
                 {/* Large Live Wallpaper Preview Card */}
-                <div className="relative h-44 w-full overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100/80 dark:border-white/10 dark:bg-white/[0.04]">
+                <div className="relative h-44 w-full overflow-hidden rounded-lg border border-zinc-200/80 bg-slate-100/80 dark:border-white/10 dark:bg-white/[0.04]">
                   {wallpaperUrl && settings.wallpaper.enabled ? (
                     <>
                       <img
@@ -427,7 +427,7 @@ export function SettingsModal({
                 </div>
 
                 {wallpaperUrl && settings.wallpaper.enabled && (
-                  <div className="space-y-4 rounded-2xl border border-slate-200/70 bg-slate-50/70 p-4 dark:border-white/10 dark:bg-white/[0.03]">
+                  <div className="space-y-4 rounded-lg border border-zinc-200/70 bg-slate-50/70 p-4 dark:border-white/10 dark:bg-white/[0.03]">
                     <div>
                       <div className="mb-1.5 flex justify-between text-xs text-slate-600 dark:text-slate-300">
                         <span>{t.wallpaperBlur}</span>
@@ -515,7 +515,7 @@ export function SettingsModal({
                   <span className="mb-2 block text-xs font-medium text-slate-700 dark:text-slate-300">
                     {t.spaceNavPositionLabel}
                   </span>
-                  <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100/90 p-1 dark:bg-white/[0.06]">
+                  <div className="grid grid-cols-2 gap-1.5 rounded-md bg-zinc-100/90 p-1 dark:bg-zinc-900">
                     {(
                       [
                         { id: 'center', label: t.spaceNavCenter },
@@ -528,7 +528,7 @@ export function SettingsModal({
                         onClick={() =>
                           onUpdateSettings({ spaceNavPosition: opt.id })
                         }
-                        className={`rounded-lg py-2 text-xs font-medium transition-all ${
+                        className={`rounded-md py-1.5 text-xs font-medium transition-all ${
                           settings.spaceNavPosition === opt.id
                             ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
                             : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
@@ -544,7 +544,7 @@ export function SettingsModal({
                   <span className="mb-2 block text-xs font-medium text-slate-700 dark:text-slate-300">
                     {t.cardStyleLabel}
                   </span>
-                  <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100/90 p-1 dark:bg-white/[0.06]">
+                  <div className="grid grid-cols-2 gap-1.5 rounded-md bg-zinc-100/90 p-1 dark:bg-zinc-900">
                     {(
                       [
                         { id: 'card', label: t.cardStyleCard },
@@ -555,7 +555,7 @@ export function SettingsModal({
                         key={opt.id}
                         type="button"
                         onClick={() => onUpdateSettings({ cardStyle: opt.id })}
-                        className={`rounded-lg py-2 text-xs font-medium transition-all ${
+                        className={`rounded-md py-1.5 text-xs font-medium transition-all ${
                           settings.cardStyle === opt.id
                             ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
                             : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
@@ -571,13 +571,13 @@ export function SettingsModal({
                   <span className="mb-2 block text-xs font-medium text-slate-700 dark:text-slate-300">
                     {t.columnsLabel}
                   </span>
-                  <div className="grid grid-cols-4 gap-1.5 rounded-xl bg-slate-100/90 p-1 dark:bg-white/[0.06]">
+                  <div className="grid grid-cols-4 gap-1.5 rounded-md bg-zinc-100/90 p-1 dark:bg-zinc-900">
                     {colOptions.map((opt) => (
                       <button
                         key={String(opt.id)}
                         type="button"
                         onClick={() => onUpdateSettings({ columns: opt.id })}
-                        className={`rounded-lg py-2 text-xs font-medium transition-all ${
+                        className={`rounded-md py-1.5 text-xs font-medium transition-all ${
                           settings.columns === opt.id
                             ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
                             : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
@@ -603,7 +603,7 @@ export function SettingsModal({
                   <span className="mb-2 block text-xs font-medium text-slate-700 dark:text-slate-300">
                     {t.language}
                   </span>
-                  <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100/90 p-1 dark:bg-white/[0.06]">
+                  <div className="grid grid-cols-2 gap-1.5 rounded-md bg-zinc-100/90 p-1 dark:bg-zinc-900">
                     {(
                       [
                         { id: 'zh-CN', label: '简体中文' },
@@ -614,7 +614,7 @@ export function SettingsModal({
                         key={item.id}
                         type="button"
                         onClick={() => onUpdateSettings({ locale: item.id })}
-                        className={`rounded-lg py-2 text-xs font-medium transition-all ${
+                        className={`rounded-md py-1.5 text-xs font-medium transition-all ${
                           settings.locale === item.id
                             ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
                             : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
@@ -632,7 +632,7 @@ export function SettingsModal({
             {activeTab === 'clock' && (
               <div className="space-y-5">
                 {/* Live Mini Clock Preview */}
-                <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200/70 bg-slate-50/75 py-6 dark:border-white/10 dark:bg-white/[0.03]">
+                <div className="flex flex-col items-center justify-center rounded-lg border border-zinc-200/70 bg-slate-50/75 py-6 dark:border-white/10 dark:bg-white/[0.03]">
                   {settings.clock.show ? (
                     <>
                       <span className="text-4xl font-extralight tracking-[-0.04em] text-slate-900 tabular-nums dark:text-white">
@@ -651,7 +651,7 @@ export function SettingsModal({
                   )}
                 </div>
 
-                <div className="divide-y divide-slate-200/70 rounded-2xl border border-slate-200/70 bg-slate-50/50 dark:divide-white/[0.06] dark:border-white/10 dark:bg-white/[0.025]">
+                <div className="divide-y divide-slate-200/70 rounded-lg border border-zinc-200/70 bg-slate-50/50 dark:divide-white/[0.06] dark:border-white/10 dark:bg-white/[0.025]">
                   <div className="flex items-center justify-between px-4 py-3">
                     <span className="text-xs font-medium text-slate-700 dark:text-slate-200">
                       {t.showClock}
@@ -771,7 +771,7 @@ export function SettingsModal({
 
                 <form
                   onSubmit={handleAddEngine}
-                  className="space-y-2.5 rounded-2xl border border-slate-200/70 bg-slate-50/60 p-4 dark:border-white/10 dark:bg-white/[0.03]"
+                  className="space-y-2.5 rounded-lg border border-zinc-200/70 bg-slate-50/60 p-4 dark:border-white/10 dark:bg-white/[0.03]"
                 >
                   <span className="block text-xs font-medium text-slate-700 dark:text-slate-200">
                     {t.addEngine}
@@ -807,7 +807,7 @@ export function SettingsModal({
             {/* TAB 6: DATA & SYNC */}
             {activeTab === 'data' && (
               <div className="space-y-5">
-                <div className="flex items-center gap-3 rounded-2xl border border-slate-200/70 bg-slate-50/75 px-4 py-3.5 text-xs text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">
+                <div className="flex items-center gap-3 rounded-lg border border-zinc-200/70 bg-slate-50/75 px-4 py-3.5 text-xs text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">
                   {isExtensionSync ? (
                     <Cloud className="h-4 w-4 shrink-0 text-emerald-500" />
                   ) : (

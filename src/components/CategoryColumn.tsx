@@ -76,7 +76,7 @@ export function CategoryColumn({
     ...(hasWallpaper && !isMinimal
       ? {
           backgroundColor: isDark
-            ? `rgba(15, 20, 30, ${alpha})`
+            ? `rgba(17, 17, 19, ${alpha})`
             : `rgba(255, 255, 255, ${alpha})`,
         }
       : {}),
@@ -84,37 +84,37 @@ export function CategoryColumn({
 
   const surfaceClass = isMinimal
     ? hasWallpaper
-      ? 'rounded-[20px] bg-slate-950/35 p-3.5 backdrop-blur-md'
-      : 'px-1.5 py-1'
+      ? 'rounded-lg bg-zinc-950/45 p-3 backdrop-blur-md'
+      : 'px-1 py-0.5'
     : hasWallpaper
-      ? 'rounded-[20px] border border-white/25 p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_12px_36px_rgba(0,0,0,0.18)] backdrop-blur-2xl dark:border-white/12'
-      : 'cove-glass-card rounded-[20px] p-3.5';
+      ? 'rounded-lg border border-white/20 p-2.5 backdrop-blur-xl dark:border-white/12'
+      : 'rounded-lg border border-zinc-200/90 bg-white p-2.5 dark:border-zinc-800/90 dark:bg-[#111113]';
 
   return (
     <section
       ref={setSortableRef}
       style={cardInlineStyle}
-      className={`group/col flex h-full flex-col transition-all duration-200 ${surfaceClass} ${
+      className={`group/col flex h-full flex-col transition-colors duration-150 ${surfaceClass} ${
         isDragging ? 'opacity-40' : ''
       } ${
-        isOver ? 'ring-2 ring-indigo-500/40 dark:ring-indigo-400/40' : ''
+        isOver ? 'border-zinc-900 dark:border-zinc-400' : ''
       }`}
     >
       {/* Category Header */}
       <div
-        className={`relative mb-2 flex items-center justify-between gap-2 border-b px-1.5 pb-2 ${
+        className={`relative mb-1.5 flex items-center justify-between gap-2 border-b px-1.5 pb-2 ${
           hasWallpaper
             ? 'border-white/15'
-            : 'border-slate-100 dark:border-white/[0.07]'
+            : 'border-zinc-100 dark:border-zinc-800/80'
         }`}
       >
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 items-center gap-1.5">
           <button
             type="button"
             {...attributes}
             {...listeners}
             aria-label="Drag category"
-            className="-ml-1 flex h-5 w-4 shrink-0 cursor-grab items-center justify-center rounded text-slate-400 opacity-0 transition-opacity hover:text-slate-600 active:cursor-grabbing group-hover/col:opacity-70 dark:text-slate-500 dark:hover:text-slate-300"
+            className="-ml-1 flex h-5 w-4 shrink-0 cursor-grab items-center justify-center rounded text-zinc-400 opacity-0 transition-opacity hover:text-zinc-700 active:cursor-grabbing group-hover/col:opacity-75 dark:text-zinc-500 dark:hover:text-zinc-300"
           >
             <GripVertical className="h-3.5 w-3.5" />
           </button>
@@ -123,16 +123,16 @@ export function CategoryColumn({
               className={`h-3.5 w-3.5 shrink-0 ${
                 hasWallpaper && isMinimal
                   ? 'text-white/75'
-                  : 'text-slate-400 dark:text-slate-500'
+                  : 'text-zinc-400 dark:text-zinc-500'
               }`}
-              strokeWidth={2}
+              strokeWidth={1.9}
             />
           )}
           <h2
-            className={`truncate text-[13px] font-semibold tracking-[-0.01em] ${
+            className={`truncate text-xs font-medium tracking-tight ${
               hasWallpaper && isMinimal
                 ? 'text-white/90'
-                : 'text-slate-700 dark:text-slate-200'
+                : 'text-zinc-600 dark:text-zinc-300'
             }`}
           >
             {category.title}
@@ -142,7 +142,7 @@ export function CategoryColumn({
         {/* Item count at rest -> swaps to hover controls */}
         {!isOverlay && (
           <div className="relative flex shrink-0 items-center">
-            <span className="pointer-events-none rounded-md bg-slate-100/90 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-slate-400 transition-opacity duration-150 group-hover/col:opacity-0 dark:bg-white/[0.06] dark:text-slate-500">
+            <span className="pointer-events-none font-mono text-[11px] tabular-nums text-zinc-400 transition-opacity duration-150 group-hover/col:opacity-0 dark:text-zinc-600">
               {category.items.length}
             </span>
 
@@ -152,7 +152,7 @@ export function CategoryColumn({
                 onClick={onAddLink}
                 title={t.addLink}
                 aria-label={t.addLink}
-                className="flex h-6 w-6 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-900/8 hover:text-slate-800 dark:text-slate-500 dark:hover:bg-white/12 dark:hover:text-slate-100"
+                className="flex h-6 w-6 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
@@ -161,16 +161,16 @@ export function CategoryColumn({
                 onClick={onEditCategory}
                 title={t.editCategory}
                 aria-label={t.editCategory}
-                className="flex h-6 w-6 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-900/8 hover:text-slate-800 dark:text-slate-500 dark:hover:bg-white/12 dark:hover:text-slate-100"
+                className="flex h-6 w-6 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               >
-                <Pencil className="h-3.5 w-3.5" />
+                <Pencil className="h-3 w-3" />
               </button>
               <button
                 type="button"
                 onClick={onToggleCollapse}
                 title={isCollapsed ? t.expandGroup : t.collapseGroup}
                 aria-label={isCollapsed ? t.expandGroup : t.collapseGroup}
-                className="flex h-6 w-6 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-900/8 hover:text-slate-800 dark:text-slate-500 dark:hover:bg-white/12 dark:hover:text-slate-100"
+                className="flex h-6 w-6 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               >
                 {isCollapsed ? (
                   <ChevronDown className="h-3.5 w-3.5" />
@@ -186,15 +186,15 @@ export function CategoryColumn({
       {/* Links List */}
       <div
         ref={setDroppableRef}
-        className="flex min-h-[36px] flex-1 flex-col gap-0.5"
+        className="flex min-h-[34px] flex-1 flex-col gap-0.5"
       >
         {isCollapsed ? (
           <button
             type="button"
             onClick={onToggleCollapse}
-            className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs text-slate-400 transition-colors hover:bg-slate-900/[0.03] hover:text-slate-600 dark:text-slate-500 dark:hover:bg-white/[0.05] dark:hover:text-slate-300"
+            className="flex items-center justify-between rounded-md px-2 py-1.5 text-xs text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 dark:text-zinc-500 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-300"
           >
-            <span>
+            <span className="font-mono text-[11px]">
               {category.items.length} {t.collapsedCount}
             </span>
             <ChevronDown className="h-3.5 w-3.5" />
@@ -220,7 +220,7 @@ export function CategoryColumn({
               <button
                 type="button"
                 onClick={onAddLink}
-                className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-slate-300/60 px-3 py-4 text-center text-xs text-slate-400 transition-colors hover:border-indigo-400/60 hover:text-indigo-500 dark:border-white/10 dark:text-slate-500 dark:hover:border-indigo-400/40 dark:hover:text-indigo-300"
+                className="flex flex-1 items-center justify-center rounded-md border border-dashed border-zinc-200 px-3 py-4 text-center text-xs text-zinc-400 transition-colors hover:border-zinc-400 hover:text-zinc-700 dark:border-zinc-800 dark:text-zinc-500 dark:hover:border-zinc-600 dark:hover:text-zinc-300"
               >
                 {t.emptyCategory}
               </button>

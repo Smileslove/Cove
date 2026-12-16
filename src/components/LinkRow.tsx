@@ -66,12 +66,12 @@ export function LinkRow({
       {...listeners}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className={`group/row relative flex h-9 items-center rounded-xl px-2 transition-all duration-150 ${
+      className={`group/row relative flex h-9 items-center rounded-md px-2 transition-colors duration-100 ${
         isDragging
           ? 'opacity-35'
           : isOverlay
-            ? 'border border-indigo-400/40 bg-white/95 shadow-lg backdrop-blur-xl dark:bg-slate-900/95'
-            : 'hover:bg-white/85 hover:shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08)] dark:hover:bg-white/[0.08] dark:hover:shadow-none'
+            ? 'border border-zinc-300 bg-white shadow-md dark:border-zinc-700 dark:bg-zinc-900'
+            : 'hover:bg-zinc-100/90 dark:hover:bg-zinc-800/70'
       }`}
     >
       <a
@@ -84,7 +84,7 @@ export function LinkRow({
         <LinkIcon icon={link.icon} title={link.title} url={link.url} />
         <span
           ref={titleRef}
-          className="min-w-0 flex-1 truncate text-[13.5px] font-medium leading-none text-slate-700 transition-colors group-hover/row:text-slate-950 dark:text-slate-200 dark:group-hover/row:text-white"
+          className="min-w-0 flex-1 truncate text-[13px] font-medium leading-none text-zinc-700 transition-colors group-hover/row:text-zinc-950 dark:text-zinc-300 dark:group-hover/row:text-zinc-50"
         >
           {link.title}
         </span>
@@ -92,7 +92,7 @@ export function LinkRow({
 
       {/* Instant full-title popover only when truncated */}
       {!isOverlay && !isDragging && showFullTooltip && (
-        <div className="pointer-events-none absolute -top-2 left-2.5 z-40 max-w-[320px] -translate-y-full rounded-lg border border-slate-200/90 bg-white/95 px-2.5 py-1.5 text-xs font-medium leading-snug text-slate-800 shadow-lg backdrop-blur-md dark:border-white/15 dark:bg-slate-900/95 dark:text-slate-100">
+        <div className="pointer-events-none absolute -top-1.5 left-2 z-40 max-w-[320px] -translate-y-full rounded-md border border-zinc-200 bg-zinc-900 px-2.5 py-1 text-xs font-medium leading-snug text-zinc-50 shadow-md dark:border-zinc-700 dark:bg-zinc-100 dark:text-zinc-950">
           {link.title}
         </div>
       )}
@@ -108,9 +108,9 @@ export function LinkRow({
             e.stopPropagation();
             onEdit();
           }}
-          className="absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 opacity-0 transition-all hover:bg-slate-900/8 hover:text-slate-700 focus:opacity-100 group-hover/row:opacity-100 dark:text-slate-500 dark:hover:bg-white/12 dark:hover:text-slate-100"
+          className="absolute right-1 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-zinc-400 opacity-0 transition-opacity hover:bg-zinc-200/80 hover:text-zinc-900 focus:opacity-100 group-hover/row:opacity-100 dark:text-zinc-500 dark:hover:bg-zinc-700 dark:hover:text-zinc-100"
         >
-          <Pencil className="h-3.5 w-3.5" />
+          <Pencil className="h-3 w-3" />
         </button>
       )}
     </div>

@@ -75,10 +75,10 @@ export function LinkIcon({ icon, title, url, size = 'md' }: LinkIconProps) {
   }, [faviconUrl, icon.type]);
 
   const boxClass =
-    size === 'sm' ? 'h-6 w-6 rounded-md' : 'h-7 w-7 rounded-lg';
-  const glyphClass = size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4';
+    size === 'sm' ? 'h-5 w-5 rounded-[5px]' : 'h-6 w-6 rounded-[6px]';
+  const glyphClass = size === 'sm' ? 'h-3 w-3' : 'h-3.5 w-3.5';
   const surfaceRing =
-    'bg-white shadow-[0_1px_2px_rgba(15,23,42,0.06)] ring-1 ring-slate-900/[0.06] dark:bg-white/[0.07] dark:shadow-none dark:ring-white/[0.08]';
+    'border border-zinc-200/80 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900';
 
   if (icon.type === 'brand') {
     const brand = BRAND_ICON_MAP[icon.slug];
