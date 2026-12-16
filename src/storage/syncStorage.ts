@@ -1,5 +1,5 @@
 import { createDefaultData } from '../constants/defaults';
-import type { CoveData } from '../types';
+import type { Category, CoveData, Space } from '../types';
 
 const LOCAL_STORAGE_KEY = 'cove_data_v1';
 const SYNC_META_KEY = 'cove_meta';
@@ -15,33 +15,65 @@ export function hasChromeSync(): boolean {
   );
 }
 
-function mergeWithDefaults(partial: Partial<CoveData> | null | undefined): CoveData {
+interface LegacyV1Data extends Partial<CoveData> {
+  categories?: Category[];
+}
+
+export function normalizeCoveData(
+  partial: LegacyV1Data | null | undefined
+): CoveData {
   const defaults = createDefaultData();
   if (!partial || typeof partial !== 'object') {
     return defaults;
   }
 
-  return {
-    version: 1,
-    settings: {
-      ...defaults.settings,
-      ...(partial.settings ?? {}),
-      clock: {
-        ...defaults.settings.clock,
-        ...(partial.settings?.clock ?? {}),
+  let spaces: Space[] = defaults.spaces;
+  if (Array.isArray(partial.spaces) && partial.spaces.length > 0) {
+    spaces = partial.spaces.map((sp) => ({
+      ...sp,
+      pinned: Array.isArray(sp.pinned) ? sp.pinned : [],
+      categories: Array.isArray(sp.categories) ? sp.categories : [],
+    }));
+  } else if (Array.isArray(partial.categories)) {
+    // Seamless v1 -> v2 migration: wrap existing categories into default Home space
+    const homeDefault = defaults.spaces[0];
+    spaces = [
+      {
+        id: homeDefault.id,
+        title: homeDefault.title,
+        icon: homeDefault.icon,
+        pinned: homeDefault.pinned,
+        categories: partial.categories,
       },
-      wallpaper: {
-        ...defaults.settings.wallpaper,
-        ...(partial.settings?.wallpaper ?? {}),
-      },
+      ...defaults.spaces.slice(1),
+    ];
+  }
+
+  const mergedSettings = {
+    ...defaults.settings,
+    ...(partial.settings ?? {}),
+    clock: {
+      ...defaults.settings.clock,
+      ...(partial.settings?.clock ?? {}),
     },
+    wallpaper: {
+      ...defaults.settings.wallpaper,
+      ...(partial.settings?.wallpaper ?? {}),
+    },
+  };
+
+  if (!spaces.some((s) => s.id === mergedSettings.activeSpaceId)) {
+    mergedSettings.activeSpaceId = spaces[0].id;
+  }
+
+  return {
+    version: 2,
+    settings: mergedSettings,
     searchEngines:
       Array.isArray(partial.searchEngines) && partial.searchEngines.length > 0
         ? partial.searchEngines
         : defaults.searchEngines,
-    categories: Array.isArray(partial.categories)
-      ? partial.categories
-      : defaults.categories,
+    spaces,
   };
 }
 
@@ -58,9 +90,8 @@ export async function loadCoveData(): Promise<CoveData> {
         const chunkObj = await chrome.storage.sync.get(keys);
         const raw = keys.map((k) => chunkObj[k] ?? '').join('');
         if (raw) {
-          const parsed = JSON.parse(raw) as Partial<CoveData>;
-          const merged = mergeWithDefaults(parsed);
-          // Mirror to localStorage for instant warm cache
+          const parsed = JSON.parse(raw) as LegacyV1Data;
+          const merged = normalizeCoveData(parsed);
           try {
             localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(merged));
           } catch {
@@ -77,7 +108,7 @@ export async function loadCoveData(): Promise<CoveData> {
   try {
     const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
     if (raw) {
-      return mergeWithDefaults(JSON.parse(raw) as Partial<CoveData>);
+      return normalizeCoveData(JSON.parse(raw) as LegacyV1Data);
     }
   } catch (err) {
     console.warn('[Cove] Failed to load from localStorage:', err);
@@ -90,7 +121,7 @@ export function loadCachedCoveDataSync(): CoveData {
   try {
     const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
     if (raw) {
-      return mergeWithDefaults(JSON.parse(raw) as Partial<CoveData>);
+      return normalizeCoveData(JSON.parse(raw) as LegacyV1Data);
     }
   } catch {
     // ignore
@@ -116,7 +147,9 @@ export async function saveCoveData(data: CoveData): Promise<void> {
     }
 
     const prevMetaObj = await chrome.storage.sync.get([SYNC_META_KEY]);
-    const prevChunks = (prevMetaObj[SYNC_META_KEY] as { chunks?: number } | undefined)?.chunks ?? 0;
+    const prevChunks =
+      (prevMetaObj[SYNC_META_KEY] as { chunks?: number } | undefined)?.chunks ??
+      0;
 
     const payload: Record<string, unknown> = {
       [SYNC_META_KEY]: { chunks: chunks.length, updatedAt: Date.now() },
@@ -127,7 +160,6 @@ export async function saveCoveData(data: CoveData): Promise<void> {
 
     await chrome.storage.sync.set(payload);
 
-    // Clean up obsolete trailing chunks if data shrank
     if (prevChunks > chunks.length) {
       const obsoleteKeys: string[] = [];
       for (let i = chunks.length; i < prevChunks; i++) {
@@ -140,7 +172,9 @@ export async function saveCoveData(data: CoveData): Promise<void> {
   }
 }
 
-export function subscribeExternalSync(onUpdate: (data: CoveData) => void): () => void {
+export function subscribeExternalSync(
+  onUpdate: (data: CoveData) => void
+): () => void {
   if (!hasChromeSync() || !chrome.storage.onChanged) {
     return () => {};
   }

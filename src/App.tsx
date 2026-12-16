@@ -1,25 +1,37 @@
-import { FolderPlus, Settings } from 'lucide-react';
+import { FolderPlus, Pin, Settings } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { BackgroundLayer } from './components/BackgroundLayer';
 import { CategoryBoard } from './components/CategoryBoard';
 import { CategoryModal } from './components/CategoryModal';
 import { ClockHeader } from './components/ClockHeader';
 import { LinkModal } from './components/LinkModal';
+import { PinnedStrip } from './components/PinnedStrip';
 import { SearchBar } from './components/SearchBar';
 import { SettingsDrawer } from './components/SettingsDrawer';
+import { SpaceModal } from './components/SpaceModal';
+import { SpaceNav } from './components/SpaceNav';
 import { useCoveStore } from './hooks/useCoveStore';
 import { useTheme } from './hooks/useTheme';
 import { LOCALES } from './i18n/locales';
 import { I18nContext } from './i18n/useI18n';
-import type { Category, LinkItem } from './types';
+import type { Category, LinkItem, Space } from './types';
 
 export function App() {
   const {
     data,
+    activeSpace,
     wallpaperUrl,
     updateSettings,
+    selectSpace,
+    addSpace,
+    updateSpace,
+    deleteSpace,
+    addPinnedLink,
+    updatePinnedLink,
+    deletePinnedLink,
     addCategory,
     updateCategory,
+    toggleCategoryCollapse,
     deleteCategory,
     setCategories,
     addLink,
@@ -33,9 +45,10 @@ export function App() {
     resetToDefaults,
   } = useCoveStore();
 
-  const { settings, searchEngines, categories } = data;
+  const { settings, searchEngines, spaces } = data;
   const { isDark, preset } = useTheme(settings.themeMode, settings.themePresetId);
   const hasWallpaper = settings.wallpaper.enabled && Boolean(wallpaperUrl);
+  const isLeftRail = settings.spaceNavPosition === 'left';
 
   const i18nValue = useMemo(
     () => ({
@@ -47,6 +60,11 @@ export function App() {
 
   const [settingsOpen, setSettingsOpen] = useState(false);
 
+  const [spaceModal, setSpaceModal] = useState<{
+    open: boolean;
+    space: Space | null;
+  }>({ open: false, space: null });
+
   const [categoryModal, setCategoryModal] = useState<{
     open: boolean;
     category: Category | null;
@@ -54,9 +72,14 @@ export function App() {
 
   const [linkModal, setLinkModal] = useState<{
     open: boolean;
+    target: 'category' | 'pinned';
     categoryId: string;
     link: LinkItem | null;
-  }>({ open: false, categoryId: '', link: null });
+  }>({ open: false, target: 'category', categoryId: '', link: null });
+
+  const topActionBtnClass = hasWallpaper
+    ? 'border-white/20 bg-black/20 text-white/85 backdrop-blur-md hover:bg-black/35 hover:text-white'
+    : 'border-slate-200/70 bg-white/60 text-slate-500 backdrop-blur-md hover:bg-white hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white';
 
   return (
     <I18nContext.Provider value={i18nValue}>
@@ -72,14 +95,26 @@ export function App() {
         <div className="fixed right-5 top-5 z-20 flex items-center gap-1.5">
           <button
             type="button"
+            onClick={() =>
+              setLinkModal({
+                open: true,
+                target: 'pinned',
+                categoryId: '',
+                link: null,
+              })
+            }
+            title={i18nValue.t.addPinned}
+            aria-label={i18nValue.t.addPinned}
+            className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-all ${topActionBtnClass}`}
+          >
+            <Pin className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
             onClick={() => setCategoryModal({ open: true, category: null })}
             title={i18nValue.t.addCategory}
             aria-label={i18nValue.t.addCategory}
-            className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-all ${
-              hasWallpaper
-                ? 'border-white/20 bg-black/20 text-white/85 backdrop-blur-md hover:bg-black/35 hover:text-white'
-                : 'border-slate-200/70 bg-white/60 text-slate-500 backdrop-blur-md hover:bg-white hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white'
-            }`}
+            className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-all ${topActionBtnClass}`}
           >
             <FolderPlus className="h-4 w-4" />
           </button>
@@ -88,18 +123,31 @@ export function App() {
             onClick={() => setSettingsOpen(true)}
             title={i18nValue.t.settings}
             aria-label={i18nValue.t.settings}
-            className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-all ${
-              hasWallpaper
-                ? 'border-white/20 bg-black/20 text-white/85 backdrop-blur-md hover:bg-black/35 hover:text-white'
-                : 'border-slate-200/70 bg-white/60 text-slate-500 backdrop-blur-md hover:bg-white hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white'
-            }`}
+            className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-all ${topActionBtnClass}`}
           >
             <Settings className="h-4 w-4" />
           </button>
         </div>
 
+        {/* Left-rail SpaceNav renders outside main flow when position === 'left' */}
+        {isLeftRail && (
+          <SpaceNav
+            spaces={spaces}
+            activeSpaceId={activeSpace.id}
+            position="left"
+            hasWallpaper={hasWallpaper}
+            onSelect={selectSpace}
+            onAdd={() => setSpaceModal({ open: true, space: null })}
+            onEdit={(sp) => setSpaceModal({ open: true, space: sp })}
+          />
+        )}
+
         {/* Main Canvas */}
-        <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-5 pb-16 pt-16 sm:px-8 sm:pt-20">
+        <main
+          className={`mx-auto flex min-h-screen w-full max-w-6xl flex-col px-5 pb-16 pt-16 sm:px-8 sm:pt-20 ${
+            isLeftRail ? 'md:pl-24' : ''
+          }`}
+        >
           {/* Clock */}
           <ClockHeader
             clock={settings.clock}
@@ -108,7 +156,7 @@ export function App() {
           />
 
           {/* Search Bar */}
-          <div className={settings.clock.show ? 'mt-7 mb-10' : 'mt-6 mb-10'}>
+          <div className={settings.clock.show ? 'mt-7' : 'mt-6'}>
             <SearchBar
               engines={searchEngines}
               activeEngineId={settings.activeSearchEngineId}
@@ -119,14 +167,57 @@ export function App() {
             />
           </div>
 
+          {/* Centered SpaceNav when position === 'center' */}
+          {!isLeftRail && (
+            <div className="mt-5">
+              <SpaceNav
+                spaces={spaces}
+                activeSpaceId={activeSpace.id}
+                position="center"
+                hasWallpaper={hasWallpaper}
+                onSelect={selectSpace}
+                onAdd={() => setSpaceModal({ open: true, space: null })}
+                onEdit={(sp) => setSpaceModal({ open: true, space: sp })}
+              />
+            </div>
+          )}
+
+          {/* Ungrouped Pinned Quick Strip */}
+          {activeSpace.pinned.length > 0 && (
+            <div className="mt-5">
+              <PinnedStrip
+                items={activeSpace.pinned}
+                openInNewTab={settings.openInNewTab}
+                hasWallpaper={hasWallpaper}
+                onAdd={() =>
+                  setLinkModal({
+                    open: true,
+                    target: 'pinned',
+                    categoryId: '',
+                    link: null,
+                  })
+                }
+                onEdit={(link) =>
+                  setLinkModal({
+                    open: true,
+                    target: 'pinned',
+                    categoryId: '',
+                    link,
+                  })
+                }
+              />
+            </div>
+          )}
+
           {/* Multi-Column Categorized Links */}
-          <div className="w-full">
+          <div className="mt-8 w-full">
             <CategoryBoard
-              categories={categories}
+              categories={activeSpace.categories}
               columns={settings.columns}
               openInNewTab={settings.openInNewTab}
               hasWallpaper={hasWallpaper}
               cardOpacity={settings.wallpaper.cardOpacity}
+              cardStyle={settings.cardStyle}
               isDark={isDark}
               onChangeCategories={setCategories}
               onAddCategory={() =>
@@ -135,17 +226,47 @@ export function App() {
               onEditCategory={(cat) =>
                 setCategoryModal({ open: true, category: cat })
               }
+              onToggleCollapse={toggleCategoryCollapse}
               onAddLink={(categoryId) =>
-                setLinkModal({ open: true, categoryId, link: null })
+                setLinkModal({
+                  open: true,
+                  target: 'category',
+                  categoryId,
+                  link: null,
+                })
               }
               onEditLink={(categoryId, link) =>
-                setLinkModal({ open: true, categoryId, link })
+                setLinkModal({
+                  open: true,
+                  target: 'category',
+                  categoryId,
+                  link,
+                })
               }
             />
           </div>
         </main>
 
         {/* Modals & Settings Drawer */}
+        <SpaceModal
+          open={spaceModal.open}
+          initialSpace={spaceModal.space}
+          canDelete={spaces.length > 1}
+          onClose={() => setSpaceModal({ open: false, space: null })}
+          onSubmit={(title, icon) => {
+            if (spaceModal.space) {
+              updateSpace(spaceModal.space.id, title, icon);
+            } else {
+              addSpace(title, icon);
+            }
+          }}
+          onDelete={
+            spaceModal.space
+              ? () => deleteSpace(spaceModal.space!.id)
+              : undefined
+          }
+        />
+
         <CategoryModal
           open={categoryModal.open}
           initialCategory={categoryModal.category}
@@ -168,10 +289,21 @@ export function App() {
           open={linkModal.open}
           initialLink={linkModal.link}
           onClose={() =>
-            setLinkModal({ open: false, categoryId: '', link: null })
+            setLinkModal({
+              open: false,
+              target: 'category',
+              categoryId: '',
+              link: null,
+            })
           }
           onSubmit={(payload) => {
-            if (linkModal.link) {
+            if (linkModal.target === 'pinned') {
+              if (linkModal.link) {
+                updatePinnedLink(linkModal.link.id, payload);
+              } else {
+                addPinnedLink(payload);
+              }
+            } else if (linkModal.link) {
               updateLink(linkModal.categoryId, linkModal.link.id, payload);
             } else {
               addLink(linkModal.categoryId, payload);
@@ -179,7 +311,13 @@ export function App() {
           }}
           onDelete={
             linkModal.link
-              ? () => deleteLink(linkModal.categoryId, linkModal.link!.id)
+              ? () => {
+                  if (linkModal.target === 'pinned') {
+                    deletePinnedLink(linkModal.link!.id);
+                  } else {
+                    deleteLink(linkModal.categoryId, linkModal.link!.id);
+                  }
+                }
               : undefined
           }
         />

@@ -2,6 +2,10 @@ export type Locale = 'zh-CN' | 'en-US';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 
+export type SpaceNavPosition = 'center' | 'left';
+
+export type CardStyle = 'card' | 'minimal';
+
 export type IconSpec =
   | { type: 'auto' }
   | { type: 'lucide'; name: string; color?: string }
@@ -19,7 +23,16 @@ export interface Category {
   id: string;
   title: string;
   icon?: string; // Optional Lucide icon name
+  collapsed?: boolean;
   items: LinkItem[];
+}
+
+export interface Space {
+  id: string;
+  title: string;
+  icon?: string; // Optional Lucide icon name
+  pinned: LinkItem[];
+  categories: Category[];
 }
 
 export interface SearchEngine {
@@ -50,6 +63,9 @@ export interface AppSettings {
   themePresetId: string;
   openInNewTab: boolean;
   columns: 'auto' | 2 | 3 | 4;
+  spaceNavPosition: SpaceNavPosition;
+  cardStyle: CardStyle;
+  activeSpaceId: string;
   clock: ClockConfig;
   wallpaper: WallpaperConfig;
   activeSearchEngineId: string;
@@ -59,5 +75,5 @@ export interface CoveData {
   version: number;
   settings: AppSettings;
   searchEngines: SearchEngine[];
-  categories: Category[];
+  spaces: Space[];
 }

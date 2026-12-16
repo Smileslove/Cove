@@ -17,7 +17,7 @@ import {
 import { FolderPlus } from 'lucide-react';
 import { useState } from 'react';
 import { useI18n } from '../i18n/useI18n';
-import type { Category, LinkItem } from '../types';
+import type { CardStyle, Category, LinkItem } from '../types';
 import { CategoryColumn } from './CategoryColumn';
 import { LinkRow } from './LinkRow';
 
@@ -27,10 +27,12 @@ interface CategoryBoardProps {
   openInNewTab: boolean;
   hasWallpaper: boolean;
   cardOpacity: number;
+  cardStyle: CardStyle;
   isDark: boolean;
   onChangeCategories: (next: Category[]) => void;
   onAddCategory: () => void;
   onEditCategory: (cat: Category) => void;
+  onToggleCollapse: (categoryId: string) => void;
   onAddLink: (categoryId: string) => void;
   onEditLink: (categoryId: string, link: LinkItem) => void;
 }
@@ -46,10 +48,12 @@ export function CategoryBoard({
   openInNewTab,
   hasWallpaper,
   cardOpacity,
+  cardStyle,
   isDark,
   onChangeCategories,
   onAddCategory,
   onEditCategory,
+  onToggleCollapse,
   onAddLink,
   onEditLink,
 }: CategoryBoardProps) {
@@ -222,9 +226,11 @@ export function CategoryBoard({
               openInNewTab={openInNewTab}
               hasWallpaper={hasWallpaper}
               cardOpacity={cardOpacity}
+              cardStyle={cardStyle}
               isDark={isDark}
               onAddLink={() => onAddLink(category.id)}
               onEditCategory={() => onEditCategory(category)}
+              onToggleCollapse={() => onToggleCollapse(category.id)}
               onEditLink={(link) => onEditLink(category.id, link)}
             />
           ))}
@@ -250,9 +256,11 @@ export function CategoryBoard({
               openInNewTab={openInNewTab}
               hasWallpaper={hasWallpaper}
               cardOpacity={cardOpacity}
+              cardStyle={cardStyle}
               isDark={isDark}
               onAddLink={() => {}}
               onEditCategory={() => {}}
+              onToggleCollapse={() => {}}
               onEditLink={() => {}}
               isOverlay
             />

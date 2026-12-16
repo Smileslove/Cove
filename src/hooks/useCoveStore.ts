@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createDefaultData } from '../constants/defaults';
 import {
   loadCachedCoveDataSync,
   loadCoveData,
+  normalizeCoveData,
   saveCoveData,
   subscribeExternalSync,
 } from '../storage/syncStorage';
@@ -17,6 +18,7 @@ import type {
   CoveData,
   LinkItem,
   SearchEngine,
+  Space,
 } from '../types';
 
 function uid(prefix: string): string {
@@ -36,16 +38,11 @@ export function useCoveStore() {
   const [data, setData] = useState<CoveData>(() => loadCachedCoveDataSync());
   const [wallpaperUrl, setWallpaperUrl] = useState<string | null>(null);
   const saveTimerRef = useRef<number | null>(null);
-  const isHydratedRef = useRef(false);
 
-  // Hydrate from chrome.storage.sync on mount
   useEffect(() => {
     let active = true;
     void loadCoveData().then((loaded) => {
-      if (active) {
-        isHydratedRef.current = true;
-        setData(loaded);
-      }
+      if (active) setData(loaded);
     });
 
     const unsub = subscribeExternalSync((synced) => {
@@ -58,7 +55,6 @@ export function useCoveStore() {
     };
   }, []);
 
-  // Load custom wallpaper from local IndexedDB
   useEffect(() => {
     let objectUrl: string | null = null;
     void loadWallpaperBlob().then((blob) => {
@@ -93,6 +89,28 @@ export function useCoveStore() {
     [persist]
   );
 
+  const activeSpace: Space = useMemo(() => {
+    return (
+      data.spaces.find((s) => s.id === data.settings.activeSpaceId) ??
+      data.spaces[0]
+    );
+  }, [data.spaces, data.settings.activeSpaceId]);
+
+  const updateActiveSpace = useCallback(
+    (updater: (space: Space) => Space) => {
+      updateData((prev) => {
+        const targetId =
+          prev.spaces.find((s) => s.id === prev.settings.activeSpaceId)?.id ??
+          prev.spaces[0]?.id;
+        return {
+          ...prev,
+          spaces: prev.spaces.map((s) => (s.id === targetId ? updater(s) : s)),
+        };
+      });
+    },
+    [updateData]
+  );
+
   const updateSettings = useCallback(
     (patch: Partial<AppSettings>) => {
       updateData((prev) => ({
@@ -112,6 +130,118 @@ export function useCoveStore() {
     [updateData]
   );
 
+  // Space CRUD
+  const selectSpace = useCallback(
+    (spaceId: string) => {
+      updateSettings({ activeSpaceId: spaceId });
+    },
+    [updateSettings]
+  );
+
+  const addSpace = useCallback(
+    (title: string, icon?: string) => {
+      const nextSpace: Space = {
+        id: uid('space'),
+        title: title.trim(),
+        icon: icon || undefined,
+        pinned: [],
+        categories: [],
+      };
+      updateData((prev) => ({
+        ...prev,
+        settings: {
+          ...prev.settings,
+          activeSpaceId: nextSpace.id,
+        },
+        spaces: [...prev.spaces, nextSpace],
+      }));
+    },
+    [updateData]
+  );
+
+  const updateSpace = useCallback(
+    (spaceId: string, title: string, icon?: string) => {
+      updateData((prev) => ({
+        ...prev,
+        spaces: prev.spaces.map((s) =>
+          s.id === spaceId
+            ? { ...s, title: title.trim(), icon: icon || undefined }
+            : s
+        ),
+      }));
+    },
+    [updateData]
+  );
+
+  const deleteSpace = useCallback(
+    (spaceId: string) => {
+      updateData((prev) => {
+        if (prev.spaces.length <= 1) return prev;
+        const remaining = prev.spaces.filter((s) => s.id !== spaceId);
+        const nextActive =
+          prev.settings.activeSpaceId === spaceId
+            ? remaining[0].id
+            : prev.settings.activeSpaceId;
+        return {
+          ...prev,
+          settings: {
+            ...prev.settings,
+            activeSpaceId: nextActive,
+          },
+          spaces: remaining,
+        };
+      });
+    },
+    [updateData]
+  );
+
+  // Pinned (ungrouped) links CRUD inside active space
+  const addPinnedLink = useCallback(
+    (link: Omit<LinkItem, 'id'>) => {
+      const nextLink: LinkItem = {
+        ...link,
+        id: uid('pin'),
+        title: link.title.trim(),
+        url: normalizeUrl(link.url),
+      };
+      updateActiveSpace((sp) => ({
+        ...sp,
+        pinned: [...sp.pinned, nextLink],
+      }));
+    },
+    [updateActiveSpace]
+  );
+
+  const updatePinnedLink = useCallback(
+    (linkId: string, patch: Omit<LinkItem, 'id'>) => {
+      updateActiveSpace((sp) => ({
+        ...sp,
+        pinned: sp.pinned.map((item) =>
+          item.id === linkId
+            ? {
+                ...item,
+                ...patch,
+                title: patch.title.trim(),
+                url: normalizeUrl(patch.url),
+              }
+            : item
+        ),
+      }));
+    },
+    [updateActiveSpace]
+  );
+
+  const deletePinnedLink = useCallback(
+    (linkId: string) => {
+      updateActiveSpace((sp) => ({
+        ...sp,
+        pinned: sp.pinned.filter((i) => i.id !== linkId),
+      }));
+    },
+    [updateActiveSpace]
+  );
+
+  // Category CRUD inside active space
   const addCategory = useCallback(
     (title: string, icon?: string) => {
       const cat: Category = {
@@ -120,48 +250,61 @@ export function useCoveStore() {
         icon: icon || undefined,
         items: [],
       };
-      updateData((prev) => ({
-        ...prev,
-        categories: [...prev.categories, cat],
+      updateActiveSpace((sp) => ({
+        ...sp,
+        categories: [...sp.categories, cat],
       }));
     },
-    [updateData]
+    [updateActiveSpace]
   );
 
   const updateCategory = useCallback(
     (categoryId: string, title: string, icon?: string) => {
-      updateData((prev) => ({
-        ...prev,
-        categories: prev.categories.map((c) =>
+      updateActiveSpace((sp) => ({
+        ...sp,
+        categories: sp.categories.map((c) =>
           c.id === categoryId
             ? { ...c, title: title.trim(), icon: icon || undefined }
             : c
         ),
       }));
     },
-    [updateData]
+    [updateActiveSpace]
+  );
+
+  const toggleCategoryCollapse = useCallback(
+    (categoryId: string) => {
+      updateActiveSpace((sp) => ({
+        ...sp,
+        categories: sp.categories.map((c) =>
+          c.id === categoryId ? { ...c, collapsed: !c.collapsed } : c
+        ),
+      }));
+    },
+    [updateActiveSpace]
   );
 
   const deleteCategory = useCallback(
     (categoryId: string) => {
-      updateData((prev) => ({
-        ...prev,
-        categories: prev.categories.filter((c) => c.id !== categoryId),
+      updateActiveSpace((sp) => ({
+        ...sp,
+        categories: sp.categories.filter((c) => c.id !== categoryId),
       }));
     },
-    [updateData]
+    [updateActiveSpace]
   );
 
   const setCategories = useCallback(
     (categories: Category[]) => {
-      updateData((prev) => ({
-        ...prev,
+      updateActiveSpace((sp) => ({
+        ...sp,
         categories,
       }));
     },
-    [updateData]
+    [updateActiveSpace]
   );
 
+  // Category Link CRUD inside active space
   const addLink = useCallback(
     (categoryId: string, link: Omit<LinkItem, 'id'>) => {
       const nextLink: LinkItem = {
@@ -170,21 +313,21 @@ export function useCoveStore() {
         title: link.title.trim(),
         url: normalizeUrl(link.url),
       };
-      updateData((prev) => ({
-        ...prev,
-        categories: prev.categories.map((c) =>
+      updateActiveSpace((sp) => ({
+        ...sp,
+        categories: sp.categories.map((c) =>
           c.id === categoryId ? { ...c, items: [...c.items, nextLink] } : c
         ),
       }));
     },
-    [updateData]
+    [updateActiveSpace]
   );
 
   const updateLink = useCallback(
     (categoryId: string, linkId: string, patch: Omit<LinkItem, 'id'>) => {
-      updateData((prev) => ({
-        ...prev,
-        categories: prev.categories.map((c) =>
+      updateActiveSpace((sp) => ({
+        ...sp,
+        categories: sp.categories.map((c) =>
           c.id === categoryId
             ? {
                 ...c,
@@ -203,23 +346,24 @@ export function useCoveStore() {
         ),
       }));
     },
-    [updateData]
+    [updateActiveSpace]
   );
 
   const deleteLink = useCallback(
     (categoryId: string, linkId: string) => {
-      updateData((prev) => ({
-        ...prev,
-        categories: prev.categories.map((c) =>
+      updateActiveSpace((sp) => ({
+        ...sp,
+        categories: sp.categories.map((c) =>
           c.id === categoryId
             ? { ...c, items: c.items.filter((i) => i.id !== linkId) }
             : c
         ),
       }));
     },
-    [updateData]
+    [updateActiveSpace]
   );
 
+  // Search Engines
   const addSearchEngine = useCallback(
     (name: string, urlTemplate: string) => {
       const engine: SearchEngine = {
@@ -258,6 +402,7 @@ export function useCoveStore() {
     [updateData]
   );
 
+  // Wallpaper
   const uploadWallpaper = useCallback(
     async (file: File) => {
       await saveWallpaperBlob(file);
@@ -290,34 +435,11 @@ export function useCoveStore() {
     });
   }, [data.settings.wallpaper, updateSettings]);
 
-  const importData = useCallback(
-    (imported: CoveData) => {
-      const defaults = createDefaultData();
-      const merged: CoveData = {
-        version: 1,
-        settings: {
-          ...defaults.settings,
-          ...(imported.settings ?? {}),
-          clock: {
-            ...defaults.settings.clock,
-            ...(imported.settings?.clock ?? {}),
-          },
-          wallpaper: {
-            ...defaults.settings.wallpaper,
-            ...(imported.settings?.wallpaper ?? {}),
-          },
-        },
-        searchEngines:
-          imported.searchEngines?.length > 0
-            ? imported.searchEngines
-            : defaults.searchEngines,
-        categories: imported.categories,
-      };
-      setData(merged);
-      void saveCoveData(merged);
-    },
-    []
-  );
+  const importData = useCallback((imported: CoveData) => {
+    const normalized = normalizeCoveData(imported);
+    setData(normalized);
+    void saveCoveData(normalized);
+  }, []);
 
   const resetToDefaults = useCallback(() => {
     const defaults = createDefaultData();
@@ -327,10 +449,19 @@ export function useCoveStore() {
 
   return {
     data,
+    activeSpace,
     wallpaperUrl,
     updateSettings,
+    selectSpace,
+    addSpace,
+    updateSpace,
+    deleteSpace,
+    addPinnedLink,
+    updatePinnedLink,
+    deletePinnedLink,
     addCategory,
     updateCategory,
+    toggleCategoryCollapse,
     deleteCategory,
     setCategories,
     addLink,

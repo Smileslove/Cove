@@ -17,9 +17,11 @@ import { exportCoveBackup, validateBackupJson } from '../storage/backup';
 import { hasChromeSync } from '../storage/syncStorage';
 import type {
   AppSettings,
+  CardStyle,
   CoveData,
   Locale,
   SearchEngine,
+  SpaceNavPosition,
   ThemeMode,
 } from '../types';
 
@@ -435,6 +437,64 @@ export function SettingsDrawer({
             <h3 className="text-xs font-semibold tracking-wider text-slate-400 uppercase">
               {t.settingsLayout}
             </h3>
+
+            {/* Space Nav Position: Center Pills vs Left Floating Rail */}
+            <div>
+              <span className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                {t.spaceNavPositionLabel}
+              </span>
+              <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1 dark:bg-white/[0.06]">
+                {(
+                  [
+                    { id: 'center', label: t.spaceNavCenter },
+                    { id: 'left', label: t.spaceNavLeft },
+                  ] as { id: SpaceNavPosition; label: string }[]
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() =>
+                      onUpdateSettings({ spaceNavPosition: opt.id })
+                    }
+                    className={`rounded-lg py-1.5 text-xs font-medium transition-all ${
+                      settings.spaceNavPosition === opt.id
+                        ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Card Style: Soft Cards vs Borderless Minimal */}
+            <div>
+              <span className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                {t.cardStyleLabel}
+              </span>
+              <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1 dark:bg-white/[0.06]">
+                {(
+                  [
+                    { id: 'card', label: t.cardStyleCard },
+                    { id: 'minimal', label: t.cardStyleMinimal },
+                  ] as { id: CardStyle; label: string }[]
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => onUpdateSettings({ cardStyle: opt.id })}
+                    className={`rounded-lg py-1.5 text-xs font-medium transition-all ${
+                      settings.cardStyle === opt.id
+                        ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
             <div>
               <span className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">

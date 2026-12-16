@@ -5,10 +5,10 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, Pencil, Plus } from 'lucide-react';
+import { ChevronDown, ChevronUp, GripVertical, Pencil, Plus } from 'lucide-react';
 import { LUCIDE_ICON_MAP } from '../constants/icons';
 import { useI18n } from '../i18n/useI18n';
-import type { Category, LinkItem } from '../types';
+import type { CardStyle, Category, LinkItem } from '../types';
 import { LinkRow } from './LinkRow';
 
 interface CategoryColumnProps {
@@ -16,9 +16,11 @@ interface CategoryColumnProps {
   openInNewTab: boolean;
   hasWallpaper: boolean;
   cardOpacity: number;
+  cardStyle: CardStyle;
   isDark: boolean;
   onAddLink: () => void;
   onEditCategory: () => void;
+  onToggleCollapse: () => void;
   onEditLink: (link: LinkItem) => void;
   isOverlay?: boolean;
 }
@@ -28,9 +30,11 @@ export function CategoryColumn({
   openInNewTab,
   hasWallpaper,
   cardOpacity,
+  cardStyle,
   isDark,
   onAddLink,
   onEditCategory,
+  onToggleCollapse,
   onEditLink,
   isOverlay = false,
 }: CategoryColumnProps) {
@@ -62,12 +66,14 @@ export function CategoryColumn({
   });
 
   const IconComp = category.icon ? LUCIDE_ICON_MAP[category.icon] : undefined;
+  const isMinimal = cardStyle === 'minimal';
+  const isCollapsed = Boolean(category.collapsed);
 
   const alpha = cardOpacity / 100;
-  const cardStyle: React.CSSProperties = {
+  const cardInlineStyle: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
     transition,
-    ...(hasWallpaper
+    ...(hasWallpaper && !isMinimal
       ? {
           backgroundColor: isDark
             ? `rgba(15, 20, 30, ${alpha})`
@@ -76,24 +82,36 @@ export function CategoryColumn({
       : {}),
   };
 
+  const surfaceClass = isMinimal
+    ? hasWallpaper
+      ? 'rounded-2xl bg-slate-950/35 p-3 backdrop-blur-md'
+      : 'px-1.5 py-1'
+    : hasWallpaper
+      ? 'rounded-2xl border border-white/25 p-3.5 shadow-[0_8px_30px_rgba(0,0,0,0.14)] backdrop-blur-xl dark:border-white/12'
+      : 'rounded-2xl border border-slate-200/75 bg-white/75 p-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.03),0_4px_16px_rgba(15,23,42,0.025)] backdrop-blur-md dark:border-white/[0.08] dark:bg-white/[0.035] dark:shadow-none';
+
   return (
     <section
       ref={setSortableRef}
-      style={cardStyle}
-      className={`group/col flex h-full flex-col rounded-2xl border p-3.5 transition-all duration-200 ${
+      style={cardInlineStyle}
+      className={`group/col flex h-full flex-col transition-all duration-200 ${surfaceClass} ${
         isDragging ? 'opacity-40' : ''
       } ${
-        hasWallpaper
-          ? 'border-white/25 shadow-[0_8px_30px_rgba(0,0,0,0.14)] backdrop-blur-xl dark:border-white/12'
-          : 'border-slate-200/75 bg-white/75 shadow-[0_1px_3px_rgba(15,23,42,0.03),0_4px_16px_rgba(15,23,42,0.025)] backdrop-blur-md dark:border-white/[0.08] dark:bg-white/[0.035] dark:shadow-none'
-      } ${
-        isOver
-          ? 'ring-2 ring-indigo-500/40 dark:ring-indigo-400/40'
-          : ''
+        isOver ? 'ring-2 ring-indigo-500/40 dark:ring-indigo-400/40' : ''
       }`}
     >
       {/* Category Header */}
-      <div className="mb-2 flex items-center justify-between gap-2 px-1.5">
+      <div
+        className={`flex items-center justify-between gap-2 px-1.5 ${
+          isMinimal
+            ? `mb-2.5 border-b pb-2 ${
+                hasWallpaper
+                  ? 'border-white/15'
+                  : 'border-slate-200/80 dark:border-white/10'
+              }`
+            : 'mb-2'
+        }`}
+      >
         <div className="flex min-w-0 items-center gap-2">
           <button
             type="button"
@@ -106,11 +124,21 @@ export function CategoryColumn({
           </button>
           {IconComp && (
             <IconComp
-              className="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500"
+              className={`h-4 w-4 shrink-0 ${
+                hasWallpaper && isMinimal
+                  ? 'text-white/70'
+                  : 'text-slate-400 dark:text-slate-500'
+              }`}
               strokeWidth={1.85}
             />
           )}
-          <h2 className="truncate text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+          <h2
+            className={`truncate text-xs font-semibold tracking-wider uppercase ${
+              hasWallpaper && isMinimal
+                ? 'text-white/85'
+                : 'text-slate-500 dark:text-slate-400'
+            }`}
+          >
             {category.title}
           </h2>
         </div>
@@ -136,6 +164,19 @@ export function CategoryColumn({
             >
               <Pencil className="h-3.5 w-3.5" />
             </button>
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              title={isCollapsed ? t.expandGroup : t.collapseGroup}
+              aria-label={isCollapsed ? t.expandGroup : t.collapseGroup}
+              className="flex h-6 w-6 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-900/8 hover:text-slate-800 dark:text-slate-500 dark:hover:bg-white/12 dark:hover:text-slate-100"
+            >
+              {isCollapsed ? (
+                <ChevronDown className="h-3.5 w-3.5" />
+              ) : (
+                <ChevronUp className="h-3.5 w-3.5" />
+              )}
+            </button>
           </div>
         )}
       </div>
@@ -143,31 +184,46 @@ export function CategoryColumn({
       {/* Links List */}
       <div
         ref={setDroppableRef}
-        className="flex min-h-[44px] flex-1 flex-col gap-0.5"
+        className="flex min-h-[36px] flex-1 flex-col gap-0.5"
       >
-        <SortableContext
-          items={category.items.map((i) => i.id)}
-          strategy={verticalListSortingStrategy}
-        >
-          {category.items.map((link) => (
-            <LinkRow
-              key={link.id}
-              link={link}
-              categoryId={category.id}
-              openInNewTab={openInNewTab}
-              onEdit={() => onEditLink(link)}
-            />
-          ))}
-        </SortableContext>
-
-        {category.items.length === 0 && (
+        {isCollapsed ? (
           <button
             type="button"
-            onClick={onAddLink}
-            className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-slate-300/60 px-3 py-4 text-center text-xs text-slate-400 transition-colors hover:border-indigo-400/60 hover:text-indigo-500 dark:border-white/10 dark:text-slate-500 dark:hover:border-indigo-400/40 dark:hover:text-indigo-300"
+            onClick={onToggleCollapse}
+            className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs text-slate-400 transition-colors hover:bg-slate-900/[0.03] hover:text-slate-600 dark:text-slate-500 dark:hover:bg-white/[0.05] dark:hover:text-slate-300"
           >
-            {t.emptyCategory}
+            <span>
+              {category.items.length} {t.collapsedCount}
+            </span>
+            <ChevronDown className="h-3.5 w-3.5" />
           </button>
+        ) : (
+          <>
+            <SortableContext
+              items={category.items.map((i) => i.id)}
+              strategy={verticalListSortingStrategy}
+            >
+              {category.items.map((link) => (
+                <LinkRow
+                  key={link.id}
+                  link={link}
+                  categoryId={category.id}
+                  openInNewTab={openInNewTab}
+                  onEdit={() => onEditLink(link)}
+                />
+              ))}
+            </SortableContext>
+
+            {category.items.length === 0 && (
+              <button
+                type="button"
+                onClick={onAddLink}
+                className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-slate-300/60 px-3 py-4 text-center text-xs text-slate-400 transition-colors hover:border-indigo-400/60 hover:text-indigo-500 dark:border-white/10 dark:text-slate-500 dark:hover:border-indigo-400/40 dark:hover:text-indigo-300"
+              >
+                {t.emptyCategory}
+              </button>
+            )}
+          </>
         )}
       </div>
     </section>

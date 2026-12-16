@@ -56,6 +56,24 @@ export interface Dictionary {
   openInNewTab: string;
   columnsLabel: string;
   columnsAuto: string;
+  spaceNavPositionLabel: string;
+  spaceNavCenter: string;
+  spaceNavLeft: string;
+  cardStyleLabel: string;
+  cardStyleCard: string;
+  cardStyleMinimal: string;
+  addSpace: string;
+  editSpace: string;
+  deleteSpace: string;
+  deleteSpaceConfirm: string;
+  spaceTitle: string;
+  spaceTitlePlaceholder: string;
+  spaceIcon: string;
+  addPinned: string;
+  editPinned: string;
+  collapseGroup: string;
+  expandGroup: string;
+  collapsedCount: string;
   language: string;
   customEngines: string;
   addEngine: string;
@@ -132,6 +150,24 @@ export const LOCALES: Record<Locale, Dictionary> = {
     openInNewTab: '在新标签页中打开链接',
     columnsLabel: '每行列数',
     columnsAuto: '自适应',
+    spaceNavPositionLabel: '场景分栏位置',
+    spaceNavCenter: '居中胶囊',
+    spaceNavLeft: '左侧悬浮栏',
+    cardStyleLabel: '分组卡片风格',
+    cardStyleCard: '轻质感卡片',
+    cardStyleMinimal: '无边框极简',
+    addSpace: '新建场景',
+    editSpace: '编辑场景',
+    deleteSpace: '删除场景',
+    deleteSpaceConfirm: '确定删除该场景及其中的所有置顶和分类吗？',
+    spaceTitle: '场景名称',
+    spaceTitlePlaceholder: '例如：主页、工作、学习、日常',
+    spaceIcon: '场景图标（可选）',
+    addPinned: '添加置顶',
+    editPinned: '编辑置顶链接',
+    collapseGroup: '收起分组',
+    expandGroup: '展开分组',
+    collapsedCount: '个链接已收起',
     language: '界面语言',
     customEngines: '搜索引擎列表',
     addEngine: '添加自定义搜索引擎',
@@ -206,6 +242,24 @@ export const LOCALES: Record<Locale, Dictionary> = {
     openInNewTab: 'Open links in new tab',
     columnsLabel: 'Columns',
     columnsAuto: 'Auto',
+    spaceNavPositionLabel: 'Spaces Navigation',
+    spaceNavCenter: 'Centered Pills',
+    spaceNavLeft: 'Left Floating Rail',
+    cardStyleLabel: 'Group Surface Style',
+    cardStyleCard: 'Soft Cards',
+    cardStyleMinimal: 'Borderless Minimal',
+    addSpace: 'New Space',
+    editSpace: 'Edit Space',
+    deleteSpace: 'Delete Space',
+    deleteSpaceConfirm: 'Delete this space along with its pinned links and categories?',
+    spaceTitle: 'Space Name',
+    spaceTitlePlaceholder: 'e.g. Home, Work, Learning',
+    spaceIcon: 'Space Icon (optional)',
+    addPinned: 'Pin Link',
+    editPinned: 'Edit Pinned Link',
+    collapseGroup: 'Collapse group',
+    expandGroup: 'Expand group',
+    collapsedCount: 'links hidden',
     language: 'Language',
     customEngines: 'Search Engines',
     addEngine: 'Add Custom Engine',
