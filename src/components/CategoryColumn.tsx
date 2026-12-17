@@ -5,7 +5,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { ChevronDown, ChevronUp, GripVertical, Pencil, Plus } from 'lucide-react';
+import { ChevronDown, ChevronUp, Pencil, Plus } from 'lucide-react';
 import { LUCIDE_ICON_MAP } from '../constants/icons';
 import { useI18n } from '../i18n/useI18n';
 import type { CardStyle, Category, LinkItem } from '../types';
@@ -102,31 +102,28 @@ export function CategoryColumn({
     >
       {/* Category Header */}
       <div
-        className={`relative mb-1.5 flex items-center justify-between gap-2 border-b px-1.5 pb-2 ${
+        className={`relative mb-1.5 flex items-center justify-between gap-2 border-b px-2 pb-2 ${
           hasWallpaper
             ? 'border-white/15'
             : 'border-zinc-100 dark:border-zinc-800/80'
         }`}
       >
-        <div className="flex min-w-0 items-center gap-1.5">
-          <button
-            type="button"
-            {...attributes}
-            {...listeners}
-            aria-label="Drag category"
-            className="-ml-1 flex h-5 w-4 shrink-0 cursor-grab items-center justify-center rounded text-zinc-400 opacity-0 transition-opacity hover:text-zinc-700 active:cursor-grabbing group-hover/col:opacity-75 dark:text-zinc-500 dark:hover:text-zinc-300"
-          >
-            <GripVertical className="h-3.5 w-3.5" />
-          </button>
+        <div
+          {...attributes}
+          {...listeners}
+          className="flex min-w-0 flex-1 cursor-grab items-center gap-2.5 active:cursor-grabbing"
+        >
           {IconComp && (
-            <IconComp
-              className={`h-3.5 w-3.5 shrink-0 ${
-                hasWallpaper && isMinimal
-                  ? 'text-white/75'
-                  : 'text-zinc-400 dark:text-zinc-500'
-              }`}
-              strokeWidth={1.9}
-            />
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center">
+              <IconComp
+                className={`h-4 w-4 ${
+                  hasWallpaper && isMinimal
+                    ? 'text-white/75'
+                    : 'text-zinc-400 dark:text-zinc-500'
+                }`}
+                strokeWidth={1.85}
+              />
+            </span>
           )}
           <h2
             className={`truncate text-xs font-medium tracking-tight ${
