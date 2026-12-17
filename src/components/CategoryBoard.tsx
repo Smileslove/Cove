@@ -3,6 +3,7 @@ import {
   DragOverlay,
   PointerSensor,
   closestCorners,
+  useDroppable,
   useSensor,
   useSensors,
   type DragEndEvent,
@@ -14,8 +15,9 @@ import {
   arrayMove,
   rectSortingStrategy,
 } from '@dnd-kit/sortable';
-import { FolderPlus } from 'lucide-react';
+import { ChevronDown, Folder, FolderPlus } from 'lucide-react';
 import { useState } from 'react';
+import { LUCIDE_ICON_MAP } from '../constants/icons';
 import { useI18n } from '../i18n/useI18n';
 import type {
   CardStyle,
@@ -58,6 +60,51 @@ type ActiveDrag =
   | { type: 'category'; category: Category }
   | { type: 'link'; containerId: string; link: LinkItem }
   | null;
+
+function CollapsedCategoryPill({
+  category,
+  hasWallpaper,
+  onExpand,
+}: {
+  category: Category;
+  hasWallpaper: boolean;
+  onExpand: () => void;
+}) {
+  const { t } = useI18n();
+  const { setNodeRef, isOver } = useDroppable({
+    id: `drop-${category.id}`,
+    data: {
+      type: 'category-drop',
+      categoryId: category.id,
+    },
+  });
+
+  const IconComp =
+    (category.icon && LUCIDE_ICON_MAP[category.icon]) || Folder;
+
+  return (
+    <button
+      ref={setNodeRef}
+      type="button"
+      onClick={onExpand}
+      title={t.expandGroup}
+      className={`inline-flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+        isOver
+          ? 'border-zinc-900 bg-zinc-100 text-zinc-950 dark:border-zinc-300 dark:bg-zinc-800 dark:text-zinc-50'
+          : hasWallpaper
+            ? 'border-white/20 bg-black/30 text-white/85 backdrop-blur-xl hover:border-white/40 hover:bg-black/45 hover:text-white'
+            : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-400 hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#111113] dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-100'
+      }`}
+    >
+      <IconComp className="h-3.5 w-3.5 shrink-0 opacity-70" strokeWidth={1.85} />
+      <span className="max-w-[140px] truncate">{category.title}</span>
+      <span className="font-mono text-[11px] text-zinc-400 dark:text-zinc-500">
+        {category.items.length}
+      </span>
+      <ChevronDown className="h-3 w-3 opacity-60" />
+    </button>
+  );
+}
 
 export function CategoryBoard({
   pinned,
@@ -257,6 +304,8 @@ export function CategoryBoard({
           : 'grid-cols-[repeat(auto-fill,minmax(250px,1fr))]';
 
   const isDraggingLink = activeDrag?.type === 'link';
+  const expandedCategories = categories.filter((c) => !c.collapsed);
+  const collapsedCategories = categories.filter((c) => c.collapsed);
 
   return (
     <DndContext
@@ -295,30 +344,56 @@ export function CategoryBoard({
           </button>
         </div>
       ) : (
-        <SortableContext
-          items={categories.map((c) => c.id)}
-          strategy={rectSortingStrategy}
-        >
-          <div className={`grid items-stretch gap-4 ${gridColsClass}`}>
-            {categories.map((category) => (
-              <CategoryColumn
-                key={category.id}
-                category={category}
-                openInNewTab={openInNewTab}
-                hasWallpaper={hasWallpaper}
-                cardOpacity={cardOpacity}
-                cardStyle={cardStyle}
-                density={density}
-                rowGap={rowGap}
-                isDark={isDark}
-                onAddLink={() => onAddLink(category.id)}
-                onEditCategory={() => onEditCategory(category)}
-                onToggleCollapse={() => onToggleCollapse(category.id)}
-                onEditLink={(link) => onEditLink(category.id, link)}
-              />
-            ))}
-          </div>
-        </SortableContext>
+        <>
+          {expandedCategories.length > 0 && (
+            <SortableContext
+              items={expandedCategories.map((c) => c.id)}
+              strategy={rectSortingStrategy}
+            >
+              <div className={`grid items-stretch gap-4 ${gridColsClass}`}>
+                {expandedCategories.map((category) => (
+                  <CategoryColumn
+                    key={category.id}
+                    category={category}
+                    openInNewTab={openInNewTab}
+                    hasWallpaper={hasWallpaper}
+                    cardOpacity={cardOpacity}
+                    cardStyle={cardStyle}
+                    density={density}
+                    rowGap={rowGap}
+                    isDark={isDark}
+                    onAddLink={() => onAddLink(category.id)}
+                    onEditCategory={() => onEditCategory(category)}
+                    onToggleCollapse={() => onToggleCollapse(category.id)}
+                    onEditLink={(link) => onEditLink(category.id, link)}
+                  />
+                ))}
+              </div>
+            </SortableContext>
+          )}
+
+          {/* Fixed Bottom Dock for Collapsed Categories (stays anchored at bottom even when all are collapsed) */}
+          {collapsedCategories.length > 0 && (
+            <div className="pointer-events-none fixed inset-x-0 bottom-5 z-20 flex justify-center px-4">
+              <div
+                className={`pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-lg border p-1.5 shadow-sm transition-colors ${
+                  hasWallpaper
+                    ? 'border-white/18 bg-black/35 backdrop-blur-xl'
+                    : 'border-zinc-200/90 bg-white/90 backdrop-blur-md dark:border-zinc-800 dark:bg-[#111113]/90'
+                }`}
+              >
+                {collapsedCategories.map((category) => (
+                  <CollapsedCategoryPill
+                    key={category.id}
+                    category={category}
+                    hasWallpaper={hasWallpaper}
+                    onExpand={() => onToggleCollapse(category.id)}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+        </>
       )}
 
       <DragOverlay dropAnimation={null}>

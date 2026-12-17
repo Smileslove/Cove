@@ -5,7 +5,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { ChevronDown, ChevronUp, Pencil, Plus } from 'lucide-react';
+import { ChevronUp, Pencil, Plus } from 'lucide-react';
 import { LUCIDE_ICON_MAP } from '../constants/icons';
 import { useI18n } from '../i18n/useI18n';
 import type { CardStyle, Category, LinkItem, ListDensity } from '../types';
@@ -71,7 +71,6 @@ export function CategoryColumn({
 
   const IconComp = category.icon ? LUCIDE_ICON_MAP[category.icon] : undefined;
   const isMinimal = cardStyle === 'minimal';
-  const isCollapsed = Boolean(category.collapsed);
 
   const alpha = cardOpacity / 100;
   const cardInlineStyle: React.CSSProperties = {
@@ -176,15 +175,11 @@ export function CategoryColumn({
               <button
                 type="button"
                 onClick={onToggleCollapse}
-                title={isCollapsed ? t.expandGroup : t.collapseGroup}
-                aria-label={isCollapsed ? t.expandGroup : t.collapseGroup}
+                title={t.collapseGroup}
+                aria-label={t.collapseGroup}
                 className="flex h-6 w-6 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               >
-                {isCollapsed ? (
-                  <ChevronDown className="h-3.5 w-3.5" />
-                ) : (
-                  <ChevronUp className="h-3.5 w-3.5" />
-                )}
+                <ChevronUp className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
@@ -197,45 +192,30 @@ export function CategoryColumn({
         className="flex min-h-[34px] flex-1 flex-col"
         style={{ gap: `${rowGap}px` }}
       >
-        {isCollapsed ? (
+        <SortableContext
+          items={category.items.map((i) => i.id)}
+          strategy={verticalListSortingStrategy}
+        >
+          {category.items.map((link) => (
+            <LinkRow
+              key={link.id}
+              link={link}
+              categoryId={category.id}
+              density={density}
+              openInNewTab={openInNewTab}
+              onEdit={() => onEditLink(link)}
+            />
+          ))}
+        </SortableContext>
+
+        {category.items.length === 0 && (
           <button
             type="button"
-            onClick={onToggleCollapse}
-            className="flex items-center justify-between rounded-md px-2 py-1.5 text-xs text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 dark:text-zinc-500 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-300"
+            onClick={onAddLink}
+            className="flex flex-1 items-center justify-center rounded-md border border-dashed border-zinc-200 px-3 py-4 text-center text-xs text-zinc-400 transition-colors hover:border-zinc-400 hover:text-zinc-700 dark:border-zinc-800 dark:text-zinc-500 dark:hover:border-zinc-600 dark:hover:text-zinc-300"
           >
-            <span className="font-mono text-[11px]">
-              {category.items.length} {t.collapsedCount}
-            </span>
-            <ChevronDown className="h-3.5 w-3.5" />
+            {t.emptyCategory}
           </button>
-        ) : (
-          <>
-            <SortableContext
-              items={category.items.map((i) => i.id)}
-              strategy={verticalListSortingStrategy}
-            >
-              {category.items.map((link) => (
-                <LinkRow
-                  key={link.id}
-                  link={link}
-                  categoryId={category.id}
-                  density={density}
-                  openInNewTab={openInNewTab}
-                  onEdit={() => onEditLink(link)}
-                />
-              ))}
-            </SortableContext>
-
-            {category.items.length === 0 && (
-              <button
-                type="button"
-                onClick={onAddLink}
-                className="flex flex-1 items-center justify-center rounded-md border border-dashed border-zinc-200 px-3 py-4 text-center text-xs text-zinc-400 transition-colors hover:border-zinc-400 hover:text-zinc-700 dark:border-zinc-800 dark:text-zinc-500 dark:hover:border-zinc-600 dark:hover:text-zinc-300"
-              >
-                {t.emptyCategory}
-              </button>
-            )}
-          </>
         )}
       </div>
     </section>
