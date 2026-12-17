@@ -12,14 +12,13 @@ import {
   Plus,
   RotateCcw,
   Search,
+  SlidersHorizontal,
   Trash2,
   Upload,
   X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { THEME_PRESETS } from '../constants/themes';
-import { ClockDisplay } from './ClockHeader';
-import { FontSelect } from './FontSelect';
 import { useI18n } from '../i18n/useI18n';
 import { exportCoveBackup, validateBackupJson } from '../storage/backup';
 import { hasChromeSync } from '../storage/syncStorage';
@@ -35,6 +34,8 @@ import type {
   SpaceNavPosition,
   ThemeMode,
 } from '../types';
+import { ClockDisplay } from './ClockHeader';
+import { FontSelect } from './FontSelect';
 
 interface SettingsModalProps {
   open: boolean;
@@ -52,6 +53,7 @@ interface SettingsModalProps {
 }
 
 type SettingsTab =
+  | 'general'
   | 'appearance'
   | 'wallpaper'
   | 'layout'
@@ -73,15 +75,49 @@ function Toggle({
       aria-checked={checked}
       onClick={() => onChange(!checked)}
       className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
-        checked ? 'bg-slate-900 dark:bg-indigo-500' : 'bg-slate-300 dark:bg-white/15'
+        checked ? 'bg-zinc-900 dark:bg-zinc-100' : 'bg-zinc-300 dark:bg-zinc-700'
       }`}
     >
       <span
-        className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform ${
-          checked ? 'translate-x-[18px]' : 'translate-x-[3px]'
+        className={`inline-block h-3.5 w-3.5 transform rounded-full shadow-xs transition-transform ${
+          checked
+            ? 'translate-x-[18px] bg-white dark:bg-zinc-950'
+            : 'translate-x-[3px] bg-white'
         }`}
       />
     </button>
+  );
+}
+
+function Segmented<T extends string | number>({
+  value,
+  options,
+  onChange,
+}: {
+  value: T;
+  options: { id: T; label: string }[];
+  onChange: (next: T) => void;
+}) {
+  return (
+    <div className="inline-flex shrink-0 items-center gap-0.5 rounded-md border border-zinc-200/80 bg-zinc-100/90 p-0.5 dark:border-zinc-800 dark:bg-zinc-900">
+      {options.map((opt) => {
+        const active = opt.id === value;
+        return (
+          <button
+            key={String(opt.id)}
+            type="button"
+            onClick={() => onChange(opt.id)}
+            className={`rounded px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-all duration-150 ${
+              active
+                ? 'bg-white text-zinc-950 shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-zinc-800 dark:text-zinc-50 dark:shadow-none'
+                : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+            }`}
+          >
+            {opt.label}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -104,7 +140,7 @@ export function SettingsModal({
   const wallpaperInputRef = useRef<HTMLInputElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
 
-  const [activeTab, setActiveTab] = useState<SettingsTab>('appearance');
+  const [activeTab, setActiveTab] = useState<SettingsTab>('general');
   const [newEngineName, setNewEngineName] = useState('');
   const [newEngineUrl, setNewEngineUrl] = useState('');
   const [feedback, setFeedback] = useState<{
@@ -130,6 +166,7 @@ export function SettingsModal({
     label: string;
     icon: typeof Palette;
   }[] = [
+    { id: 'general', label: t.navGeneral, icon: SlidersHorizontal },
     { id: 'appearance', label: t.navAppearance, icon: Palette },
     { id: 'wallpaper', label: t.navWallpaper, icon: ImageIcon },
     { id: 'layout', label: t.navLayout, icon: LayoutGrid },
@@ -189,6 +226,10 @@ export function SettingsModal({
     { id: 'segment', label: t.clockStyleSegment },
   ];
 
+  const cardGroupClass =
+    'divide-y divide-zinc-200/70 rounded-lg border border-zinc-200/80 bg-zinc-50/40 dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-950/35';
+  const rowClass = 'flex h-11 items-center justify-between gap-4 px-3.5';
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/25 p-3 backdrop-blur-[2px] sm:p-6"
@@ -199,11 +240,11 @@ export function SettingsModal({
       <div
         role="dialog"
         aria-modal="true"
-        className="flex h-[min(560px,86vh)] w-full max-w-3xl flex-col overflow-hidden rounded-[10px] border border-zinc-200 bg-white shadow-2xl sm:flex-row dark:border-zinc-800 dark:bg-[#111113]"
+        className="cove-animate-fade-in flex h-[min(540px,86vh)] w-full max-w-3xl flex-col overflow-hidden rounded-[10px] border border-zinc-200 bg-white shadow-2xl sm:flex-row dark:border-zinc-800 dark:bg-[#111113]"
       >
-        {/* Left Navigation Sidebar (horizontal pill bar on mobile, vertical rail on sm+) */}
-        <aside className="flex shrink-0 flex-col border-b border-zinc-200 bg-zinc-50/80 sm:w-44 sm:border-b-0 sm:border-r dark:border-zinc-800 dark:bg-[#0c0c0e]">
-          <div className="flex items-center justify-between px-4 py-3 sm:px-4 sm:py-3.5">
+        {/* Left Navigation Sidebar */}
+        <aside className="flex shrink-0 flex-col border-b border-zinc-200 bg-zinc-50/80 sm:w-40 sm:border-b-0 sm:border-r dark:border-zinc-800 dark:bg-[#0c0c0e]">
+          <div className="flex h-11 shrink-0 items-center justify-between px-4 sm:border-b sm:border-zinc-200/70 sm:dark:border-zinc-800">
             <span className="text-xs font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
               {t.settings}
             </span>
@@ -213,11 +254,11 @@ export function SettingsModal({
               aria-label={t.cancel}
               className="rounded-md p-1 text-zinc-400 transition-colors hover:bg-zinc-200/70 hover:text-zinc-700 sm:hidden dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
             >
-              <X className="h-4 w-4" />
+              <X className="h-3.5 w-3.5" />
             </button>
           </div>
 
-          <nav className="flex gap-1 overflow-x-auto px-2.5 pb-2.5 sm:flex-1 sm:flex-col sm:overflow-visible sm:px-2 sm:pb-3">
+          <nav className="flex gap-1 overflow-x-auto px-2.5 pb-2.5 sm:flex-1 sm:flex-col sm:overflow-visible sm:px-2 sm:py-2">
             {navItems.map((item) => {
               const IconComp = item.icon;
               const active = activeTab === item.id;
@@ -239,7 +280,7 @@ export function SettingsModal({
             })}
           </nav>
 
-          <div className="hidden border-t border-zinc-200/80 px-4 py-2.5 font-mono text-[11px] text-zinc-400 sm:block dark:border-zinc-800 dark:text-zinc-600">
+          <div className="hidden border-t border-zinc-200/80 px-4 py-2 font-mono text-[11px] text-zinc-400 sm:block dark:border-zinc-800 dark:text-zinc-600">
             Cove v0.1.1
           </div>
         </aside>
@@ -247,8 +288,9 @@ export function SettingsModal({
         {/* Right Detail Content Pane */}
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Desktop pane header */}
-          <div className="hidden items-center justify-between border-b border-slate-200/60 px-6 py-4 sm:flex dark:border-white/[0.08]">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <div className="hidden h-11 shrink-0 items-center justify-between border-b border-zinc-200/70 px-5 sm:flex dark:border-zinc-800">
+            <h2 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+              {activeTab === 'general' && t.settingsGeneral}
               {activeTab === 'appearance' && t.settingsAppearance}
               {activeTab === 'wallpaper' && t.settingsWallpaper}
               {activeTab === 'layout' && t.settingsLayout}
@@ -260,44 +302,200 @@ export function SettingsModal({
               type="button"
               onClick={onClose}
               aria-label={t.cancel}
-              className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-slate-200"
+              className="rounded-md p-1 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
             >
-              <X className="h-4 w-4" />
+              <X className="h-3.5 w-3.5" />
             </button>
           </div>
 
+          {/* Non-scrolling Fixed Live Preview Header for Layout Tab */}
+          {activeTab === 'layout' && (
+            <div className="shrink-0 border-b border-zinc-200/70 bg-white px-5 py-3 dark:border-zinc-800 dark:bg-[#111113]">
+              <div className="rounded-lg border border-zinc-200 bg-zinc-50/90 p-2.5 transition-all duration-200 dark:border-zinc-800 dark:bg-[#0c0c0e]">
+                <div className="relative flex min-h-[106px] items-stretch gap-2.5 transition-all duration-200">
+                  {settings.spaceNavPosition === 'left' && (
+                    <div className="cove-animate-fade-in flex shrink-0 flex-col items-center justify-center">
+                      <div className="flex flex-col gap-1 rounded-md border border-zinc-200 bg-white p-1 dark:border-zinc-800 dark:bg-[#111113]">
+                        <span className="h-3.5 w-4 rounded-[3px] bg-zinc-900 dark:bg-zinc-100" />
+                        <span className="h-3.5 w-4 rounded-[3px] bg-zinc-200 dark:bg-zinc-800" />
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex min-w-0 flex-1 flex-col items-center">
+                    {settings.spaceNavPosition === 'center' && (
+                      <div className="cove-animate-fade-in mb-1.5 inline-flex items-center gap-0.5 rounded-md border border-zinc-200 bg-zinc-100 p-0.5 text-[9px] dark:border-zinc-800 dark:bg-zinc-900">
+                        <span className="rounded-[3px] bg-white px-2 py-0.5 font-medium text-zinc-900 shadow-2xs dark:bg-zinc-800 dark:text-zinc-100">
+                          {locale === 'zh-CN' ? '主页' : 'Home'}
+                        </span>
+                        <span className="px-2 py-0.5 text-zinc-400">
+                          {locale === 'zh-CN' ? '工作' : 'Work'}
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="mb-2 flex items-center justify-center gap-1.5 transition-all duration-200">
+                      {['GH', 'AI', 'N'].map((glyph, idx) => (
+                        <div
+                          key={glyph}
+                          className={`flex items-center overflow-hidden rounded border border-zinc-200 bg-white transition-all duration-200 ease-out dark:border-zinc-800 dark:bg-[#111113] ${
+                            settings.pinnedStyle === 'icon'
+                              ? 'h-5 w-5 justify-center px-0'
+                              : 'h-5 gap-1 px-1.5 text-[9px] font-medium text-zinc-700 dark:text-zinc-300'
+                          }`}
+                        >
+                          <span
+                            className={`inline-flex shrink-0 items-center justify-center rounded-[2px] font-mono text-[8px] font-semibold text-white transition-all duration-200 ${
+                              idx === 0
+                                ? 'bg-zinc-800 dark:bg-zinc-600'
+                                : idx === 1
+                                  ? 'bg-indigo-500'
+                                  : 'bg-emerald-600'
+                            } ${settings.pinnedStyle === 'icon' ? 'h-3 w-3' : 'h-2.5 w-2.5'}`}
+                          >
+                            {glyph[0]}
+                          </span>
+                          {settings.pinnedStyle === 'compact' && (
+                            <span className="cove-animate-fade-in whitespace-nowrap">
+                              {idx === 0 ? 'GitHub' : idx === 1 ? 'Gemini' : 'Notion'}
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+
+                    <div
+                      className="grid w-full gap-2 transition-all duration-200 ease-out"
+                      style={{
+                        gridTemplateColumns: `repeat(${
+                          settings.columns === 'auto' ? 3 : settings.columns
+                        }, minmax(0, 1fr))`,
+                      }}
+                    >
+                      {Array.from({
+                        length: settings.columns === 'auto' ? 3 : settings.columns,
+                      }).map((_, colIdx) => {
+                        const pad =
+                          settings.density === 'compact'
+                            ? 'p-1.5'
+                            : settings.density === 'relaxed'
+                              ? 'p-2.5'
+                              : 'p-2';
+                        const rowH =
+                          settings.density === 'compact'
+                            ? 'h-3'
+                            : settings.density === 'relaxed'
+                              ? 'h-4.5'
+                              : 'h-3.5';
+                        const scaledGap = Math.max(
+                          1,
+                          Math.round(settings.rowGap * 0.55)
+                        );
+
+                        return (
+                          <div
+                            key={colIdx}
+                            className={`cove-animate-fade-in flex flex-col transition-all duration-200 ease-out ${
+                              settings.cardStyle === 'card'
+                                ? `rounded-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-[#111113] ${pad}`
+                                : 'rounded-md border border-transparent bg-transparent px-1 py-0.5'
+                            }`}
+                          >
+                            <div className="mb-1 flex items-center justify-between border-b border-zinc-100 pb-1 transition-colors duration-200 dark:border-zinc-800/80">
+                              <span className="h-1.5 w-8 rounded-full bg-zinc-300 dark:bg-zinc-700" />
+                              <span className="font-mono text-[8px] text-zinc-400">2</span>
+                            </div>
+                            <div
+                              className="flex flex-col transition-[gap] duration-200 ease-out"
+                              style={{ gap: `${scaledGap}px` }}
+                            >
+                              {[0, 1].map((r) => (
+                                <div
+                                  key={r}
+                                  className={`flex items-center gap-1.5 rounded-[3px] px-1 transition-[height] duration-200 ease-out ${rowH}`}
+                                >
+                                  <span className="h-2 w-2 shrink-0 rounded-[2px] bg-zinc-200 dark:bg-zinc-700" />
+                                  <span
+                                    className={`h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-700 ${
+                                      r === 0 ? 'w-3/4' : 'w-1/2'
+                                    }`}
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Scrollable Tab Body */}
-          <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+          <div className="flex-1 overflow-y-auto px-5 py-4">
+            {/* TAB 0: GENERAL */}
+            {activeTab === 'general' && (
+              <div className={cardGroupClass}>
+                <div className={rowClass}>
+                  <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                    {t.language}
+                  </span>
+                  <Segmented<Locale>
+                    value={settings.locale}
+                    options={[
+                      { id: 'zh-CN', label: '简体中文' },
+                      { id: 'en-US', label: 'English' },
+                    ]}
+                    onChange={(v) => onUpdateSettings({ locale: v })}
+                  />
+                </div>
+                <div className={rowClass}>
+                  <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                    {t.openInNewTab}
+                  </span>
+                  <Toggle
+                    checked={settings.openInNewTab}
+                    onChange={(v) => onUpdateSettings({ openInNewTab: v })}
+                  />
+                </div>
+              </div>
+            )}
+
             {/* TAB 1: APPEARANCE */}
             {activeTab === 'appearance' && (
-              <div className="space-y-6">
-                <div>
-                  <span className="mb-2 block text-xs font-medium text-slate-700 dark:text-slate-300">
-                    {t.themeMode}
-                  </span>
-                  <div className="grid grid-cols-3 gap-1.5 rounded-md bg-zinc-100/90 p-1 dark:bg-zinc-900">
-                    {themeModes.map((m) => (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() => onUpdateSettings({ themeMode: m.id })}
-                        className={`rounded-md py-1.5 text-xs font-medium transition-all ${
-                          settings.themeMode === m.id
-                            ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                            : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                        }`}
-                      >
-                        {m.label}
-                      </button>
-                    ))}
+              <div className="space-y-4">
+                <div className={cardGroupClass}>
+                  <div className={rowClass}>
+                    <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                      {t.themeMode}
+                    </span>
+                    <Segmented<ThemeMode>
+                      value={settings.themeMode}
+                      options={themeModes}
+                      onChange={(v) => onUpdateSettings({ themeMode: v })}
+                    />
+                  </div>
+                  <div className={rowClass}>
+                    <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                      {t.fontPresetLabel}
+                    </span>
+                    <div className="w-56">
+                      <FontSelect
+                        fontPreset={settings.fontPreset}
+                        customFont={settings.customFont}
+                        onChange={(patch) => onUpdateSettings(patch)}
+                      />
+                    </div>
                   </div>
                 </div>
 
                 <div>
-                  <span className="mb-2.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <span className="mb-2 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                     {t.themePreset}
                   </span>
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  <div className="grid grid-cols-3 gap-2">
                     {THEME_PRESETS.map((preset) => {
                       const selected = settings.themePresetId === preset.id;
                       return (
@@ -309,12 +507,12 @@ export function SettingsModal({
                           }
                           className={`group flex flex-col items-start rounded-lg border p-2 text-left transition-all ${
                             selected
-                              ? 'border-slate-900 ring-1 ring-slate-900/20 dark:border-white dark:ring-white/25'
-                              : 'border-slate-200/80 hover:border-slate-300 dark:border-white/10 dark:hover:border-white/20'
+                              ? 'border-zinc-900 ring-1 ring-zinc-900/20 dark:border-zinc-100 dark:ring-white/25'
+                              : 'border-zinc-200/80 hover:border-zinc-400 dark:border-zinc-800 dark:hover:border-zinc-600'
                           }`}
                         >
                           <div
-                            className="relative mb-2 h-14 w-full rounded-md border border-black/5 dark:border-white/10"
+                            className="relative mb-1.5 h-10 w-full rounded border border-black/5 dark:border-white/10"
                             style={{
                               background: isDark
                                 ? preset.swatchDark
@@ -322,12 +520,12 @@ export function SettingsModal({
                             }}
                           >
                             {selected && (
-                              <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-950">
-                                <Check className="h-3 w-3" />
+                              <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-zinc-900 text-white shadow-xs dark:bg-white dark:text-zinc-950">
+                                <Check className="h-2.5 w-2.5" />
                               </span>
                             )}
                           </div>
-                          <span className="truncate text-xs font-medium text-slate-700 dark:text-slate-200">
+                          <span className="truncate text-[11px] font-medium text-zinc-700 dark:text-zinc-200">
                             {locale === 'zh-CN' ? preset.nameZh : preset.nameEn}
                           </span>
                         </button>
@@ -335,27 +533,12 @@ export function SettingsModal({
                     })}
                   </div>
                 </div>
-
-                {/* Typography / Font Dropdown */}
-                <div className="space-y-2 border-t border-zinc-200/80 pt-5 dark:border-zinc-800">
-                  <span className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                    {t.fontPresetLabel}
-                  </span>
-                  <FontSelect
-                    fontPreset={settings.fontPreset}
-                    customFont={settings.customFont}
-                    onChange={(patch) => onUpdateSettings(patch)}
-                  />
-                  <p className="text-[11px] leading-relaxed text-zinc-400 dark:text-zinc-500">
-                    {t.customFontHint}
-                  </p>
-                </div>
               </div>
             )}
 
             {/* TAB 2: WALLPAPER */}
             {activeTab === 'wallpaper' && (
-              <div className="space-y-5">
+              <div className="space-y-3.5">
                 <input
                   ref={wallpaperInputRef}
                   type="file"
@@ -364,8 +547,8 @@ export function SettingsModal({
                   className="hidden"
                 />
 
-                {/* Large Live Wallpaper Preview Card */}
-                <div className="relative h-44 w-full overflow-hidden rounded-lg border border-zinc-200/80 bg-slate-100/80 dark:border-white/10 dark:bg-white/[0.04]">
+                {/* Compact Live Wallpaper Preview Card */}
+                <div className="relative h-32 w-full overflow-hidden rounded-lg border border-zinc-200/80 bg-zinc-100/80 dark:border-zinc-800 dark:bg-zinc-950/60">
                   {wallpaperUrl && settings.wallpaper.enabled ? (
                     <>
                       <img
@@ -387,16 +570,16 @@ export function SettingsModal({
                             : `rgba(15, 23, 42, ${Math.max(0.08, (settings.wallpaper.scrim * 0.72) / 100)})`,
                         }}
                       />
-                      <div className="absolute inset-0 flex items-center justify-center p-4">
+                      <div className="absolute inset-0 flex items-center justify-center p-3">
                         <div
-                          className="rounded-xl border border-white/25 px-4 py-2.5 text-xs font-medium backdrop-blur-xl"
+                          className="rounded-md border border-white/25 px-3.5 py-2 text-xs font-medium backdrop-blur-xl"
                           style={{
                             backgroundColor: isDark
-                              ? `rgba(15, 20, 30, ${settings.wallpaper.cardOpacity / 100})`
+                              ? `rgba(17, 17, 19, ${settings.wallpaper.cardOpacity / 100})`
                               : `rgba(255, 255, 255, ${settings.wallpaper.cardOpacity / 100})`,
                           }}
                         >
-                          <span className="text-slate-800 dark:text-slate-100">
+                          <span className="text-zinc-800 dark:text-zinc-100">
                             Cove · {t.cardStyleCard}
                           </span>
                         </div>
@@ -406,9 +589,9 @@ export function SettingsModal({
                     <button
                       type="button"
                       onClick={() => wallpaperInputRef.current?.click()}
-                      className="flex h-full w-full flex-col items-center justify-center gap-2 text-slate-400 transition-colors hover:bg-slate-200/40 hover:text-slate-600 dark:hover:bg-white/[0.04] dark:hover:text-slate-200"
+                      className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-zinc-400 transition-colors hover:bg-zinc-200/40 hover:text-zinc-600 dark:hover:bg-white/[0.04] dark:hover:text-zinc-200"
                     >
-                      <ImagePlus className="h-7 w-7 stroke-[1.6]" />
+                      <ImagePlus className="h-6 w-6 stroke-[1.6]" />
                       <span className="text-xs font-medium">
                         {t.wallpaperEmptyTitle}
                       </span>
@@ -419,20 +602,20 @@ export function SettingsModal({
                   )}
                 </div>
 
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => wallpaperInputRef.current?.click()}
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-xs transition-colors hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
                   >
-                    <ImagePlus className="h-4 w-4" />
+                    <ImagePlus className="h-3.5 w-3.5" />
                     {t.uploadWallpaper}
                   </button>
                   {wallpaperUrl && (
                     <button
                       type="button"
                       onClick={() => void onRemoveWallpaper()}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-600 transition-colors hover:bg-rose-100 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-400"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-600 transition-colors hover:bg-rose-100 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-400"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       {t.removeWallpaper}
@@ -441,14 +624,11 @@ export function SettingsModal({
                 </div>
 
                 {wallpaperUrl && settings.wallpaper.enabled && (
-                  <div className="space-y-4 rounded-lg border border-zinc-200/70 bg-slate-50/70 p-4 dark:border-white/10 dark:bg-white/[0.03]">
-                    <div>
-                      <div className="mb-1.5 flex justify-between text-xs text-slate-600 dark:text-slate-300">
-                        <span>{t.wallpaperBlur}</span>
-                        <span className="tabular-nums">
-                          {settings.wallpaper.blur}px
-                        </span>
-                      </div>
+                  <div className={cardGroupClass}>
+                    <div className={rowClass}>
+                      <span className="w-28 shrink-0 text-xs text-zinc-700 dark:text-zinc-300">
+                        {t.wallpaperBlur}
+                      </span>
                       <input
                         type="range"
                         min={0}
@@ -462,17 +642,17 @@ export function SettingsModal({
                             },
                           })
                         }
-                        className="w-full accent-slate-900 dark:accent-indigo-400"
+                        className="flex-1 accent-zinc-900 dark:accent-zinc-100"
                       />
+                      <span className="w-9 text-right font-mono text-[11px] tabular-nums text-zinc-400">
+                        {settings.wallpaper.blur}px
+                      </span>
                     </div>
 
-                    <div>
-                      <div className="mb-1.5 flex justify-between text-xs text-slate-600 dark:text-slate-300">
-                        <span>{t.wallpaperScrim}</span>
-                        <span className="tabular-nums">
-                          {settings.wallpaper.scrim}%
-                        </span>
-                      </div>
+                    <div className={rowClass}>
+                      <span className="w-28 shrink-0 text-xs text-zinc-700 dark:text-zinc-300">
+                        {t.wallpaperScrim}
+                      </span>
                       <input
                         type="range"
                         min={0}
@@ -486,17 +666,17 @@ export function SettingsModal({
                             },
                           })
                         }
-                        className="w-full accent-slate-900 dark:accent-indigo-400"
+                        className="flex-1 accent-zinc-900 dark:accent-zinc-100"
                       />
+                      <span className="w-9 text-right font-mono text-[11px] tabular-nums text-zinc-400">
+                        {settings.wallpaper.scrim}%
+                      </span>
                     </div>
 
-                    <div>
-                      <div className="mb-1.5 flex justify-between text-xs text-slate-600 dark:text-slate-300">
-                        <span>{t.cardOpacity}</span>
-                        <span className="tabular-nums">
-                          {settings.wallpaper.cardOpacity}%
-                        </span>
-                      </div>
+                    <div className={rowClass}>
+                      <span className="w-28 shrink-0 text-xs text-zinc-700 dark:text-zinc-300">
+                        {t.cardOpacity}
+                      </span>
                       <input
                         type="range"
                         min={35}
@@ -510,346 +690,121 @@ export function SettingsModal({
                             },
                           })
                         }
-                        className="w-full accent-slate-900 dark:accent-indigo-400"
+                        className="flex-1 accent-zinc-900 dark:accent-zinc-100"
                       />
+                      <span className="w-9 text-right font-mono text-[11px] tabular-nums text-zinc-400">
+                        {settings.wallpaper.cardOpacity}%
+                      </span>
                     </div>
                   </div>
                 )}
 
-                <p className="text-xs leading-relaxed text-slate-400 dark:text-slate-500">
+                <p className="text-[11px] leading-relaxed text-zinc-400 dark:text-zinc-500">
                   {t.wallpaperHint}
                 </p>
               </div>
             )}
 
-            {/* TAB 3: LAYOUT */}
+            {/* TAB 3: LAYOUT (All 6 visual controls as crisp single rows!) */}
             {activeTab === 'layout' && (
-              <div className="space-y-5">
-                {/* Sticky Live Layout Preview */}
-                <div className="sticky top-0 z-10 -mx-1 rounded-lg border border-zinc-200 bg-zinc-50/95 p-3 shadow-xs backdrop-blur-md transition-all duration-200 dark:border-zinc-800 dark:bg-[#0c0c0e]/95">
-                  <div className="relative flex min-h-[124px] items-stretch gap-2.5 transition-all duration-200">
-                    {/* Left Floating Rail Preview */}
-                    {settings.spaceNavPosition === 'left' && (
-                      <div className="cove-animate-fade-in flex shrink-0 flex-col items-center justify-center">
-                        <div className="flex flex-col gap-1 rounded-md border border-zinc-200 bg-white p-1 dark:border-zinc-800 dark:bg-[#111113]">
-                          <span className="h-4 w-5 rounded-[3px] bg-zinc-900 dark:bg-zinc-100" />
-                          <span className="h-4 w-5 rounded-[3px] bg-zinc-200 dark:bg-zinc-800" />
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Mini Canvas Body */}
-                    <div className="flex min-w-0 flex-1 flex-col items-center">
-                      {/* Centered Space Nav Preview */}
-                      {settings.spaceNavPosition === 'center' && (
-                        <div className="cove-animate-fade-in mb-2 inline-flex items-center gap-0.5 rounded-md border border-zinc-200 bg-zinc-100 p-0.5 text-[9px] dark:border-zinc-800 dark:bg-zinc-900">
-                          <span className="rounded-[3px] bg-white px-2 py-0.5 font-medium text-zinc-900 shadow-2xs dark:bg-zinc-800 dark:text-zinc-100">
-                            {locale === 'zh-CN' ? '主页' : 'Home'}
-                          </span>
-                          <span className="px-2 py-0.5 text-zinc-400">
-                            {locale === 'zh-CN' ? '工作' : 'Work'}
-                          </span>
-                        </div>
-                      )}
-
-                      {/* Mini Pinned Strip Preview */}
-                      <div className="mb-2.5 flex items-center justify-center gap-1.5 transition-all duration-200">
-                        {['GH', 'AI', 'N'].map((glyph, idx) => (
-                          <div
-                            key={glyph}
-                            className={`flex items-center overflow-hidden rounded border border-zinc-200 bg-white transition-all duration-200 ease-out dark:border-zinc-800 dark:bg-[#111113] ${
-                              settings.pinnedStyle === 'icon'
-                                ? 'h-6 w-6 justify-center px-0'
-                                : 'h-6 gap-1 px-1.5 text-[9px] font-medium text-zinc-700 dark:text-zinc-300'
-                            }`}
-                          >
-                            <span
-                              className={`inline-flex shrink-0 items-center justify-center rounded-[3px] font-mono text-[8px] font-semibold text-white transition-all duration-200 ${
-                                idx === 0
-                                  ? 'bg-zinc-800 dark:bg-zinc-600'
-                                  : idx === 1
-                                    ? 'bg-indigo-500'
-                                    : 'bg-emerald-600'
-                              } ${settings.pinnedStyle === 'icon' ? 'h-3.5 w-3.5' : 'h-3 w-3'}`}
-                            >
-                              {glyph[0]}
-                            </span>
-                            {settings.pinnedStyle === 'compact' && (
-                              <span className="cove-animate-fade-in whitespace-nowrap">
-                                {idx === 0 ? 'GitHub' : idx === 1 ? 'Gemini' : 'Notion'}
-                              </span>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Mini Columns Preview */}
-                      <div
-                        className="grid w-full gap-2 transition-all duration-200 ease-out"
-                        style={{
-                          gridTemplateColumns: `repeat(${
-                            settings.columns === 'auto' ? 3 : settings.columns
-                          }, minmax(0, 1fr))`,
-                        }}
-                      >
-                        {Array.from({
-                          length: settings.columns === 'auto' ? 3 : settings.columns,
-                        }).map((_, colIdx) => {
-                          const pad =
-                            settings.density === 'compact'
-                              ? 'p-1.5'
-                              : settings.density === 'relaxed'
-                                ? 'p-2.5'
-                                : 'p-2';
-                          const rowH =
-                            settings.density === 'compact'
-                              ? 'h-3.5'
-                              : settings.density === 'relaxed'
-                                ? 'h-5'
-                                : 'h-4';
-                          const scaledGap = Math.max(
-                            1,
-                            Math.round(settings.rowGap * 0.65)
-                          );
-
-                          return (
-                            <div
-                              key={colIdx}
-                              className={`cove-animate-fade-in flex flex-col transition-all duration-200 ease-out ${
-                                settings.cardStyle === 'card'
-                                  ? `rounded-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-[#111113] ${pad}`
-                                  : 'rounded-md border border-transparent bg-transparent px-1 py-0.5'
-                              }`}
-                            >
-                              <div className="mb-1.5 flex items-center justify-between border-b border-zinc-100 pb-1 transition-colors duration-200 dark:border-zinc-800/80">
-                                <span className="h-1.5 w-8 rounded-full bg-zinc-300 dark:bg-zinc-700" />
-                                <span className="font-mono text-[8px] text-zinc-400">2</span>
-                              </div>
-                              <div
-                                className="flex flex-col transition-[gap] duration-200 ease-out"
-                                style={{ gap: `${scaledGap}px` }}
-                              >
-                                {[0, 1].map((r) => (
-                                  <div
-                                    key={r}
-                                    className={`flex items-center gap-1.5 rounded-[3px] px-1 transition-[height] duration-200 ease-out ${rowH}`}
-                                  >
-                                    <span className="h-2.5 w-2.5 shrink-0 rounded-[2px] bg-zinc-200 dark:bg-zinc-700" />
-                                    <span
-                                      className={`h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-700 ${
-                                        r === 0 ? 'w-3/4' : 'w-1/2'
-                                      }`}
-                                    />
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <span className="mb-2 block text-xs font-medium text-slate-700 dark:text-slate-300">
+              <div className={cardGroupClass}>
+                <div className={rowClass}>
+                  <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
                     {t.spaceNavPositionLabel}
                   </span>
-                  <div className="grid grid-cols-2 gap-1.5 rounded-md bg-zinc-100/90 p-1 dark:bg-zinc-900">
-                    {(
-                      [
-                        { id: 'center', label: t.spaceNavCenter },
-                        { id: 'left', label: t.spaceNavLeft },
-                      ] as { id: SpaceNavPosition; label: string }[]
-                    ).map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() =>
-                          onUpdateSettings({ spaceNavPosition: opt.id })
-                        }
-                        className={`rounded-md py-1.5 text-xs font-medium transition-all ${
-                          settings.spaceNavPosition === opt.id
-                            ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                            : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
+                  <Segmented<SpaceNavPosition>
+                    value={settings.spaceNavPosition}
+                    options={[
+                      { id: 'center', label: t.spaceNavCenter },
+                      { id: 'left', label: t.spaceNavLeft },
+                    ]}
+                    onChange={(v) => onUpdateSettings({ spaceNavPosition: v })}
+                  />
                 </div>
 
-                <div>
-                  <span className="mb-2 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <div className={rowClass}>
+                  <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
                     {t.cardStyleLabel}
                   </span>
-                  <div className="grid grid-cols-2 gap-1.5 rounded-md bg-zinc-100/90 p-1 dark:bg-zinc-900">
-                    {(
-                      [
-                        { id: 'card', label: t.cardStyleCard },
-                        { id: 'minimal', label: t.cardStyleMinimal },
-                      ] as { id: CardStyle; label: string }[]
-                    ).map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => onUpdateSettings({ cardStyle: opt.id })}
-                        className={`rounded-md py-1.5 text-xs font-medium transition-all ${
-                          settings.cardStyle === opt.id
-                            ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                            : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
+                  <Segmented<CardStyle>
+                    value={settings.cardStyle}
+                    options={[
+                      { id: 'card', label: t.cardStyleCard },
+                      { id: 'minimal', label: t.cardStyleMinimal },
+                    ]}
+                    onChange={(v) => onUpdateSettings({ cardStyle: v })}
+                  />
                 </div>
 
-                <div>
-                  <span className="mb-2 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <div className={rowClass}>
+                  <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
                     {t.pinnedStyleLabel}
                   </span>
-                  <div className="grid grid-cols-2 gap-1.5 rounded-md bg-zinc-100/90 p-1 dark:bg-zinc-900">
-                    {(
-                      [
-                        { id: 'compact', label: t.pinnedStyleCompact },
-                        { id: 'icon', label: t.pinnedStyleIcon },
-                      ] as { id: PinnedStyle; label: string }[]
-                    ).map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() =>
-                          onUpdateSettings({ pinnedStyle: opt.id })
-                        }
-                        className={`rounded-md py-1.5 text-xs font-medium transition-all ${
-                          settings.pinnedStyle === opt.id
-                            ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                            : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
+                  <Segmented<PinnedStyle>
+                    value={settings.pinnedStyle}
+                    options={[
+                      { id: 'compact', label: t.pinnedStyleCompact },
+                      { id: 'icon', label: t.pinnedStyleIcon },
+                    ]}
+                    onChange={(v) => onUpdateSettings({ pinnedStyle: v })}
+                  />
                 </div>
 
-                <div>
-                  <span className="mb-2 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <div className={rowClass}>
+                  <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
                     {t.densityLabel}
                   </span>
-                  <div className="grid grid-cols-3 gap-1.5 rounded-md bg-zinc-100/90 p-1 dark:bg-zinc-900">
-                    {(
-                      [
-                        { id: 'compact', label: t.densityCompact },
-                        { id: 'normal', label: t.densityNormal },
-                        { id: 'relaxed', label: t.densityRelaxed },
-                      ] as { id: ListDensity; label: string }[]
-                    ).map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => onUpdateSettings({ density: opt.id })}
-                        className={`rounded-md py-1.5 text-xs font-medium transition-all ${
-                          settings.density === opt.id
-                            ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                            : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
+                  <Segmented<ListDensity>
+                    value={settings.density}
+                    options={[
+                      { id: 'compact', label: t.densityCompact },
+                      { id: 'normal', label: t.densityNormal },
+                      { id: 'relaxed', label: t.densityRelaxed },
+                    ]}
+                    onChange={(v) => onUpdateSettings({ density: v })}
+                  />
                 </div>
 
-                <div>
-                  <div className="mb-1.5 flex items-center justify-between text-xs text-zinc-700 dark:text-zinc-300">
-                    <span className="font-medium">{t.rowGapLabel}</span>
-                    <span className="font-mono text-[11px] tabular-nums text-zinc-400">
+                <div className={rowClass}>
+                  <span className="shrink-0 text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                    {t.rowGapLabel}
+                  </span>
+                  <div className="flex w-52 items-center gap-2.5">
+                    <input
+                      type="range"
+                      min={0}
+                      max={16}
+                      step={1}
+                      value={settings.rowGap}
+                      onChange={(e) =>
+                        onUpdateSettings({ rowGap: Number(e.target.value) })
+                      }
+                      className="flex-1 accent-zinc-900 dark:accent-zinc-100"
+                    />
+                    <span className="w-8 text-right font-mono text-[11px] tabular-nums text-zinc-400">
                       {settings.rowGap}px
                     </span>
                   </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={16}
-                    step={1}
-                    value={settings.rowGap}
-                    onChange={(e) =>
-                      onUpdateSettings({ rowGap: Number(e.target.value) })
-                    }
-                    className="w-full accent-zinc-900 dark:accent-zinc-100"
-                  />
                 </div>
 
-                <div>
-                  <span className="mb-2 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <div className={rowClass}>
+                  <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
                     {t.columnsLabel}
                   </span>
-                  <div className="grid grid-cols-4 gap-1.5 rounded-md bg-zinc-100/90 p-1 dark:bg-zinc-900">
-                    {colOptions.map((opt) => (
-                      <button
-                        key={String(opt.id)}
-                        type="button"
-                        onClick={() => onUpdateSettings({ columns: opt.id })}
-                        className={`rounded-md py-1.5 text-xs font-medium transition-all ${
-                          settings.columns === opt.id
-                            ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                            : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between rounded-xl border border-slate-200/70 bg-slate-50/60 px-4 py-3 dark:border-white/10 dark:bg-white/[0.03]">
-                  <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                    {t.openInNewTab}
-                  </span>
-                  <Toggle
-                    checked={settings.openInNewTab}
-                    onChange={(v) => onUpdateSettings({ openInNewTab: v })}
+                  <Segmented<'auto' | 2 | 3 | 4>
+                    value={settings.columns}
+                    options={colOptions}
+                    onChange={(v) => onUpdateSettings({ columns: v })}
                   />
-                </div>
-
-                <div>
-                  <span className="mb-2 block text-xs font-medium text-slate-700 dark:text-slate-300">
-                    {t.language}
-                  </span>
-                  <div className="grid grid-cols-2 gap-1.5 rounded-md bg-zinc-100/90 p-1 dark:bg-zinc-900">
-                    {(
-                      [
-                        { id: 'zh-CN', label: '简体中文' },
-                        { id: 'en-US', label: 'English' },
-                      ] as { id: Locale; label: string }[]
-                    ).map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => onUpdateSettings({ locale: item.id })}
-                        className={`rounded-md py-1.5 text-xs font-medium transition-all ${
-                          settings.locale === item.id
-                            ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                            : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                        }`}
-                      >
-                        {item.label}
-                      </button>
-                    ))}
-                  </div>
                 </div>
               </div>
             )}
 
             {/* TAB 4: CLOCK */}
             {activeTab === 'clock' && (
-              <div className="space-y-5">
-                {/* Live Mini Clock Preview */}
-                <div className="flex min-h-[108px] flex-col items-center justify-center rounded-lg border border-zinc-200/80 bg-zinc-50/80 py-5 dark:border-zinc-800 dark:bg-zinc-950/60">
+              <div className="space-y-3.5">
+                {/* Compact Live Clock Preview */}
+                <div className="flex min-h-[84px] flex-col items-center justify-center rounded-lg border border-zinc-200/80 bg-zinc-50/80 py-3.5 dark:border-zinc-800 dark:bg-zinc-950/60">
                   {settings.clock.show ? (
                     <ClockDisplay
                       clock={settings.clock}
@@ -864,37 +819,8 @@ export function SettingsModal({
                   )}
                 </div>
 
-                {/* Clock Style Selector */}
-                {settings.clock.show && (
-                  <div>
-                    <span className="mb-2 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                      {t.clockStyleLabel}
-                    </span>
-                    <div className="grid grid-cols-2 gap-1.5 rounded-md bg-zinc-100/90 p-1 sm:grid-cols-4 dark:bg-zinc-900">
-                      {clockStyles.map((st) => (
-                        <button
-                          key={st.id}
-                          type="button"
-                          onClick={() =>
-                            onUpdateSettings({
-                              clock: { ...settings.clock, style: st.id },
-                            })
-                          }
-                          className={`rounded-md py-1.5 text-xs font-medium transition-all ${
-                            settings.clock.style === st.id
-                              ? 'bg-white text-zinc-900 shadow-xs dark:bg-zinc-800 dark:text-white'
-                              : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200'
-                          }`}
-                        >
-                          {st.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                <div className="divide-y divide-zinc-200/70 rounded-lg border border-zinc-200/70 bg-zinc-50/50 dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-950/40">
-                  <div className="flex items-center justify-between px-4 py-3">
+                <div className={cardGroupClass}>
+                  <div className={rowClass}>
                     <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
                       {t.showClock}
                     </span>
@@ -907,10 +833,26 @@ export function SettingsModal({
                       }
                     />
                   </div>
+
                   {settings.clock.show && (
                     <>
-                      <div className="flex items-center justify-between px-4 py-3">
-                        <span className="text-xs text-zinc-600 dark:text-zinc-300">
+                      <div className={rowClass}>
+                        <span className="text-xs text-zinc-700 dark:text-zinc-300">
+                          {t.clockStyleLabel}
+                        </span>
+                        <Segmented<ClockStyle>
+                          value={settings.clock.style}
+                          options={clockStyles}
+                          onChange={(v) =>
+                            onUpdateSettings({
+                              clock: { ...settings.clock, style: v },
+                            })
+                          }
+                        />
+                      </div>
+
+                      <div className={rowClass}>
+                        <span className="text-xs text-zinc-700 dark:text-zinc-300">
                           {t.use24Hour}
                         </span>
                         <Toggle
@@ -922,8 +864,9 @@ export function SettingsModal({
                           }
                         />
                       </div>
-                      <div className="flex items-center justify-between px-4 py-3">
-                        <span className="text-xs text-zinc-600 dark:text-zinc-300">
+
+                      <div className={rowClass}>
+                        <span className="text-xs text-zinc-700 dark:text-zinc-300">
                           {t.showDate}
                         </span>
                         <Toggle
@@ -935,8 +878,9 @@ export function SettingsModal({
                           }
                         />
                       </div>
-                      <div className="flex items-center justify-between px-4 py-3">
-                        <span className="text-xs text-zinc-600 dark:text-zinc-300">
+
+                      <div className={rowClass}>
+                        <span className="text-xs text-zinc-700 dark:text-zinc-300">
                           {t.showSeconds}
                         </span>
                         <Toggle
@@ -948,8 +892,9 @@ export function SettingsModal({
                           }
                         />
                       </div>
-                      <div className="flex items-center justify-between px-4 py-3">
-                        <span className="text-xs text-zinc-600 dark:text-zinc-300">
+
+                      <div className={rowClass}>
+                        <span className="text-xs text-zinc-700 dark:text-zinc-300">
                           {t.clockCustomFontToggle}
                         </span>
                         <Toggle
@@ -961,67 +906,67 @@ export function SettingsModal({
                           }
                         />
                       </div>
+
+                      {settings.clock.useCustomFont && (
+                        <div className={rowClass}>
+                          <span className="text-xs text-zinc-700 dark:text-zinc-300">
+                            {t.clockCustomFontLabel}
+                          </span>
+                          <div className="w-56">
+                            <FontSelect
+                              fontPreset={settings.clock.fontPreset}
+                              customFont={settings.clock.customFont}
+                              placement="up"
+                              onChange={(patch) =>
+                                onUpdateSettings({
+                                  clock: {
+                                    ...settings.clock,
+                                    ...(patch.fontPreset !== undefined
+                                      ? { fontPreset: patch.fontPreset }
+                                      : {}),
+                                    ...(patch.customFont !== undefined
+                                      ? { customFont: patch.customFont }
+                                      : {}),
+                                  },
+                                })
+                              }
+                            />
+                          </div>
+                        </div>
+                      )}
                     </>
                   )}
                 </div>
-
-                {/* Independent Clock & Date Font Dropdown */}
-                {settings.clock.show && settings.clock.useCustomFont && (
-                  <div className="space-y-2">
-                    <span className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                      {t.clockCustomFontLabel}
-                    </span>
-                    <FontSelect
-                      fontPreset={settings.clock.fontPreset}
-                      customFont={settings.clock.customFont}
-                      onChange={(patch) =>
-                        onUpdateSettings({
-                          clock: {
-                            ...settings.clock,
-                            ...(patch.fontPreset !== undefined
-                              ? { fontPreset: patch.fontPreset }
-                              : {}),
-                            ...(patch.customFont !== undefined
-                              ? { customFont: patch.customFont }
-                              : {}),
-                          },
-                        })
-                      }
-                    />
-                  </div>
-                )}
               </div>
             )}
 
-            {/* TAB 5: SEARCH ENGINES */}
+            {/* TAB 5: SEARCH ENGINES (Compact single-line rows + single-line add bar!) */}
             {activeTab === 'search' && (
-              <div className="space-y-5">
-                <div className="space-y-2">
+              <div className="space-y-3.5">
+                <div className={cardGroupClass}>
                   {searchEngines.map((engine: SearchEngine) => {
                     const isDefault =
                       settings.activeSearchEngineId === engine.id;
                     return (
                       <div
                         key={engine.id}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/70 bg-slate-50/70 px-3.5 py-2.5 dark:border-white/10 dark:bg-white/[0.03]"
+                        className="flex h-11 items-center justify-between gap-2.5 px-3.5"
                       >
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-medium text-slate-800 dark:text-slate-100">
-                              {engine.name}
+                        <div className="flex min-w-0 flex-1 items-center gap-2">
+                          <span className="shrink-0 text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                            {engine.name}
+                          </span>
+                          {isDefault && (
+                            <span className="shrink-0 rounded bg-zinc-900 px-1.5 py-0.5 text-[10px] font-medium leading-none text-white dark:bg-zinc-100 dark:text-zinc-950">
+                              {t.defaultBadge}
                             </span>
-                            {isDefault && (
-                              <span className="rounded-md bg-slate-900 px-1.5 py-0.5 text-[10px] font-medium text-white dark:bg-white dark:text-slate-950">
-                                {t.defaultBadge}
-                              </span>
-                            )}
-                          </div>
-                          <div className="mt-0.5 truncate text-[11px] text-slate-400">
+                          )}
+                          <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-zinc-400 dark:text-zinc-500">
                             {engine.urlTemplate}
-                          </div>
+                          </span>
                         </div>
 
-                        <div className="flex shrink-0 items-center gap-1.5">
+                        <div className="flex shrink-0 items-center gap-1">
                           {!isDefault && (
                             <button
                               type="button"
@@ -1030,7 +975,7 @@ export function SettingsModal({
                                   activeSearchEngineId: engine.id,
                                 })
                               }
-                              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 transition-colors hover:bg-slate-100 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300 dark:hover:bg-white/10"
+                              className="rounded border border-zinc-200 bg-white px-2 py-0.5 text-[11px] font-medium text-zinc-600 transition-colors hover:border-zinc-400 hover:text-zinc-950 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-500"
                             >
                               {t.setAsDefault}
                             </button>
@@ -1039,7 +984,8 @@ export function SettingsModal({
                             <button
                               type="button"
                               onClick={() => onDeleteSearchEngine(engine.id)}
-                              className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/12 dark:hover:text-rose-400"
+                              aria-label={t.delete}
+                              className="rounded p-1 text-zinc-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/12 dark:hover:text-rose-400"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -1050,49 +996,50 @@ export function SettingsModal({
                   })}
                 </div>
 
+                {/* Single-row inline Add Custom Engine bar */}
                 <form
                   onSubmit={handleAddEngine}
-                  className="space-y-2.5 rounded-lg border border-zinc-200/70 bg-slate-50/60 p-4 dark:border-white/10 dark:bg-white/[0.03]"
+                  className="space-y-1.5 rounded-lg border border-zinc-200/80 bg-zinc-50/50 p-2.5 dark:border-zinc-800 dark:bg-zinc-950/35"
                 >
-                  <span className="block text-xs font-medium text-slate-700 dark:text-slate-200">
+                  <span className="block px-0.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                     {t.addEngine}
                   </span>
-                  <div className="grid gap-2 sm:grid-cols-3">
+                  <div className="flex items-center gap-1.5">
                     <input
                       type="text"
                       value={newEngineName}
                       onChange={(e) => setNewEngineName(e.target.value)}
                       placeholder={t.engineName}
-                      className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-slate-400 focus:outline-none dark:border-white/10 dark:bg-slate-900/70 dark:text-slate-100"
+                      className="w-24 shrink-0 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-500"
                     />
                     <input
                       type="text"
                       value={newEngineUrl}
                       onChange={(e) => setNewEngineUrl(e.target.value)}
                       placeholder={t.engineTemplateHint}
-                      className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-slate-400 focus:outline-none sm:col-span-2 dark:border-white/10 dark:bg-slate-900/70 dark:text-slate-100"
+                      className="min-w-0 flex-1 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-500"
                     />
+                    <button
+                      type="submit"
+                      disabled={!newEngineName.trim() || !newEngineUrl.trim()}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-md bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-zinc-800 disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      {t.add}
+                    </button>
                   </div>
-                  <button
-                    type="submit"
-                    disabled={!newEngineName.trim() || !newEngineUrl.trim()}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-800 disabled:opacity-40 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    {t.add}
-                  </button>
                 </form>
               </div>
             )}
 
             {/* TAB 6: DATA & SYNC */}
             {activeTab === 'data' && (
-              <div className="space-y-5">
-                <div className="flex items-center gap-3 rounded-lg border border-zinc-200/70 bg-slate-50/75 px-4 py-3.5 text-xs text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">
+              <div className="space-y-3.5">
+                <div className="flex items-center gap-2.5 rounded-lg border border-zinc-200/80 bg-zinc-50/70 px-3.5 py-2.5 text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950/40 dark:text-zinc-300">
                   {isExtensionSync ? (
                     <Cloud className="h-4 w-4 shrink-0 text-emerald-500" />
                   ) : (
-                    <HardDrive className="h-4 w-4 shrink-0 text-indigo-500" />
+                    <HardDrive className="h-4 w-4 shrink-0 text-zinc-500" />
                   )}
                   <span>
                     {isExtensionSync ? t.syncStatusBrowser : t.syncStatusLocal}
@@ -1107,21 +1054,21 @@ export function SettingsModal({
                   className="hidden"
                 />
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => exportCoveBackup(data)}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-white/12 dark:bg-white/[0.05] dark:text-slate-200 dark:hover:bg-white/10"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-400 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:border-zinc-600"
                   >
-                    <Download className="h-4 w-4" />
+                    <Download className="h-3.5 w-3.5" />
                     {t.exportJson}
                   </button>
                   <button
                     type="button"
                     onClick={() => importInputRef.current?.click()}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-white/12 dark:bg-white/[0.05] dark:text-slate-200 dark:hover:bg-white/10"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-400 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:border-zinc-600"
                   >
-                    <Upload className="h-4 w-4" />
+                    <Upload className="h-3.5 w-3.5" />
                     {t.importJson}
                   </button>
                 </div>
@@ -1138,7 +1085,7 @@ export function SettingsModal({
                   </p>
                 )}
 
-                <div className="border-t border-slate-200/70 pt-5 dark:border-white/10">
+                <div className="border-t border-zinc-200/70 pt-3.5 dark:border-zinc-800">
                   <button
                     type="button"
                     onClick={() => {
@@ -1146,14 +1093,14 @@ export function SettingsModal({
                         onResetDefaults();
                       }
                     }}
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-rose-200/80 px-4 py-2.5 text-xs font-medium text-rose-600 transition-colors hover:bg-rose-50 dark:border-rose-500/20 dark:text-rose-400 dark:hover:bg-rose-500/10"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-rose-200/80 px-3 py-2 text-xs font-medium text-rose-600 transition-colors hover:bg-rose-50 dark:border-rose-500/20 dark:text-rose-400 dark:hover:bg-rose-500/10"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     {t.resetDefaults}
                   </button>
                 </div>
 
-                <p className="pt-2 text-center text-[11px] text-slate-400 dark:text-slate-500">
+                <p className="pt-1 text-center font-mono text-[11px] text-zinc-400 dark:text-zinc-500">
                   {t.aboutOpenSource}
                 </p>
               </div>

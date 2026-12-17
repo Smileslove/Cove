@@ -34,12 +34,14 @@ export interface Dictionary {
   add: string;
   delete: string;
   settings: string;
+  settingsGeneral: string;
   settingsAppearance: string;
   settingsWallpaper: string;
   settingsClock: string;
   settingsSearch: string;
   settingsLayout: string;
   settingsData: string;
+  navGeneral: string;
   navAppearance: string;
   navWallpaper: string;
   navLayout: string;
@@ -181,18 +183,20 @@ export const LOCALES: Record<Locale, Dictionary> = {
     add: '添加',
     delete: '删除',
     settings: '设置',
+    settingsGeneral: '通用设置',
     settingsAppearance: '主题与外观',
     settingsWallpaper: '自定义壁纸与质感',
     settingsClock: '时钟与日期',
     settingsSearch: '搜索引擎管理',
-    settingsLayout: '布局与行为',
+    settingsLayout: '页面布局',
     settingsData: '数据同步与备份',
-    navAppearance: '外观主题',
-    navWallpaper: '壁纸质感',
-    navLayout: '布局行为',
-    navClock: '时钟日期',
-    navSearch: '搜索引擎',
-    navData: '同步备份',
+    navGeneral: '通用',
+    navAppearance: '外观',
+    navWallpaper: '壁纸',
+    navLayout: '布局',
+    navClock: '时钟',
+    navSearch: '搜索',
+    navData: '数据',
     wallpaperDropHint: '支持 JPG / PNG / WebP，点击选择本地高清图片',
     wallpaperEmptyTitle: '尚未设置自定义壁纸',
     setAsDefault: '设为默认',
@@ -326,18 +330,20 @@ export const LOCALES: Record<Locale, Dictionary> = {
     add: 'Add',
     delete: 'Delete',
     settings: 'Settings',
+    settingsGeneral: 'General',
     settingsAppearance: 'Appearance & Theme',
     settingsWallpaper: 'Custom Wallpaper & Glass',
     settingsClock: 'Clock & Date',
     settingsSearch: 'Search Engines',
-    settingsLayout: 'Layout & Behavior',
+    settingsLayout: 'Layout',
     settingsData: 'Sync & Backup',
+    navGeneral: 'General',
     navAppearance: 'Appearance',
     navWallpaper: 'Wallpaper',
     navLayout: 'Layout',
     navClock: 'Clock',
     navSearch: 'Search',
-    navData: 'Sync & Data',
+    navData: 'Data',
     wallpaperDropHint: 'Supports JPG / PNG / WebP — stored locally in IndexedDB',
     wallpaperEmptyTitle: 'No custom wallpaper set',
     setAsDefault: 'Set default',

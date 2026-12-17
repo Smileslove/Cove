@@ -12,6 +12,7 @@ interface LocalFontEntry {
 interface FontSelectProps {
   fontPreset: FontPresetId;
   customFont: string;
+  placement?: 'up' | 'down';
   onChange: (patch: { fontPreset?: FontPresetId; customFont?: string }) => void;
 }
 
@@ -46,6 +47,7 @@ let cachedLocalFonts: LocalFontEntry[] | null = null;
 export function FontSelect({
   fontPreset,
   customFont,
+  placement = 'down',
   onChange,
 }: FontSelectProps) {
   const { t, locale } = useI18n();
@@ -179,7 +181,7 @@ export function FontSelect({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between gap-2 rounded-md border border-zinc-200 bg-white px-3 py-2 text-left text-xs transition-colors hover:border-zinc-400 focus:border-zinc-900 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:hover:border-zinc-600 dark:focus:border-zinc-500"
+        className="flex h-7 w-full items-center justify-between gap-2 rounded-md border border-zinc-200 bg-white px-2.5 text-left text-xs transition-colors hover:border-zinc-400 focus:border-zinc-900 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:hover:border-zinc-600 dark:focus:border-zinc-500"
       >
         <div className="flex min-w-0 items-center gap-2">
           <span className="truncate font-medium text-zinc-900 dark:text-zinc-100">
@@ -198,9 +200,13 @@ export function FontSelect({
         />
       </button>
 
-      {/* Dropdown Popover (opens upward so it never clips at bottom of Settings modal) */}
+      {/* Dropdown Popover */}
       {open && (
-        <div className="absolute bottom-full left-0 right-0 z-30 mb-1.5 overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-xl dark:border-zinc-800 dark:bg-[#111113]">
+        <div
+          className={`absolute right-0 z-30 w-72 overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-xl dark:border-zinc-800 dark:bg-[#111113] ${
+            placement === 'up' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
+          }`}
+        >
           {/* Search + Filter Header */}
           <div className="flex items-center gap-1.5 border-b border-zinc-100 p-2 dark:border-zinc-800">
             <div className="relative min-w-0 flex-1">
