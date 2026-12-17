@@ -102,6 +102,11 @@ export interface Dictionary {
   pinnedStyleLabel: string;
   pinnedStyleCompact: string;
   pinnedStyleIcon: string;
+  densityLabel: string;
+  densityCompact: string;
+  densityNormal: string;
+  densityRelaxed: string;
+  rowGapLabel: string;
   addSpace: string;
   editSpace: string;
   deleteSpace: string;
@@ -244,6 +249,11 @@ export const LOCALES: Record<Locale, Dictionary> = {
     pinnedStyleLabel: '置顶区展示样式',
     pinnedStyleCompact: '图标 + 简称',
     pinnedStyleIcon: '纯图标',
+    densityLabel: '列表密度',
+    densityCompact: '紧凑',
+    densityNormal: '标准',
+    densityRelaxed: '宽松',
+    rowGapLabel: '链接行间距',
     addSpace: '新建场景',
     editSpace: '编辑场景',
     deleteSpace: '删除场景',
@@ -384,6 +394,11 @@ export const LOCALES: Record<Locale, Dictionary> = {
     pinnedStyleLabel: 'Pinned Strip Style',
     pinnedStyleCompact: 'Icon + Short Name',
     pinnedStyleIcon: 'Icon Only',
+    densityLabel: 'List Density',
+    densityCompact: 'Compact',
+    densityNormal: 'Normal',
+    densityRelaxed: 'Relaxed',
+    rowGapLabel: 'Row Spacing',
     addSpace: 'New Space',
     editSpace: 'Edit Space',
     deleteSpace: 'Delete Space',

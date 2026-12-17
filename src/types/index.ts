@@ -8,6 +8,8 @@ export type CardStyle = 'card' | 'minimal';
 
 export type PinnedStyle = 'compact' | 'icon';
 
+export type ListDensity = 'compact' | 'normal' | 'relaxed';
+
 export type FontPresetId = 'system' | 'sans' | 'mono' | 'serif' | 'rounded';
 
 export type ClockStyle = 'minimal' | 'dot-matrix' | 'pixel' | 'segment';
@@ -79,6 +81,8 @@ export interface AppSettings {
   spaceNavPosition: SpaceNavPosition;
   cardStyle: CardStyle;
   pinnedStyle: PinnedStyle;
+  density: ListDensity;
+  rowGap: number; // 0 - 16 px
   activeSpaceId: string;
   clock: ClockConfig;
   wallpaper: WallpaperConfig;

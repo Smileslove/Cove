@@ -8,7 +8,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { ChevronDown, ChevronUp, Pencil, Plus } from 'lucide-react';
 import { LUCIDE_ICON_MAP } from '../constants/icons';
 import { useI18n } from '../i18n/useI18n';
-import type { CardStyle, Category, LinkItem } from '../types';
+import type { CardStyle, Category, LinkItem, ListDensity } from '../types';
 import { LinkRow } from './LinkRow';
 
 interface CategoryColumnProps {
@@ -17,6 +17,8 @@ interface CategoryColumnProps {
   hasWallpaper: boolean;
   cardOpacity: number;
   cardStyle: CardStyle;
+  density: ListDensity;
+  rowGap: number;
   isDark: boolean;
   onAddLink: () => void;
   onEditCategory: () => void;
@@ -31,6 +33,8 @@ export function CategoryColumn({
   hasWallpaper,
   cardOpacity,
   cardStyle,
+  density,
+  rowGap,
   isDark,
   onAddLink,
   onEditCategory,
@@ -82,13 +86,20 @@ export function CategoryColumn({
       : {}),
   };
 
+  const cardPadClass =
+    density === 'compact'
+      ? 'p-2'
+      : density === 'relaxed'
+        ? 'p-3.5'
+        : 'p-2.5';
+
   const surfaceClass = isMinimal
     ? hasWallpaper
-      ? 'rounded-lg bg-zinc-950/45 p-3 backdrop-blur-md'
+      ? `rounded-lg bg-zinc-950/45 ${cardPadClass} backdrop-blur-md`
       : 'px-1 py-0.5'
     : hasWallpaper
-      ? 'rounded-lg border border-white/20 p-2.5 backdrop-blur-xl dark:border-white/12'
-      : 'rounded-lg border border-zinc-200/90 bg-white p-2.5 dark:border-zinc-800/90 dark:bg-[#111113]';
+      ? `rounded-lg border border-white/20 ${cardPadClass} backdrop-blur-xl dark:border-white/12`
+      : `rounded-lg border border-zinc-200/90 bg-white ${cardPadClass} dark:border-zinc-800/90 dark:bg-[#111113]`;
 
   return (
     <section
@@ -183,7 +194,8 @@ export function CategoryColumn({
       {/* Links List */}
       <div
         ref={setDroppableRef}
-        className="flex min-h-[34px] flex-1 flex-col gap-0.5"
+        className="flex min-h-[34px] flex-1 flex-col"
+        style={{ gap: `${rowGap}px` }}
       >
         {isCollapsed ? (
           <button
@@ -207,6 +219,7 @@ export function CategoryColumn({
                   key={link.id}
                   link={link}
                   categoryId={category.id}
+                  density={density}
                   openInNewTab={openInNewTab}
                   onEdit={() => onEditLink(link)}
                 />

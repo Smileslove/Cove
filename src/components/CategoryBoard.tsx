@@ -17,7 +17,13 @@ import {
 import { FolderPlus } from 'lucide-react';
 import { useState } from 'react';
 import { useI18n } from '../i18n/useI18n';
-import type { CardStyle, Category, LinkItem, PinnedStyle } from '../types';
+import type {
+  CardStyle,
+  Category,
+  LinkItem,
+  ListDensity,
+  PinnedStyle,
+} from '../types';
 import { CategoryColumn } from './CategoryColumn';
 import { LinkRow } from './LinkRow';
 import {
@@ -35,6 +41,8 @@ interface CategoryBoardProps {
   cardOpacity: number;
   cardStyle: CardStyle;
   pinnedStyle: PinnedStyle;
+  density: ListDensity;
+  rowGap: number;
   isDark: boolean;
   onChangeSpaceContent: (pinned: LinkItem[], categories: Category[]) => void;
   onAddPinned: () => void;
@@ -60,6 +68,8 @@ export function CategoryBoard({
   cardOpacity,
   cardStyle,
   pinnedStyle,
+  density,
+  rowGap,
   isDark,
   onChangeSpaceContent,
   onAddPinned,
@@ -298,6 +308,8 @@ export function CategoryBoard({
                 hasWallpaper={hasWallpaper}
                 cardOpacity={cardOpacity}
                 cardStyle={cardStyle}
+                density={density}
+                rowGap={rowGap}
                 isDark={isDark}
                 onAddLink={() => onAddLink(category.id)}
                 onEditCategory={() => onEditCategory(category)}
@@ -325,6 +337,7 @@ export function CategoryBoard({
               <LinkRow
                 link={activeDrag.link}
                 categoryId={activeDrag.containerId}
+                density={density}
                 openInNewTab={openInNewTab}
                 onEdit={() => {}}
                 isOverlay
@@ -339,6 +352,8 @@ export function CategoryBoard({
               hasWallpaper={hasWallpaper}
               cardOpacity={cardOpacity}
               cardStyle={cardStyle}
+              density={density}
+              rowGap={rowGap}
               isDark={isDark}
               onAddLink={() => {}}
               onEditCategory={() => {}}

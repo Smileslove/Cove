@@ -3,12 +3,13 @@ import { CSS } from '@dnd-kit/utilities';
 import { Pencil } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useI18n } from '../i18n/useI18n';
-import type { LinkItem } from '../types';
+import type { LinkItem, ListDensity } from '../types';
 import { LinkIcon } from './LinkIcon';
 
 interface LinkRowProps {
   link: LinkItem;
   categoryId: string;
+  density: ListDensity;
   openInNewTab: boolean;
   onEdit: () => void;
   isOverlay?: boolean;
@@ -17,6 +18,7 @@ interface LinkRowProps {
 export function LinkRow({
   link,
   categoryId,
+  density,
   openInNewTab,
   onEdit,
   isOverlay = false,
@@ -66,7 +68,13 @@ export function LinkRow({
       {...listeners}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className={`group/row relative flex h-9 items-center rounded-md px-2 transition-colors duration-100 ${
+      className={`group/row relative flex items-center rounded-md px-2 transition-colors duration-100 ${
+        density === 'compact'
+          ? 'h-8'
+          : density === 'relaxed'
+            ? 'h-11'
+            : 'h-9'
+      } ${
         isDragging
           ? 'opacity-35'
           : isOverlay

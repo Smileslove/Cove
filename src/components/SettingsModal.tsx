@@ -28,6 +28,7 @@ import type {
   CardStyle,
   ClockStyle,
   CoveData,
+  ListDensity,
   Locale,
   PinnedStyle,
   SearchEngine,
@@ -607,6 +608,54 @@ export function SettingsModal({
                       </button>
                     ))}
                   </div>
+                </div>
+
+                <div>
+                  <span className="mb-2 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                    {t.densityLabel}
+                  </span>
+                  <div className="grid grid-cols-3 gap-1.5 rounded-md bg-zinc-100/90 p-1 dark:bg-zinc-900">
+                    {(
+                      [
+                        { id: 'compact', label: t.densityCompact },
+                        { id: 'normal', label: t.densityNormal },
+                        { id: 'relaxed', label: t.densityRelaxed },
+                      ] as { id: ListDensity; label: string }[]
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => onUpdateSettings({ density: opt.id })}
+                        className={`rounded-md py-1.5 text-xs font-medium transition-all ${
+                          settings.density === opt.id
+                            ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
+                            : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between text-xs text-zinc-700 dark:text-zinc-300">
+                    <span className="font-medium">{t.rowGapLabel}</span>
+                    <span className="font-mono text-[11px] tabular-nums text-zinc-400">
+                      {settings.rowGap}px
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={16}
+                    step={1}
+                    value={settings.rowGap}
+                    onChange={(e) =>
+                      onUpdateSettings({ rowGap: Number(e.target.value) })
+                    }
+                    className="w-full accent-zinc-900 dark:accent-zinc-100"
+                  />
                 </div>
 
                 <div>

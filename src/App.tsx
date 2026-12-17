@@ -197,6 +197,8 @@ export function App() {
               cardOpacity={settings.wallpaper.cardOpacity}
               cardStyle={settings.cardStyle}
               pinnedStyle={settings.pinnedStyle}
+              density={settings.density}
+              rowGap={settings.rowGap}
               isDark={isDark}
               onChangeSpaceContent={setSpaceContent}
               onAddPinned={() =>
