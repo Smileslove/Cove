@@ -12,7 +12,7 @@ export type ListDensity = 'compact' | 'normal' | 'relaxed';
 
 export type FontPresetId = 'system' | 'sans' | 'mono' | 'serif' | 'rounded';
 
-export type ClockStyle = 'minimal' | 'dot-matrix' | 'pixel' | 'segment';
+export type ClockStyle = 'minimal' | 'flip' | 'dot-matrix' | 'pixel' | 'analog';
 
 export type IconSpec =
   | { type: 'auto' }
@@ -77,6 +77,7 @@ export interface ClockConfig {
   useCustomFont: boolean;
   fontPreset: FontPresetId;
   customFont: string;
+  matrixColor?: string;
 }
 
 export interface AppSettings {

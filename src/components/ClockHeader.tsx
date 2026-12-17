@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { resolveFontFamily } from '../constants/fonts';
 import type { ClockConfig, Locale } from '../types';
+import { AnalogClock } from './AnalogClock';
 import { MatrixClock } from './MatrixClock';
 
 interface ClockDisplayProps {
@@ -8,6 +9,110 @@ interface ClockDisplayProps {
   locale: Locale;
   hasWallpaper: boolean;
   size?: 'sm' | 'lg';
+}
+
+const DEFAULT_NUMERAL_FONT =
+  '"SF Pro Display", "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", system-ui, sans-serif';
+
+function pad2(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+function formatReadableDate(now: Date, locale: Locale): string {
+  if (locale === 'zh-CN') {
+    const md = `${now.getMonth() + 1}月${now.getDate()}日`;
+    const weekday = now.toLocaleDateString('zh-CN', { weekday: 'long' });
+    return `${md} · ${weekday}`;
+  }
+  return now.toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  });
+}
+
+function RollingDigits({
+  value,
+  className = '',
+}: {
+  value: string;
+  className?: string;
+}) {
+  return (
+    <span className={`inline-flex items-baseline tabular-nums ${className}`}>
+      {value.split('').map((ch, idx) => (
+        <span
+          key={idx}
+          className="inline-block overflow-hidden align-baseline"
+        >
+          <span
+            key={`${idx}-${ch}`}
+            className="cove-digit-roll inline-block"
+          >
+            {ch}
+          </span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function FlipCard({
+  value,
+  size,
+  hasWallpaper,
+}: {
+  value: string;
+  size: 'sm' | 'lg';
+  hasWallpaper: boolean;
+}) {
+  const dimClass =
+    size === 'sm'
+      ? 'min-w-[36px] px-2 py-1 text-xl'
+      : 'min-w-[58px] px-3 py-2 text-4xl sm:min-w-[66px] sm:text-[44px]';
+
+  const cardSurface = hasWallpaper
+    ? 'border-white/20 bg-gradient-to-b from-black/45 via-black/40 to-black/55 text-white shadow-[0_4px_16px_rgba(0,0,0,0.28)] backdrop-blur-xl'
+    : 'border-zinc-200/90 bg-gradient-to-b from-white via-white to-zinc-100/90 text-zinc-900 shadow-[0_2px_6px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] dark:border-zinc-800 dark:from-[#1c1c20] dark:via-[#17171a] dark:to-[#111113] dark:text-zinc-50 dark:shadow-[0_3px_10px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.04)]';
+
+  return (
+    <span
+      key={value}
+      className={`cove-flip-tick relative inline-flex items-center justify-center overflow-hidden rounded-lg border font-semibold leading-none tracking-tight tabular-nums ${dimClass} ${cardSurface}`}
+    >
+      {/* Subtle top-half specular highlight */}
+      <span
+        className={`pointer-events-none absolute inset-x-0 top-0 h-1/2 ${
+          hasWallpaper
+            ? 'bg-white/[0.04]'
+            : 'bg-white/40 dark:bg-white/[0.02]'
+        }`}
+      />
+
+      {/* Mechanical horizontal hinge split */}
+      <span
+        className={`pointer-events-none absolute inset-x-0 top-1/2 z-10 h-px ${
+          hasWallpaper
+            ? 'bg-black/35'
+            : 'bg-zinc-200/90 dark:bg-black/60'
+        }`}
+      />
+
+      {/* Subtle left & right hinge notches */}
+      <span
+        className={`pointer-events-none absolute left-0 top-1/2 z-10 h-1.5 w-[2px] -translate-y-1/2 rounded-r-full ${
+          hasWallpaper ? 'bg-white/25' : 'bg-zinc-300 dark:bg-zinc-700'
+        }`}
+      />
+      <span
+        className={`pointer-events-none absolute right-0 top-1/2 z-10 h-1.5 w-[2px] -translate-y-1/2 rounded-l-full ${
+          hasWallpaper ? 'bg-white/25' : 'bg-zinc-300 dark:bg-zinc-700'
+        }`}
+      />
+
+      <span className="relative">{value}</span>
+    </span>
+  );
 }
 
 export function ClockDisplay({
@@ -20,137 +125,163 @@ export function ClockDisplay({
 
   useEffect(() => {
     if (!clock.show) return;
-    const intervalMs = clock.showSeconds ? 1000 : 10000;
+    const intervalMs = clock.showSeconds ? 1000 : 5000;
     const timer = window.setInterval(() => setNow(new Date()), intervalMs);
     return () => window.clearInterval(timer);
   }, [clock.show, clock.showSeconds]);
 
-  const timeString = now.toLocaleTimeString(locale, {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: clock.showSeconds ? '2-digit' : undefined,
-    hour12: !clock.use24Hour,
-  });
+  const rawHours = now.getHours();
+  const displayHours = clock.use24Hour
+    ? pad2(rawHours)
+    : pad2(rawHours % 12 || 12);
+  const displayMinutes = pad2(now.getMinutes());
+  const displaySeconds = pad2(now.getSeconds());
+  const meridiem = !clock.use24Hour ? (rawHours >= 12 ? 'PM' : 'AM') : '';
 
-  const dateString = now.toLocaleDateString(locale, {
-    month: 'long',
-    day: 'numeric',
-    weekday: 'long',
-  });
+  const coreTimeString = clock.showSeconds
+    ? `${displayHours}:${displayMinutes}:${displaySeconds}`
+    : `${displayHours}:${displayMinutes}`;
+  const fullTimeString = meridiem
+    ? `${coreTimeString} ${meridiem}`
+    : coreTimeString;
 
-  const customFontFamily = clock.useCustomFont
+  const dateString = formatReadableDate(now, locale);
+
+  const numeralFontFamily = clock.useCustomFont
     ? resolveFontFamily(clock.fontPreset, clock.customFont)
-    : undefined;
+    : DEFAULT_NUMERAL_FONT;
 
-  const fontStyle = customFontFamily
-    ? { fontFamily: customFontFamily }
+  const dateFontStyle = clock.useCustomFont
+    ? { fontFamily: resolveFontFamily(clock.fontPreset, clock.customFont) }
     : undefined;
 
   const renderTime = () => {
-    if (clock.style === 'dot-matrix') {
+    if (clock.style === 'analog') {
       return (
-        <MatrixClock
-          value={timeString}
-          variant="dot"
+        <AnalogClock
+          now={now}
+          showSeconds={clock.showSeconds}
           size={size}
           hasWallpaper={hasWallpaper}
         />
       );
     }
 
-    if (clock.style === 'pixel') {
+    if (clock.style === 'dot-matrix' || clock.style === 'pixel') {
       return (
         <MatrixClock
-          value={timeString}
-          variant="pixel"
+          value={fullTimeString}
+          variant={clock.style === 'pixel' ? 'pixel' : 'dot'}
+          color={clock.matrixColor}
           size={size}
           hasWallpaper={hasWallpaper}
         />
       );
     }
 
-    if (clock.style === 'segment') {
-      const match = timeString.match(/(\d{1,2}:\d{2}(?::\d{2})?)/);
-      const core = match ? match[1] : timeString;
-      const suffix = timeString.replace(core, '').trim();
-      const parts = core.split(':');
-
-      const tileClass =
-        size === 'sm'
-          ? 'min-w-[34px] px-2 py-1 text-xl'
-          : 'min-w-[54px] px-3 py-2 text-4xl sm:min-w-[62px] sm:text-[42px]';
+    if (clock.style === 'flip') {
+      const colonClass = `${
+        size === 'sm' ? 'text-base' : 'text-2xl'
+      } font-medium leading-none -translate-y-[1px] ${
+        hasWallpaper
+          ? 'text-white/60'
+          : 'text-zinc-400 dark:text-zinc-600'
+      }`;
 
       return (
         <div
-          className="inline-flex items-center gap-1.5"
-          style={fontStyle}
+          className="inline-flex items-end gap-1.5"
+          style={{ fontFamily: numeralFontFamily }}
         >
-          {parts.map((part, idx) => (
-            <div key={idx} className="inline-flex items-center gap-1.5">
-              {idx > 0 && (
-                <span
-                  className={`font-mono font-medium ${
-                    size === 'sm' ? 'text-base' : 'text-2xl'
-                  } ${
-                    hasWallpaper
-                      ? 'text-white/60'
-                      : 'text-zinc-300 dark:text-zinc-700'
-                  }`}
-                >
-                  :
-                </span>
-              )}
-              <span
-                className={`relative inline-flex items-center justify-center overflow-hidden rounded-md border font-semibold leading-none tracking-tight tabular-nums ${tileClass} ${
-                  hasWallpaper
-                    ? 'border-white/20 bg-black/35 text-white backdrop-blur-xl'
-                    : 'border-zinc-200 bg-white text-zinc-900 dark:border-zinc-800 dark:bg-[#111113] dark:text-zinc-50'
-                }`}
-              >
-                {/* Subtle Braun/mechanical horizontal split hairline */}
-                <span
-                  className={`pointer-events-none absolute inset-x-0 top-1/2 h-px ${
-                    hasWallpaper
-                      ? 'bg-white/12'
-                      : 'bg-zinc-200/70 dark:bg-zinc-800/90'
-                  }`}
+          <div className="inline-flex items-center gap-1.5">
+            <FlipCard
+              value={displayHours}
+              size={size}
+              hasWallpaper={hasWallpaper}
+            />
+            <span className={colonClass}>:</span>
+            <FlipCard
+              value={displayMinutes}
+              size={size}
+              hasWallpaper={hasWallpaper}
+            />
+            {clock.showSeconds && (
+              <>
+                <span className={colonClass}>:</span>
+                <FlipCard
+                  value={displaySeconds}
+                  size={size}
+                  hasWallpaper={hasWallpaper}
                 />
-                <span className="relative">{part}</span>
-              </span>
-            </div>
-          ))}
-          {suffix && (
+              </>
+            )}
+          </div>
+
+          {meridiem && (
             <span
-              className={`ml-1 self-end pb-1 font-mono font-medium uppercase ${
+              className={`ml-1 pb-1 font-medium uppercase tracking-wider ${
                 size === 'sm' ? 'text-[10px]' : 'text-xs'
               } ${
                 hasWallpaper
-                  ? 'text-white/80'
+                  ? 'text-white/75'
                   : 'text-zinc-400 dark:text-zinc-500'
               }`}
             >
-              {suffix}
+              {meridiem}
             </span>
           )}
         </div>
       );
     }
 
-    // Default: Minimal architectural numerals
+    // Minimal Modern (Apple / Bonjourr inspired optical typography + rolling digits)
+    const minimalColonClass = `mx-[0.06em] -translate-y-[0.07em] font-extralight ${
+      hasWallpaper
+        ? 'text-white/60'
+        : 'text-zinc-400/85 dark:text-zinc-600'
+    }`;
+
     return (
       <time
-        style={fontStyle}
-        className={`font-medium leading-none tracking-[-0.04em] tabular-nums ${
-          size === 'sm'
-            ? 'text-3xl'
-            : 'text-[48px] sm:text-[54px]'
-        } ${
+        dateTime={coreTimeString}
+        style={{ fontFamily: numeralFontFamily }}
+        className={`inline-flex items-baseline leading-none ${
           hasWallpaper
-            ? 'text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.35)]'
+            ? 'text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.32)]'
             : 'text-zinc-900 dark:text-zinc-50'
         }`}
       >
-        {timeString}
+        <span
+          className={`inline-flex items-center font-light tracking-[-0.03em] ${
+            size === 'sm'
+              ? 'text-[34px]'
+              : 'text-[56px] sm:text-[64px]'
+          }`}
+        >
+          <RollingDigits value={displayHours} />
+          <span className={minimalColonClass}>:</span>
+          <RollingDigits value={displayMinutes} />
+          {clock.showSeconds && (
+            <>
+              <span className={minimalColonClass}>:</span>
+              <RollingDigits value={displaySeconds} />
+            </>
+          )}
+        </span>
+
+        {meridiem && (
+          <span
+            className={`ml-2 font-medium uppercase tracking-wider ${
+              size === 'sm' ? 'text-[10px]' : 'text-xs'
+            } ${
+              hasWallpaper
+                ? 'text-white/65'
+                : 'text-zinc-400 dark:text-zinc-500'
+            }`}
+          >
+            {meridiem}
+          </span>
+        )}
       </time>
     );
   };
@@ -160,12 +291,10 @@ export function ClockDisplay({
       {renderTime()}
       {clock.showDate && (
         <p
-          style={fontStyle}
+          style={dateFontStyle}
           className={`${
-            size === 'sm' ? 'mt-2 text-[11px]' : 'mt-2.5 text-xs'
-          } tracking-wide ${
-            clock.useCustomFont ? '' : 'font-mono'
-          } ${
+            size === 'sm' ? 'mt-2 text-[11px]' : 'mt-2.5 text-[13px]'
+          } font-normal tracking-[0.02em] ${
             hasWallpaper
               ? 'text-white/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)]'
               : 'text-zinc-500 dark:text-zinc-400'

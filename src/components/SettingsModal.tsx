@@ -36,6 +36,7 @@ import type {
   ThemeMode,
 } from '../types';
 import { ClockDisplay } from './ClockHeader';
+import { ColorPaletteRow } from './ColorPaletteRow';
 import { FontSelect } from './FontSelect';
 
 interface SettingsModalProps {
@@ -222,9 +223,10 @@ export function SettingsModal({
 
   const clockStyles: { id: ClockStyle; label: string }[] = [
     { id: 'minimal', label: t.clockStyleMinimal },
+    { id: 'flip', label: t.clockStyleFlip },
     { id: 'dot-matrix', label: t.clockStyleDotMatrix },
     { id: 'pixel', label: t.clockStylePixel },
-    { id: 'segment', label: t.clockStyleSegment },
+    { id: 'analog', label: t.clockStyleAnalog },
   ];
 
   const cardGroupClass =
@@ -810,7 +812,7 @@ export function SettingsModal({
             {activeTab === 'clock' && (
               <div className="space-y-3.5">
                 {/* Compact Live Clock Preview */}
-                <div className="flex min-h-[84px] flex-col items-center justify-center rounded-lg border border-zinc-200/80 bg-zinc-50/80 py-3.5 dark:border-zinc-800 dark:bg-zinc-950/60">
+                <div className="flex min-h-[108px] flex-col items-center justify-center rounded-lg border border-zinc-200/80 bg-zinc-50/80 py-3.5 transition-all duration-200 dark:border-zinc-800 dark:bg-zinc-950/60">
                   {settings.clock.show ? (
                     <ClockDisplay
                       clock={settings.clock}
@@ -857,19 +859,41 @@ export function SettingsModal({
                         />
                       </div>
 
-                      <div className={rowClass}>
-                        <span className="text-xs text-zinc-700 dark:text-zinc-300">
-                          {t.use24Hour}
-                        </span>
-                        <Toggle
-                          checked={settings.clock.use24Hour}
-                          onChange={(v) =>
-                            onUpdateSettings({
-                              clock: { ...settings.clock, use24Hour: v },
-                            })
-                          }
-                        />
-                      </div>
+                      {(settings.clock.style === 'dot-matrix' ||
+                        settings.clock.style === 'pixel') && (
+                        <div className={rowClass}>
+                          <span className="shrink-0 text-xs text-zinc-700 dark:text-zinc-300">
+                            {t.clockMatrixColorLabel}
+                          </span>
+                          <ColorPaletteRow
+                            value={settings.clock.matrixColor}
+                            onChange={(next) =>
+                              onUpdateSettings({
+                                clock: {
+                                  ...settings.clock,
+                                  matrixColor: next,
+                                },
+                              })
+                            }
+                          />
+                        </div>
+                      )}
+
+                      {settings.clock.style !== 'analog' && (
+                        <div className={rowClass}>
+                          <span className="text-xs text-zinc-700 dark:text-zinc-300">
+                            {t.use24Hour}
+                          </span>
+                          <Toggle
+                            checked={settings.clock.use24Hour}
+                            onChange={(v) =>
+                              onUpdateSettings({
+                                clock: { ...settings.clock, use24Hour: v },
+                              })
+                            }
+                          />
+                        </div>
+                      )}
 
                       <div className={rowClass}>
                         <span className="text-xs text-zinc-700 dark:text-zinc-300">

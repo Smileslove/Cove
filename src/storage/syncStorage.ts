@@ -49,12 +49,29 @@ export function normalizeCoveData(
     ];
   }
 
+  const rawClockStyle = partial.settings?.clock?.style as string | undefined;
+  let normalizedClockStyle = defaults.settings.clock.style;
+  if (
+    rawClockStyle === 'minimal' ||
+    rawClockStyle === 'flip' ||
+    rawClockStyle === 'dot-matrix' ||
+    rawClockStyle === 'pixel' ||
+    rawClockStyle === 'analog'
+  ) {
+    normalizedClockStyle = rawClockStyle;
+  } else if (rawClockStyle === 'matrix') {
+    normalizedClockStyle = 'dot-matrix';
+  } else if (rawClockStyle === 'segment') {
+    normalizedClockStyle = 'flip';
+  }
+
   const mergedSettings = {
     ...defaults.settings,
     ...(partial.settings ?? {}),
     clock: {
       ...defaults.settings.clock,
       ...(partial.settings?.clock ?? {}),
+      style: normalizedClockStyle,
     },
     wallpaper: {
       ...defaults.settings.wallpaper,

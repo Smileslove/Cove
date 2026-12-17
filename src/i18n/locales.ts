@@ -85,11 +85,13 @@ export interface Dictionary {
   showClock: string;
   clockStyleLabel: string;
   clockStyleMinimal: string;
+  clockStyleFlip: string;
   clockStyleDotMatrix: string;
   clockStylePixel: string;
-  clockStyleSegment: string;
+  clockStyleAnalog: string;
   clockCustomFontToggle: string;
   clockCustomFontLabel: string;
+  clockMatrixColorLabel: string;
   use24Hour: string;
   showDate: string;
   showSeconds: string;
@@ -249,12 +251,14 @@ export const LOCALES: Record<Locale, Dictionary> = {
     cardOpacity: '卡片不透明度',
     showClock: '显示时钟',
     clockStyleLabel: '时钟样式',
-    clockStyleMinimal: '极简数字',
-    clockStyleDotMatrix: '点阵 LED',
-    clockStylePixel: '方格像素',
-    clockStyleSegment: '分格机械',
+    clockStyleMinimal: '极简',
+    clockStyleFlip: '翻页',
+    clockStyleDotMatrix: '点阵',
+    clockStylePixel: '像素',
+    clockStyleAnalog: '表盘',
     clockCustomFontToggle: '时钟与日期使用独立字体',
     clockCustomFontLabel: '时钟字体',
+    clockMatrixColorLabel: '矩阵亮灯颜色',
     use24Hour: '24 小时制',
     showDate: '显示日期',
     showSeconds: '显示秒数',
@@ -413,11 +417,13 @@ export const LOCALES: Record<Locale, Dictionary> = {
     showClock: 'Show Clock',
     clockStyleLabel: 'Clock Style',
     clockStyleMinimal: 'Minimal',
-    clockStyleDotMatrix: 'Dot Matrix',
-    clockStylePixel: 'Pixel Grid',
-    clockStyleSegment: 'Split Tile',
+    clockStyleFlip: 'Flip',
+    clockStyleDotMatrix: 'Dots',
+    clockStylePixel: 'Pixel',
+    clockStyleAnalog: 'Analog',
     clockCustomFontToggle: 'Independent clock & date font',
     clockCustomFontLabel: 'Clock Font',
+    clockMatrixColorLabel: 'Matrix Accent Color',
     use24Hour: '24-Hour Time',
     showDate: 'Show Date',
     showSeconds: 'Show Seconds',

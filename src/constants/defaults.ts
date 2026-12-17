@@ -64,7 +64,7 @@ export function createDefaultData(): CoveData {
       activeSpaceId: 'space-home',
       clock: {
         show: true,
-        style: 'dot-matrix',
+        style: 'minimal',
         use24Hour: true,
         showDate: true,
         showSeconds: false,
