@@ -1,4 +1,7 @@
-import { Bookmark, FolderPlus, Plus, Settings } from 'lucide-react';
+import Bookmark from 'kubai-icons-react/line/icons/bookmark';
+import FolderPlus from 'kubai-icons-react/line/icons/folder-plus';
+import Plus from 'kubai-icons-react/line/icons/plus';
+import Settings from 'kubai-icons-react/line/icons/settings';
 import { useMemo, useState } from 'react';
 import { BackgroundLayer } from './components/BackgroundLayer';
 import { CategoryBoard } from './components/CategoryBoard';
@@ -114,7 +117,7 @@ export function App() {
             aria-label={i18nValue.t.readingListTitle}
             className={`relative flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${topActionBtnClass}`}
           >
-            <Bookmark className="h-3.5 w-3.5" />
+            <Bookmark size={15} strokeWidth={1.85} trigger="parent" />
             {unreadReadingCount > 0 && (
               <span className="pointer-events-none absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-zinc-900 px-1 font-mono text-[10px] font-medium leading-none text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-950">
                 {unreadReadingCount > 99 ? '99+' : unreadReadingCount}
@@ -135,7 +138,7 @@ export function App() {
             aria-label={i18nValue.t.addPinned}
             className={`flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${topActionBtnClass}`}
           >
-            <Plus className="h-3.5 w-3.5" />
+            <Plus size={15} strokeWidth={1.85} trigger="parent" />
           </button>
           <button
             type="button"
@@ -144,7 +147,7 @@ export function App() {
             aria-label={i18nValue.t.addCategory}
             className={`flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${topActionBtnClass}`}
           >
-            <FolderPlus className="h-3.5 w-3.5" />
+            <FolderPlus size={15} strokeWidth={1.85} trigger="parent" />
           </button>
           <button
             type="button"
@@ -153,7 +156,7 @@ export function App() {
             aria-label={i18nValue.t.settings}
             className={`flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${topActionBtnClass}`}
           >
-            <Settings className="h-3.5 w-3.5" />
+            <Settings size={15} strokeWidth={1.85} trigger="parent" />
           </button>
         </div>
 

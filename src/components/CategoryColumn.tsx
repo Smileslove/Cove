@@ -6,10 +6,10 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { ChevronUp, Pencil, Plus } from 'lucide-react';
-import { LUCIDE_ICON_MAP } from '../constants/icons';
 import { useI18n } from '../i18n/useI18n';
 import type { CardStyle, Category, LinkItem, ListDensity } from '../types';
 import { LinkRow } from './LinkRow';
+import { NamedIcon } from './NamedIcon';
 
 interface CategoryColumnProps {
   category: Category;
@@ -69,7 +69,6 @@ export function CategoryColumn({
     disabled: isOverlay,
   });
 
-  const IconComp = category.icon ? LUCIDE_ICON_MAP[category.icon] : undefined;
   const isMinimal = cardStyle === 'minimal';
 
   const alpha = cardOpacity / 100;
@@ -123,15 +122,16 @@ export function CategoryColumn({
           {...listeners}
           className="flex min-w-0 flex-1 cursor-grab items-center gap-2.5 active:cursor-grabbing"
         >
-          {IconComp && (
+          {category.icon && (
             <span className="flex h-5 w-6 shrink-0 items-center justify-center">
-              <IconComp
-                className={`h-3.5 w-3.5 ${
+              <NamedIcon
+                name={category.icon}
+                size={14}
+                className={
                   hasWallpaper && isMinimal
                     ? 'text-white/75'
                     : 'text-zinc-400 dark:text-zinc-500'
-                }`}
-                strokeWidth={1.85}
+                }
               />
             </span>
           )}

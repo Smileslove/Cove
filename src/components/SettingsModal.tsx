@@ -1,18 +1,19 @@
+import type { KubaiIconComponent } from 'kubai-icons-react';
+import KubaiClock from 'kubai-icons-react/line/icons/clock';
+import KubaiDatabase from 'kubai-icons-react/line/icons/database';
+import KubaiImage from 'kubai-icons-react/line/icons/image';
+import KubaiLayoutGrid from 'kubai-icons-react/line/icons/layout-grid';
+import KubaiPalette from 'kubai-icons-react/line/icons/palette';
+import KubaiSearch from 'kubai-icons-react/line/icons/search';
+import KubaiSliders from 'kubai-icons-react/line/icons/sliders';
 import {
   Check,
-  Clock,
   Cloud,
-  Database,
   Download,
   HardDrive,
-  Image as ImageIcon,
   ImagePlus,
-  LayoutGrid,
-  Palette,
   Plus,
   RotateCcw,
-  Search,
-  SlidersHorizontal,
   Trash2,
   Upload,
   X,
@@ -164,15 +165,15 @@ export function SettingsModal({
   const navItems: {
     id: SettingsTab;
     label: string;
-    icon: typeof Palette;
+    icon: KubaiIconComponent;
   }[] = [
-    { id: 'general', label: t.navGeneral, icon: SlidersHorizontal },
-    { id: 'appearance', label: t.navAppearance, icon: Palette },
-    { id: 'wallpaper', label: t.navWallpaper, icon: ImageIcon },
-    { id: 'layout', label: t.navLayout, icon: LayoutGrid },
-    { id: 'clock', label: t.navClock, icon: Clock },
-    { id: 'search', label: t.navSearch, icon: Search },
-    { id: 'data', label: t.navData, icon: Database },
+    { id: 'general', label: t.navGeneral, icon: KubaiSliders },
+    { id: 'appearance', label: t.navAppearance, icon: KubaiPalette },
+    { id: 'wallpaper', label: t.navWallpaper, icon: KubaiImage },
+    { id: 'layout', label: t.navLayout, icon: KubaiLayoutGrid },
+    { id: 'clock', label: t.navClock, icon: KubaiClock },
+    { id: 'search', label: t.navSearch, icon: KubaiSearch },
+    { id: 'data', label: t.navData, icon: KubaiDatabase },
   ];
 
   const handleWallpaperChange = async (
@@ -273,7 +274,12 @@ export function SettingsModal({
                       : 'text-zinc-600 hover:bg-zinc-200/60 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-100'
                   }`}
                 >
-                  <IconComp className="h-3.5 w-3.5 shrink-0" strokeWidth={1.85} />
+                  <IconComp
+                    size={15}
+                    strokeWidth={1.85}
+                    trigger="parent"
+                    className="shrink-0"
+                  />
                   <span>{item.label}</span>
                 </button>
               );

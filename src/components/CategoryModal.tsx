@@ -1,8 +1,8 @@
 import { Trash2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { LUCIDE_ICON_LIST } from '../constants/icons';
 import { useI18n } from '../i18n/useI18n';
 import type { Category } from '../types';
+import { NamedIconPicker } from './NamedIcon';
 
 interface CategoryModalProps {
   open: boolean;
@@ -11,8 +11,6 @@ interface CategoryModalProps {
   onSubmit: (title: string, icon?: string) => void;
   onDelete?: () => void;
 }
-
-const QUICK_CATEGORY_ICONS = LUCIDE_ICON_LIST.slice(0, 32);
 
 export function CategoryModal({
   open,
@@ -113,27 +111,7 @@ export function CategoryModal({
                 </button>
               )}
             </div>
-            <div className="grid grid-cols-8 gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5 dark:border-white/10 dark:bg-white/[0.03]">
-              {QUICK_CATEGORY_ICONS.map((entry) => {
-                const Comp = entry.component;
-                const selected = icon === entry.name;
-                return (
-                  <button
-                    key={entry.name}
-                    type="button"
-                    title={entry.label}
-                    onClick={() => setIcon(selected ? '' : entry.name)}
-                    className={`flex h-8 w-8 items-center justify-center rounded-lg transition-all ${
-                      selected
-                        ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
-                        : 'bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:bg-white/[0.05] dark:text-slate-300 dark:hover:bg-white/12'
-                    }`}
-                  >
-                    <Comp className="h-4 w-4" strokeWidth={1.85} />
-                  </button>
-                );
-              })}
-            </div>
+            <NamedIconPicker value={icon} onChange={setIcon} />
           </div>
 
           <div className="flex items-center justify-between pt-2">

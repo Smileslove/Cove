@@ -5,8 +5,19 @@ import {
   LUCIDE_ICON_LIST,
   MONOGRAM_COLORS,
 } from '../constants/icons';
+import { KUBAI_ICON_LIST } from '../constants/kubaiIcons';
 import { useI18n } from '../i18n/useI18n';
 import type { IconSpec } from '../types';
+import { ColorPaletteRow } from './ColorPaletteRow';
+
+function isVeryDarkHex(hex: string): boolean {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return false;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return 0.299 * r + 0.587 * g + 0.114 * b < 45;
+}
 
 interface IconPickerProps {
   value: IconSpec;
@@ -15,10 +26,24 @@ interface IconPickerProps {
 
 type TabKey = IconSpec['type'];
 
+const DEFAULT_KUBAI_COLOR = MONOGRAM_COLORS[1]; // #3b82f6
+
 export function IconPicker({ value, onChange }: IconPickerProps) {
   const { t } = useI18n();
   const [tab, setTab] = useState<TabKey>(value.type);
   const [search, setSearch] = useState('');
+  const [activeColor, setActiveColor] = useState<string | undefined>(() => {
+    if (value.type === 'kubai') return value.color ?? DEFAULT_KUBAI_COLOR;
+    if (value.type === 'lucide') return value.color;
+    if (value.type === 'brand') return value.color;
+    return DEFAULT_KUBAI_COLOR;
+  });
+
+  const filteredKubai = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return KUBAI_ICON_LIST;
+    return KUBAI_ICON_LIST.filter((item) => item.keywords.includes(q));
+  }, [search]);
 
   const filteredLucide = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -38,6 +63,7 @@ export function IconPicker({ value, onChange }: IconPickerProps) {
   const tabs: { key: TabKey; label: string }[] = [
     { key: 'auto', label: t.iconTabAuto },
     { key: 'brand', label: t.iconTabBrand },
+    { key: 'kubai', label: t.iconTabKubai },
     { key: 'lucide', label: t.iconTabLucide },
     { key: 'monogram', label: t.iconTabMonogram },
   ];
@@ -49,13 +75,28 @@ export function IconPicker({ value, onChange }: IconPickerProps) {
       onChange({ type: 'auto' });
     } else if (nextTab === 'monogram' && value.type !== 'monogram') {
       onChange({ type: 'monogram', text: '', color: MONOGRAM_COLORS[0] });
+    } else if (nextTab === 'kubai' && !activeColor) {
+      setActiveColor(DEFAULT_KUBAI_COLOR);
+    } else if (nextTab === 'brand') {
+      setActiveColor(value.type === 'brand' ? value.color : undefined);
+    }
+  };
+
+  const handleSelectColor = (nextColor?: string) => {
+    setActiveColor(nextColor);
+    if (tab === 'kubai' && value.type === 'kubai') {
+      onChange({ type: 'kubai', name: value.name, color: nextColor });
+    } else if (tab === 'lucide' && value.type === 'lucide') {
+      onChange({ type: 'lucide', name: value.name, color: nextColor });
+    } else if (tab === 'brand' && value.type === 'brand') {
+      onChange({ type: 'brand', slug: value.slug, color: nextColor });
     }
   };
 
   return (
     <div className="rounded-lg border border-zinc-200 bg-zinc-50/70 p-2.5 dark:border-zinc-800 dark:bg-zinc-950/50">
       {/* Segmented Tab Bar */}
-      <div className="grid grid-cols-4 gap-0.5 rounded-md border border-zinc-200/80 bg-zinc-100 p-0.5 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="grid grid-cols-5 gap-0.5 rounded-md border border-zinc-200/80 bg-zinc-100 p-0.5 dark:border-zinc-800 dark:bg-zinc-900">
         {tabs.map((item) => {
           const active = tab === item.key;
           return (
@@ -83,7 +124,7 @@ export function IconPicker({ value, onChange }: IconPickerProps) {
           </p>
         )}
 
-        {(tab === 'lucide' || tab === 'brand') && (
+        {(tab === 'kubai' || tab === 'lucide' || tab === 'brand') && (
           <div className="space-y-2">
             <div className="relative">
               <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
@@ -96,79 +137,87 @@ export function IconPicker({ value, onChange }: IconPickerProps) {
               />
             </div>
 
-            {tab === 'lucide' && (
-              <>
-                <div className="grid max-h-36 grid-cols-8 gap-1 overflow-y-auto pr-0.5">
-                  {filteredLucide.map((entry) => {
-                    const Comp = entry.component;
-                    const selected =
-                      value.type === 'lucide' && value.name === entry.name;
-                    return (
-                      <button
-                        key={entry.name}
-                        type="button"
-                        title={entry.label}
-                        onClick={() =>
-                          onChange({
-                            type: 'lucide',
-                            name: entry.name,
-                            color:
-                              value.type === 'lucide' ? value.color : undefined,
-                          })
-                        }
-                        className={`flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${
-                          selected
-                            ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
-                            : 'border-transparent bg-white text-zinc-600 hover:border-zinc-200 hover:text-zinc-950 dark:bg-zinc-900/70 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-white'
-                        }`}
-                      >
-                        <Comp className="h-3.5 w-3.5" strokeWidth={1.85} />
-                      </button>
-                    );
-                  })}
-                  {filteredLucide.length === 0 && (
-                    <p className="col-span-8 py-4 text-center text-xs text-zinc-400">
-                      {t.noIconsFound}
-                    </p>
-                  )}
-                </div>
+            {/* Always-visible Palette Row for Brand, Kubai & Lucide: pick color first to preview all icons live */}
+            <ColorPaletteRow value={activeColor} onChange={handleSelectColor} />
 
-                {value.type === 'lucide' && (
-                  <div className="flex items-center gap-1.5 pt-0.5">
+            {tab === 'kubai' && (
+              <div className="grid max-h-36 grid-cols-8 gap-1 overflow-y-auto pr-0.5">
+                {filteredKubai.map((entry) => {
+                  const Comp = entry.component;
+                  const selected =
+                    value.type === 'kubai' && value.name === entry.name;
+                  return (
                     <button
+                      key={entry.name}
                       type="button"
+                      title={entry.label}
                       onClick={() =>
-                        onChange({ type: 'lucide', name: value.name })
+                        onChange({
+                          type: 'kubai',
+                          name: entry.name,
+                          color: activeColor,
+                        })
                       }
-                      className={`h-4 w-4 rounded-full border border-zinc-300 bg-zinc-200 dark:border-zinc-600 dark:bg-zinc-700 ${
-                        !value.color
-                          ? 'ring-2 ring-zinc-900 ring-offset-1 dark:ring-zinc-100 dark:ring-offset-zinc-950'
-                          : ''
+                      className={`flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${
+                        selected
+                          ? 'border-zinc-900 bg-zinc-100 text-zinc-950 dark:border-zinc-300 dark:bg-zinc-800 dark:text-white'
+                          : 'border-transparent bg-white text-zinc-700 hover:border-zinc-200 hover:text-zinc-950 dark:bg-zinc-900/70 dark:text-zinc-200 dark:hover:border-zinc-700 dark:hover:text-white'
                       }`}
-                      title="Default"
-                    />
-                    {MONOGRAM_COLORS.map((hex) => (
-                      <button
-                        key={hex}
-                        type="button"
-                        onClick={() =>
-                          onChange({
-                            type: 'lucide',
-                            name: value.name,
-                            color: hex,
-                          })
-                        }
-                        className={`h-4 w-4 rounded-full transition-transform hover:scale-110 ${
-                          value.color === hex
-                            ? 'ring-2 ring-zinc-900 ring-offset-1 dark:ring-zinc-100 dark:ring-offset-zinc-950'
-                            : ''
-                        }`}
-                        style={{ backgroundColor: hex }}
+                    >
+                      <Comp
+                        size={18}
+                        color={activeColor}
+                        trigger="parent"
                       />
-                    ))}
-                  </div>
+                    </button>
+                  );
+                })}
+                {filteredKubai.length === 0 && (
+                  <p className="col-span-8 py-4 text-center text-xs text-zinc-400">
+                    {t.noIconsFound}
+                  </p>
                 )}
-              </>
+              </div>
+            )}
+
+            {tab === 'lucide' && (
+              <div className="grid max-h-36 grid-cols-8 gap-1 overflow-y-auto pr-0.5">
+                {filteredLucide.map((entry) => {
+                  const Comp = entry.component;
+                  const selected =
+                    value.type === 'lucide' && value.name === entry.name;
+                  return (
+                    <button
+                      key={entry.name}
+                      type="button"
+                      title={entry.label}
+                      onClick={() =>
+                        onChange({
+                          type: 'lucide',
+                          name: entry.name,
+                          color: activeColor,
+                        })
+                      }
+                      className={`flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${
+                        selected
+                          ? 'border-zinc-900 bg-zinc-100 text-zinc-950 dark:border-zinc-300 dark:bg-zinc-800 dark:text-white'
+                          : 'border-transparent bg-white text-zinc-600 hover:border-zinc-200 hover:text-zinc-950 dark:bg-zinc-900/70 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-white'
+                      }`}
+                    >
+                      <Comp
+                        className="h-3.5 w-3.5"
+                        style={activeColor ? { color: activeColor } : undefined}
+                        strokeWidth={1.85}
+                      />
+                    </button>
+                  );
+                })}
+                {filteredLucide.length === 0 && (
+                  <p className="col-span-8 py-4 text-center text-xs text-zinc-400">
+                    {t.noIconsFound}
+                  </p>
+                )}
+              </div>
             )}
 
             {tab === 'brand' && (
@@ -176,23 +225,31 @@ export function IconPicker({ value, onChange }: IconPickerProps) {
                 {filteredBrands.map((brand) => {
                   const selected =
                     value.type === 'brand' && value.slug === brand.slug;
+                  const darkBrand = isVeryDarkHex(brand.hex);
+                  const brandColor =
+                    activeColor ?? (darkBrand ? undefined : `#${brand.hex}`);
                   return (
                     <button
                       key={brand.slug}
                       type="button"
                       title={brand.title}
                       onClick={() =>
-                        onChange({ type: 'brand', slug: brand.slug })
+                        onChange({
+                          type: 'brand',
+                          slug: brand.slug,
+                          color: activeColor,
+                        })
                       }
                       className={`flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${
                         selected
-                          ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
-                          : 'border-transparent bg-white text-zinc-700 hover:border-zinc-200 dark:bg-zinc-900/70 dark:text-zinc-200 dark:hover:border-zinc-700'
+                          ? 'border-zinc-900 bg-zinc-100 text-zinc-950 dark:border-zinc-300 dark:bg-zinc-800 dark:text-white'
+                          : 'border-transparent bg-white text-zinc-800 hover:border-zinc-200 dark:bg-zinc-900/70 dark:text-zinc-200 dark:hover:border-zinc-700'
                       }`}
                     >
                       <svg
                         viewBox="0 0 24 24"
                         className="h-3.5 w-3.5 fill-current"
+                        style={brandColor ? { color: brandColor } : undefined}
                         aria-hidden="true"
                       >
                         <path d={brand.path} />
@@ -239,31 +296,22 @@ export function IconPicker({ value, onChange }: IconPickerProps) {
               <span className="mb-1.5 block text-[11px] text-zinc-500 dark:text-zinc-400">
                 {t.iconColorLabel}
               </span>
-              <div className="flex flex-wrap gap-1.5">
-                {MONOGRAM_COLORS.map((hex) => {
-                  const selected =
-                    value.type === 'monogram' && value.color === hex;
-                  return (
-                    <button
-                      key={hex}
-                      type="button"
-                      onClick={() =>
-                        onChange({
-                          type: 'monogram',
-                          text: value.type === 'monogram' ? value.text : '',
-                          color: hex,
-                        })
-                      }
-                      className={`h-5 w-5 rounded-full transition-transform hover:scale-110 ${
-                        selected
-                          ? 'ring-2 ring-zinc-900 ring-offset-1 dark:ring-zinc-100 dark:ring-offset-zinc-950'
-                          : ''
-                      }`}
-                      style={{ backgroundColor: hex }}
-                    />
-                  );
-                })}
-              </div>
+              <ColorPaletteRow
+                size="md"
+                allowDefault={false}
+                value={
+                  value.type === 'monogram'
+                    ? value.color ?? MONOGRAM_COLORS[0]
+                    : MONOGRAM_COLORS[0]
+                }
+                onChange={(hex) =>
+                  onChange({
+                    type: 'monogram',
+                    text: value.type === 'monogram' ? value.text : '',
+                    color: hex ?? MONOGRAM_COLORS[0],
+                  })
+                }
+              />
             </div>
           </div>
         )}

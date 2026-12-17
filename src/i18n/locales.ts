@@ -21,6 +21,7 @@ export interface Dictionary {
   linkUrlPlaceholder: string;
   iconStyle: string;
   iconTabAuto: string;
+  iconTabKubai: string;
   iconTabLucide: string;
   iconTabBrand: string;
   iconTabMonogram: string;
@@ -184,10 +185,11 @@ export const LOCALES: Record<Locale, Dictionary> = {
     linkUrl: '网址',
     linkUrlPlaceholder: 'https://example.com',
     iconStyle: '图标样式',
-    iconTabAuto: '自动抓取',
-    iconTabLucide: '线条图标',
-    iconTabBrand: '品牌图标',
-    iconTabMonogram: '首字母徽章',
+    iconTabAuto: '自动',
+    iconTabKubai: '动效',
+    iconTabLucide: '线条',
+    iconTabBrand: '品牌',
+    iconTabMonogram: '字母',
     iconSearchPlaceholder: '搜索图标名称…',
     iconAutoHint: '自动优先加载网站高清 Favicon，若加载失败则平滑降级为首字母徽章。',
     iconMonogramLabel: '自定义字符（1-2 字，留空则自动取首字）',
@@ -346,10 +348,11 @@ export const LOCALES: Record<Locale, Dictionary> = {
     linkUrl: 'URL',
     linkUrlPlaceholder: 'https://example.com',
     iconStyle: 'Icon Style',
-    iconTabAuto: 'Auto Favicon',
-    iconTabLucide: 'Line Icons',
-    iconTabBrand: 'Brand Icons',
-    iconTabMonogram: 'Monogram',
+    iconTabAuto: 'Auto',
+    iconTabKubai: 'Kubai',
+    iconTabLucide: 'Line',
+    iconTabBrand: 'Brand',
+    iconTabMonogram: 'Letter',
     iconSearchPlaceholder: 'Search icons…',
     iconAutoHint: 'Automatically fetches site favicon with graceful fallback to a clean monogram badge.',
     iconMonogramLabel: 'Custom text (1–2 chars, leave blank for auto)',

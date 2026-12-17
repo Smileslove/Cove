@@ -1,7 +1,7 @@
 import { Folder, Pencil, Plus } from 'lucide-react';
-import { LUCIDE_ICON_MAP } from '../constants/icons';
 import { useI18n } from '../i18n/useI18n';
 import type { Space, SpaceNavPosition } from '../types';
+import { NamedIcon } from './NamedIcon';
 
 interface SpaceNavProps {
   spaces: Space[];
@@ -35,7 +35,6 @@ export function SpaceNav({
       >
         {spaces.map((sp) => {
           const active = sp.id === activeSpaceId;
-          const IconComp = sp.icon ? LUCIDE_ICON_MAP[sp.icon] : undefined;
           return (
             <div key={sp.id} className="group/item relative flex items-center">
               <button
@@ -52,9 +51,7 @@ export function SpaceNav({
                       : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
                 }`}
               >
-                {IconComp && (
-                  <IconComp className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
-                )}
+                {sp.icon && <NamedIcon name={sp.icon} size={14} />}
                 <span>{sp.title}</span>
               </button>
 
@@ -114,8 +111,6 @@ export function SpaceNav({
         >
           {spaces.map((sp) => {
             const active = sp.id === activeSpaceId;
-            const IconComp =
-              (sp.icon && LUCIDE_ICON_MAP[sp.icon]) || Folder;
 
             return (
               <div key={sp.id} className="group/rail relative">
@@ -134,7 +129,7 @@ export function SpaceNav({
                         : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
                   }`}
                 >
-                  <IconComp className="h-3.5 w-3.5 shrink-0" strokeWidth={1.85} />
+                  <NamedIcon name={sp.icon} fallback={Folder} size={14} />
                   <span className="max-w-full truncate leading-none">
                     {sp.title}
                   </span>

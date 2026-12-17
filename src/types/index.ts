@@ -16,6 +16,7 @@ export type ClockStyle = 'minimal' | 'dot-matrix' | 'pixel' | 'segment';
 
 export type IconSpec =
   | { type: 'auto' }
+  | { type: 'kubai'; name: string; color?: string }
   | { type: 'lucide'; name: string; color?: string }
   | { type: 'brand'; slug: string; color?: string }
   | { type: 'monogram'; text?: string; color?: string };

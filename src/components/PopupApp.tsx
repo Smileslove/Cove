@@ -1,6 +1,6 @@
-import { BookmarkPlus, Check, Folder, Layers, Link2, Pin, Type } from 'lucide-react';
+import BookmarkPlus from 'kubai-icons-react/line/icons/bookmark-plus';
+import { Check, Folder, Layers, Link2, Pin, Type } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { LUCIDE_ICON_MAP } from '../constants/icons';
 import { cleanCompareUrl, normalizeUrl } from '../hooks/useCoveStore';
 import { useTheme } from '../hooks/useTheme';
 import { LOCALES } from '../i18n/locales';
@@ -13,6 +13,7 @@ import {
 import type { CoveData, IconSpec, LinkItem, ReadingItem } from '../types';
 import { IconPicker } from './IconPicker';
 import { LinkIcon } from './LinkIcon';
+import { NamedIcon } from './NamedIcon';
 import { SelectMenu, type SelectOption } from './SelectMenu';
 
 const PINNED_TARGET = '__pinned__';
@@ -290,15 +291,11 @@ export function PopupApp() {
                 <SelectMenu
                   value={selectedSpace?.id ?? ''}
                   onChange={handleSelectSpace}
-                  options={spaces.map((sp): SelectOption => {
-                    const IconComp =
-                      (sp.icon && LUCIDE_ICON_MAP[sp.icon]) || Layers;
-                    return {
-                      value: sp.id,
-                      label: sp.title,
-                      icon: <IconComp className="h-3.5 w-3.5" strokeWidth={1.8} />,
-                    };
-                  })}
+                  options={spaces.map((sp): SelectOption => ({
+                    value: sp.id,
+                    label: sp.title,
+                    icon: <NamedIcon name={sp.icon} fallback={Layers} size={14} />,
+                  }))}
                 />
               </div>
 
@@ -317,17 +314,11 @@ export function PopupApp() {
                       dividerAfter: (selectedSpace?.categories.length ?? 0) > 0,
                     },
                     ...(selectedSpace?.categories ?? []).map(
-                      (cat): SelectOption => {
-                        const IconComp =
-                          (cat.icon && LUCIDE_ICON_MAP[cat.icon]) || Folder;
-                        return {
-                          value: cat.id,
-                          label: cat.title,
-                          icon: (
-                            <IconComp className="h-3.5 w-3.5" strokeWidth={1.8} />
-                          ),
-                        };
-                      }
+                      (cat): SelectOption => ({
+                        value: cat.id,
+                        label: cat.title,
+                        icon: <NamedIcon name={cat.icon} fallback={Folder} size={14} />,
+                      })
                     ),
                   ]}
                 />
@@ -352,7 +343,7 @@ export function PopupApp() {
                 {isInUnreadReadingList ? (
                   <Check className="h-3.5 w-3.5" />
                 ) : (
-                  <BookmarkPlus className="h-3.5 w-3.5" />
+                  <BookmarkPlus size={14} strokeWidth={1.85} trigger="parent" />
                 )}
                 <span>
                   {isInUnreadReadingList

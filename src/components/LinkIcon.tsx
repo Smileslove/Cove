@@ -4,6 +4,7 @@ import {
   LUCIDE_ICON_MAP,
   hashColor,
 } from '../constants/icons';
+import { KUBAI_ICON_MAP } from '../constants/kubaiIcons';
 import type { IconSpec } from '../types';
 
 interface LinkIconProps {
@@ -104,6 +105,23 @@ export function LinkIcon({ icon, title, url, size = 'md' }: LinkIconProps) {
           >
             <path d={brand.path} />
           </svg>
+        </span>
+      );
+    }
+  }
+
+  if (icon.type === 'kubai') {
+    const KubaiComp = KUBAI_ICON_MAP[icon.name];
+    if (KubaiComp) {
+      return (
+        <span
+          className={`flex shrink-0 items-center justify-center ${boxClass} ${surfaceRing} text-zinc-700 dark:text-zinc-200`}
+        >
+          <KubaiComp
+            size={size === 'sm' ? 16 : 18}
+            color={icon.color}
+            trigger="auto"
+          />
         </span>
       );
     }

@@ -1,7 +1,7 @@
+import Bookmark from 'kubai-icons-react/line/icons/bookmark';
+import Plus from 'kubai-icons-react/line/icons/plus';
 import {
-  Bookmark,
   Check,
-  Plus,
   RotateCcw,
   Trash2,
   X,
@@ -123,7 +123,11 @@ export function ReadingListDrawer({
         {/* Top Bar (44px unified rhythm) */}
         <div className="flex h-11 shrink-0 items-center justify-between border-b border-zinc-200 px-4 dark:border-zinc-800">
           <div className="flex items-center gap-2">
-            <Bookmark className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
+            <Bookmark
+              size={15}
+              strokeWidth={1.85}
+              className="text-zinc-500 dark:text-zinc-400"
+            />
             <h2 className="text-[13px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
               {t.readingListTitle}
             </h2>
@@ -141,7 +145,7 @@ export function ReadingListDrawer({
                   : 'text-zinc-400 hover:bg-zinc-100 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
               }`}
             >
-              <Plus className="h-3.5 w-3.5" />
+              <Plus size={15} strokeWidth={1.85} trigger="parent" />
             </button>
             <button
               type="button"

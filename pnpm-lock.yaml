@@ -17,6 +17,9 @@ importers:
       '@dnd-kit/utilities':
         specifier: ^3.2.2
         version: 3.2.2(react@19.3.1)
+      kubai-icons-react:
+        specifier: ^0.26.0
+        version: 0.26.0(react@19.3.1)
       lucide-react:
         specifier: ^0.511.0
         version: 0.511.0(react@19.3.1)
@@ -699,6 +702,14 @@ packages:
     resolution: {integrity: sha512-XmOWe7eyHYH14cLdVPoyg+GOH3rYX++KpzrylJwSW98t3Nk+U8XOl8FWKOgwtzdb8lXGf6zYwDUzeHMWfxasyg==}
     engines: {node: '>=6'}
     hasBin: true
+
+  kubai-icons-react@0.26.0:
+    resolution: {integrity: sha512-TAP/eh2vjja/wr6rZPwaD7wBCE+AHsTyGM7lDNExbEzvAehZ0wTQcwI7TQvj/mc2PZRQvapbETJbig2xAvSKfQ==}
+    peerDependencies:
+      react: '>=18'
+
+  kubai-icons@0.26.0:
+    resolution: {integrity: sha512-7rZdzhUHFUfiz4czsvVMCufjIJ7FD9qBwod2yxoTiHQ8Jppbc8dYNrlbjbh2OVgbne4ZRv2kwi3IC8EKmsffDw==}
 
   lightningcss-android-arm64@1.33.0:
     resolution: {integrity: sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==}
@@ -1427,6 +1438,13 @@ snapshots:
   jsesc@3.1.0: {}
 
   json5@2.2.3: {}
+
+  kubai-icons-react@0.26.0(react@19.3.1):
+    dependencies:
+      kubai-icons: 0.26.0
+      react: 19.3.1
+
+  kubai-icons@0.26.0: {}
 
   lightningcss-android-arm64@1.33.0:
     optional: true

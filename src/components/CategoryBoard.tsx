@@ -17,7 +17,6 @@ import {
 } from '@dnd-kit/sortable';
 import { ChevronDown, Folder, FolderPlus } from 'lucide-react';
 import { useState } from 'react';
-import { LUCIDE_ICON_MAP } from '../constants/icons';
 import { useI18n } from '../i18n/useI18n';
 import type {
   CardStyle,
@@ -28,6 +27,7 @@ import type {
 } from '../types';
 import { CategoryColumn } from './CategoryColumn';
 import { LinkRow } from './LinkRow';
+import { NamedIcon } from './NamedIcon';
 import {
   PINNED_CONTAINER_ID,
   PinnedChip,
@@ -79,9 +79,6 @@ function CollapsedCategoryPill({
     },
   });
 
-  const IconComp =
-    (category.icon && LUCIDE_ICON_MAP[category.icon]) || Folder;
-
   return (
     <button
       ref={setNodeRef}
@@ -96,7 +93,12 @@ function CollapsedCategoryPill({
             : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-400 hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#111113] dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-100'
       }`}
     >
-      <IconComp className="h-3.5 w-3.5 shrink-0 opacity-70" strokeWidth={1.85} />
+      <NamedIcon
+        name={category.icon}
+        fallback={Folder}
+        size={14}
+        className="opacity-75"
+      />
       <span className="max-w-[140px] truncate">{category.title}</span>
       <span className="font-mono text-[11px] text-zinc-400 dark:text-zinc-500">
         {category.items.length}

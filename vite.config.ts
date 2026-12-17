@@ -18,9 +18,13 @@ export default defineConfig({
         popup: path.resolve(__dirname, 'popup.html'),
       },
       output: {
-        manualChunks: {
-          dnd: ['@dnd-kit/core', '@dnd-kit/sortable', '@dnd-kit/utilities'],
-          icons: ['lucide-react', 'simple-icons'],
+        manualChunks(id) {
+          if (id.includes('@dnd-kit')) return 'dnd';
+          if (id.includes('kubai-icons')) return 'kubai-icons';
+          if (id.includes('lucide-react') || id.includes('simple-icons')) {
+            return 'icons';
+          }
+          return undefined;
         },
       },
     },
