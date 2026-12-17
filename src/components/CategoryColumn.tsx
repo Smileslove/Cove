@@ -87,10 +87,10 @@ export function CategoryColumn({
 
   const cardPadClass =
     density === 'compact'
-      ? 'p-2'
+      ? 'px-2 pt-1.5 pb-2'
       : density === 'relaxed'
-        ? 'p-3.5'
-        : 'p-2.5';
+        ? 'px-3 pt-2.5 pb-3'
+        : 'px-2.5 pt-2 pb-2.5';
 
   const surfaceClass = isMinimal
     ? hasWallpaper
@@ -112,7 +112,7 @@ export function CategoryColumn({
     >
       {/* Category Header */}
       <div
-        className={`relative mb-1.5 flex items-center justify-between gap-2 border-b px-2 pb-2 ${
+        className={`relative mb-1 flex items-center justify-between gap-2 border-b px-2 pb-1.5 ${
           hasWallpaper
             ? 'border-white/15'
             : 'border-zinc-100 dark:border-zinc-800/80'
@@ -124,9 +124,9 @@ export function CategoryColumn({
           className="flex min-w-0 flex-1 cursor-grab items-center gap-2.5 active:cursor-grabbing"
         >
           {IconComp && (
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center">
+            <span className="flex h-5 w-6 shrink-0 items-center justify-center">
               <IconComp
-                className={`h-4 w-4 ${
+                className={`h-3.5 w-3.5 ${
                   hasWallpaper && isMinimal
                     ? 'text-white/75'
                     : 'text-zinc-400 dark:text-zinc-500'
@@ -136,7 +136,7 @@ export function CategoryColumn({
             </span>
           )}
           <h2
-            className={`truncate text-xs font-medium tracking-tight ${
+            className={`truncate text-xs font-medium leading-none tracking-tight ${
               hasWallpaper && isMinimal
                 ? 'text-white/90'
                 : 'text-zinc-600 dark:text-zinc-300'
@@ -148,8 +148,8 @@ export function CategoryColumn({
 
         {/* Item count at rest -> swaps to hover controls */}
         {!isOverlay && (
-          <div className="relative flex shrink-0 items-center">
-            <span className="pointer-events-none font-mono text-[11px] tabular-nums text-zinc-400 transition-opacity duration-150 group-hover/col:opacity-0 dark:text-zinc-600">
+          <div className="relative flex h-5 shrink-0 items-center">
+            <span className="pointer-events-none font-mono text-[11px] leading-none tabular-nums text-zinc-400 transition-opacity duration-150 group-hover/col:opacity-0 dark:text-zinc-600">
               {category.items.length}
             </span>
 
@@ -159,7 +159,7 @@ export function CategoryColumn({
                 onClick={onAddLink}
                 title={t.addLink}
                 aria-label={t.addLink}
-                className="flex h-6 w-6 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                className="flex h-5 w-5 items-center justify-center rounded text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
@@ -168,7 +168,7 @@ export function CategoryColumn({
                 onClick={onEditCategory}
                 title={t.editCategory}
                 aria-label={t.editCategory}
-                className="flex h-6 w-6 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                className="flex h-5 w-5 items-center justify-center rounded text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               >
                 <Pencil className="h-3 w-3" />
               </button>
@@ -177,7 +177,7 @@ export function CategoryColumn({
                 onClick={onToggleCollapse}
                 title={t.collapseGroup}
                 aria-label={t.collapseGroup}
-                className="flex h-6 w-6 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                className="flex h-5 w-5 items-center justify-center rounded text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               >
                 <ChevronUp className="h-3.5 w-3.5" />
               </button>

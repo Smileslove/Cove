@@ -1,4 +1,4 @@
-import { Bookmark, FolderPlus, Pin, Settings } from 'lucide-react';
+import { Bookmark, FolderPlus, Plus, Settings } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { BackgroundLayer } from './components/BackgroundLayer';
 import { CategoryBoard } from './components/CategoryBoard';
@@ -135,7 +135,7 @@ export function App() {
             aria-label={i18nValue.t.addPinned}
             className={`flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${topActionBtnClass}`}
           >
-            <Pin className="h-3.5 w-3.5" />
+            <Plus className="h-3.5 w-3.5" />
           </button>
           <button
             type="button"
