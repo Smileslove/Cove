@@ -376,7 +376,7 @@ export function CategoryBoard({
           {collapsedCategories.length > 0 && (
             <div className="pointer-events-none fixed inset-x-0 bottom-5 z-20 flex justify-center px-4">
               <div
-                className={`pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-lg border p-1.5 shadow-sm transition-colors ${
+                className={`cove-animate-fade-up pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-lg border p-1.5 shadow-sm transition-colors ${
                   hasWallpaper
                     ? 'border-white/18 bg-black/35 backdrop-blur-xl'
                     : 'border-zinc-200/90 bg-white/90 backdrop-blur-md dark:border-zinc-800 dark:bg-[#111113]/90'

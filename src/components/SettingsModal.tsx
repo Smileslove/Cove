@@ -525,6 +525,132 @@ export function SettingsModal({
             {/* TAB 3: LAYOUT */}
             {activeTab === 'layout' && (
               <div className="space-y-5">
+                {/* Sticky Live Layout Preview */}
+                <div className="sticky top-0 z-10 -mx-1 rounded-lg border border-zinc-200 bg-zinc-50/95 p-3 shadow-xs backdrop-blur-md transition-all duration-200 dark:border-zinc-800 dark:bg-[#0c0c0e]/95">
+                  <div className="relative flex min-h-[124px] items-stretch gap-2.5 transition-all duration-200">
+                    {/* Left Floating Rail Preview */}
+                    {settings.spaceNavPosition === 'left' && (
+                      <div className="cove-animate-fade-in flex shrink-0 flex-col items-center justify-center">
+                        <div className="flex flex-col gap-1 rounded-md border border-zinc-200 bg-white p-1 dark:border-zinc-800 dark:bg-[#111113]">
+                          <span className="h-4 w-5 rounded-[3px] bg-zinc-900 dark:bg-zinc-100" />
+                          <span className="h-4 w-5 rounded-[3px] bg-zinc-200 dark:bg-zinc-800" />
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Mini Canvas Body */}
+                    <div className="flex min-w-0 flex-1 flex-col items-center">
+                      {/* Centered Space Nav Preview */}
+                      {settings.spaceNavPosition === 'center' && (
+                        <div className="cove-animate-fade-in mb-2 inline-flex items-center gap-0.5 rounded-md border border-zinc-200 bg-zinc-100 p-0.5 text-[9px] dark:border-zinc-800 dark:bg-zinc-900">
+                          <span className="rounded-[3px] bg-white px-2 py-0.5 font-medium text-zinc-900 shadow-2xs dark:bg-zinc-800 dark:text-zinc-100">
+                            {locale === 'zh-CN' ? '主页' : 'Home'}
+                          </span>
+                          <span className="px-2 py-0.5 text-zinc-400">
+                            {locale === 'zh-CN' ? '工作' : 'Work'}
+                          </span>
+                        </div>
+                      )}
+
+                      {/* Mini Pinned Strip Preview */}
+                      <div className="mb-2.5 flex items-center justify-center gap-1.5 transition-all duration-200">
+                        {['GH', 'AI', 'N'].map((glyph, idx) => (
+                          <div
+                            key={glyph}
+                            className={`flex items-center overflow-hidden rounded border border-zinc-200 bg-white transition-all duration-200 ease-out dark:border-zinc-800 dark:bg-[#111113] ${
+                              settings.pinnedStyle === 'icon'
+                                ? 'h-6 w-6 justify-center px-0'
+                                : 'h-6 gap-1 px-1.5 text-[9px] font-medium text-zinc-700 dark:text-zinc-300'
+                            }`}
+                          >
+                            <span
+                              className={`inline-flex shrink-0 items-center justify-center rounded-[3px] font-mono text-[8px] font-semibold text-white transition-all duration-200 ${
+                                idx === 0
+                                  ? 'bg-zinc-800 dark:bg-zinc-600'
+                                  : idx === 1
+                                    ? 'bg-indigo-500'
+                                    : 'bg-emerald-600'
+                              } ${settings.pinnedStyle === 'icon' ? 'h-3.5 w-3.5' : 'h-3 w-3'}`}
+                            >
+                              {glyph[0]}
+                            </span>
+                            {settings.pinnedStyle === 'compact' && (
+                              <span className="cove-animate-fade-in whitespace-nowrap">
+                                {idx === 0 ? 'GitHub' : idx === 1 ? 'Gemini' : 'Notion'}
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Mini Columns Preview */}
+                      <div
+                        className="grid w-full gap-2 transition-all duration-200 ease-out"
+                        style={{
+                          gridTemplateColumns: `repeat(${
+                            settings.columns === 'auto' ? 3 : settings.columns
+                          }, minmax(0, 1fr))`,
+                        }}
+                      >
+                        {Array.from({
+                          length: settings.columns === 'auto' ? 3 : settings.columns,
+                        }).map((_, colIdx) => {
+                          const pad =
+                            settings.density === 'compact'
+                              ? 'p-1.5'
+                              : settings.density === 'relaxed'
+                                ? 'p-2.5'
+                                : 'p-2';
+                          const rowH =
+                            settings.density === 'compact'
+                              ? 'h-3.5'
+                              : settings.density === 'relaxed'
+                                ? 'h-5'
+                                : 'h-4';
+                          const scaledGap = Math.max(
+                            1,
+                            Math.round(settings.rowGap * 0.65)
+                          );
+
+                          return (
+                            <div
+                              key={colIdx}
+                              className={`cove-animate-fade-in flex flex-col transition-all duration-200 ease-out ${
+                                settings.cardStyle === 'card'
+                                  ? `rounded-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-[#111113] ${pad}`
+                                  : 'rounded-md border border-transparent bg-transparent px-1 py-0.5'
+                              }`}
+                            >
+                              <div className="mb-1.5 flex items-center justify-between border-b border-zinc-100 pb-1 transition-colors duration-200 dark:border-zinc-800/80">
+                                <span className="h-1.5 w-8 rounded-full bg-zinc-300 dark:bg-zinc-700" />
+                                <span className="font-mono text-[8px] text-zinc-400">2</span>
+                              </div>
+                              <div
+                                className="flex flex-col transition-[gap] duration-200 ease-out"
+                                style={{ gap: `${scaledGap}px` }}
+                              >
+                                {[0, 1].map((r) => (
+                                  <div
+                                    key={r}
+                                    className={`flex items-center gap-1.5 rounded-[3px] px-1 transition-[height] duration-200 ease-out ${rowH}`}
+                                  >
+                                    <span className="h-2.5 w-2.5 shrink-0 rounded-[2px] bg-zinc-200 dark:bg-zinc-700" />
+                                    <span
+                                      className={`h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-700 ${
+                                        r === 0 ? 'w-3/4' : 'w-1/2'
+                                      }`}
+                                    />
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
                 <div>
                   <span className="mb-2 block text-xs font-medium text-slate-700 dark:text-slate-300">
                     {t.spaceNavPositionLabel}

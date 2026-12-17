@@ -68,7 +68,7 @@ export function LinkRow({
       {...listeners}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className={`group/row relative flex items-center rounded-md px-2 transition-colors duration-100 ${
+      className={`group/row relative flex items-center rounded-md px-2 transition-[height,background-color] duration-200 ease-out ${
         density === 'compact'
           ? 'h-8'
           : density === 'relaxed'
