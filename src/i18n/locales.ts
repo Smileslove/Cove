@@ -146,6 +146,21 @@ export interface Dictionary {
   popupAlreadySaved: string;
   popupSaveButton: string;
   popupSavedSuccess: string;
+  popupReadLaterButton: string;
+  popupInReadingList: string;
+  popupReadLaterSuccess: string;
+  readingListTitle: string;
+  readingTabUnread: string;
+  readingTabRead: string;
+  readingAddManual: string;
+  readingTitlePlaceholder: string;
+  readingUrlPlaceholder: string;
+  readingMarkRead: string;
+  readingMarkUnread: string;
+  readingClearRead: string;
+  readingEmptyUnread: string;
+  readingEmptyUnreadHint: string;
+  readingEmptyRead: string;
 }
 
 export const LOCALES: Record<Locale, Dictionary> = {
@@ -293,8 +308,23 @@ export const LOCALES: Record<Locale, Dictionary> = {
     popupTargetLabel: '保存到',
     popupTargetPinned: '顶部置顶区（不分组）',
     popupAlreadySaved: '该网址已存在于',
-    popupSaveButton: '保存到 Cove',
+    popupSaveButton: '保存到导航',
     popupSavedSuccess: '已保存到 Cove',
+    popupReadLaterButton: '稍后阅读',
+    popupInReadingList: '已在待读',
+    popupReadLaterSuccess: '已加入稍后阅读',
+    readingListTitle: '稍后阅读',
+    readingTabUnread: '待读',
+    readingTabRead: '已读',
+    readingAddManual: '手动添加待读',
+    readingTitlePlaceholder: '文章标题（可选，留空自动使用网址）',
+    readingUrlPlaceholder: '粘贴文章链接 https://…',
+    readingMarkRead: '标为已读',
+    readingMarkUnread: '移回待读',
+    readingClearRead: '清空已读',
+    readingEmptyUnread: '待读清单是空的',
+    readingEmptyUnreadHint: '浏览网页时点击工具栏 Cove 图标，一键加入稍后阅读',
+    readingEmptyRead: '暂无已读记录',
   },
   'en-US': {
     appName: 'Cove',
@@ -440,7 +470,22 @@ export const LOCALES: Record<Locale, Dictionary> = {
     popupTargetLabel: 'Destination',
     popupTargetPinned: 'Top Pinned Strip (Ungrouped)',
     popupAlreadySaved: 'Already saved in',
-    popupSaveButton: 'Save to Cove',
+    popupSaveButton: 'Save to Links',
     popupSavedSuccess: 'Saved to Cove',
+    popupReadLaterButton: 'Read Later',
+    popupInReadingList: 'In List',
+    popupReadLaterSuccess: 'Added to Reading List',
+    readingListTitle: 'Reading List',
+    readingTabUnread: 'Unread',
+    readingTabRead: 'Read',
+    readingAddManual: 'Add article manually',
+    readingTitlePlaceholder: 'Article title (optional)',
+    readingUrlPlaceholder: 'Paste URL https://…',
+    readingMarkRead: 'Mark as read',
+    readingMarkUnread: 'Move back to unread',
+    readingClearRead: 'Clear read',
+    readingEmptyUnread: 'Your reading list is clear',
+    readingEmptyUnreadHint: 'Click the Cove toolbar icon on any page to save it for later',
+    readingEmptyRead: 'No read articles yet',
   },
 };

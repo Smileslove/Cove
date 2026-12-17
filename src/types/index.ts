@@ -28,6 +28,14 @@ export interface LinkItem {
   icon: IconSpec;
 }
 
+export interface ReadingItem {
+  id: string;
+  title: string;
+  url: string;
+  createdAt: number;
+  readAt?: number;
+}
+
 export interface Category {
   id: string;
   title: string;
@@ -94,4 +102,5 @@ export interface CoveData {
   settings: AppSettings;
   searchEngines: SearchEngine[];
   spaces: Space[];
+  readingList: ReadingItem[];
 }

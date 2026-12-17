@@ -17,9 +17,12 @@ import type {
   Category,
   CoveData,
   LinkItem,
+  ReadingItem,
   SearchEngine,
   Space,
 } from '../types';
+
+const MAX_READ_ARCHIVE = 30;
 
 function uid(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
@@ -32,6 +35,15 @@ export function normalizeUrl(raw: string): string {
     return trimmed;
   }
   return `https://${trimmed}`;
+}
+
+export function cleanCompareUrl(raw: string): string {
+  try {
+    const u = new URL(normalizeUrl(raw));
+    return `${u.origin}${u.pathname.replace(/\/$/, '')}${u.search}`.toLowerCase();
+  } catch {
+    return raw.trim().toLowerCase();
+  }
 }
 
 export function useCoveStore() {
@@ -413,6 +425,79 @@ export function useCoveStore() {
     [updateData]
   );
 
+  // Reading List (Read Later)
+  const addReadingItem = useCallback(
+    (title: string, rawUrl: string) => {
+      const url = normalizeUrl(rawUrl);
+      if (!url) return;
+      const resolvedTitle = title.trim() || url.replace(/^https?:\/\//i, '');
+      const needle = cleanCompareUrl(url);
+      const now = Date.now();
+
+      updateData((prev) => {
+        const filtered = prev.readingList.filter(
+          (item) => cleanCompareUrl(item.url) !== needle
+        );
+        const nextItem: ReadingItem = {
+          id: uid('read'),
+          title: resolvedTitle,
+          url,
+          createdAt: now,
+        };
+        return {
+          ...prev,
+          readingList: [nextItem, ...filtered],
+        };
+      });
+    },
+    [updateData]
+  );
+
+  const toggleReadingItemRead = useCallback(
+    (itemId: string) => {
+      const now = Date.now();
+      updateData((prev) => {
+        const updated = prev.readingList.map((item) => {
+          if (item.id !== itemId) return item;
+          if (item.readAt) {
+            const { readAt: _, ...rest } = item;
+            return { ...rest, createdAt: now };
+          }
+          return { ...item, readAt: now };
+        });
+
+        const unread = updated.filter((i) => !i.readAt);
+        const read = updated
+          .filter((i) => Boolean(i.readAt))
+          .sort((a, b) => (b.readAt ?? 0) - (a.readAt ?? 0))
+          .slice(0, MAX_READ_ARCHIVE);
+
+        return {
+          ...prev,
+          readingList: [...unread, ...read],
+        };
+      });
+    },
+    [updateData]
+  );
+
+  const deleteReadingItem = useCallback(
+    (itemId: string) => {
+      updateData((prev) => ({
+        ...prev,
+        readingList: prev.readingList.filter((item) => item.id !== itemId),
+      }));
+    },
+    [updateData]
+  );
+
+  const clearReadItems = useCallback(() => {
+    updateData((prev) => ({
+      ...prev,
+      readingList: prev.readingList.filter((item) => !item.readAt),
+    }));
+  }, [updateData]);
+
   // Wallpaper
   const uploadWallpaper = useCallback(
     async (file: File) => {
@@ -481,6 +566,10 @@ export function useCoveStore() {
     deleteLink,
     addSearchEngine,
     deleteSearchEngine,
+    addReadingItem,
+    toggleReadingItemRead,
+    deleteReadingItem,
+    clearReadItems,
     uploadWallpaper,
     removeWallpaper,
     importData,

@@ -282,5 +282,6 @@ export function createDefaultData(): CoveData {
         ],
       },
     ],
+    readingList: [],
   };
 }

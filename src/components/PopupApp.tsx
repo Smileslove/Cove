@@ -1,7 +1,7 @@
-import { Check, Folder, Layers, Link2, Pin, Type } from 'lucide-react';
+import { BookmarkPlus, Check, Folder, Layers, Link2, Pin, Type } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { LUCIDE_ICON_MAP } from '../constants/icons';
-import { normalizeUrl } from '../hooks/useCoveStore';
+import { cleanCompareUrl, normalizeUrl } from '../hooks/useCoveStore';
 import { useTheme } from '../hooks/useTheme';
 import { LOCALES } from '../i18n/locales';
 import { I18nContext } from '../i18n/useI18n';
@@ -10,7 +10,7 @@ import {
   loadCoveData,
   saveCoveData,
 } from '../storage/syncStorage';
-import type { CoveData, IconSpec, LinkItem } from '../types';
+import type { CoveData, IconSpec, LinkItem, ReadingItem } from '../types';
 import { IconPicker } from './IconPicker';
 import { LinkIcon } from './LinkIcon';
 import { SelectMenu, type SelectOption } from './SelectMenu';
@@ -21,15 +21,6 @@ function uid(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
-function cleanCompareUrl(raw: string): string {
-  try {
-    const u = new URL(normalizeUrl(raw));
-    return `${u.origin}${u.pathname.replace(/\/$/, '')}${u.search}`.toLowerCase();
-  } catch {
-    return raw.trim().toLowerCase();
-  }
-}
-
 export function PopupApp() {
   const [data, setData] = useState<CoveData>(() => loadCachedCoveDataSync());
   const [url, setUrl] = useState('');
@@ -38,9 +29,9 @@ export function PopupApp() {
   const [icon, setIcon] = useState<IconSpec>({ type: 'auto' });
   const [spaceId, setSpaceId] = useState<string>('');
   const [targetId, setTargetId] = useState<string>(PINNED_TARGET);
-  const [saved, setSaved] = useState(false);
+  const [savedMode, setSavedMode] = useState<'nav' | 'reading' | null>(null);
 
-  const { settings, spaces } = data;
+  const { settings, spaces, readingList } = data;
 
   useTheme(
     settings.themeMode,
@@ -122,7 +113,27 @@ export function PopupApp() {
     return null;
   }, [url, spaces, i18nValue.t.popupTargetPinned]);
 
+  const isInUnreadReadingList = useMemo(() => {
+    const needle = cleanCompareUrl(url);
+    if (!needle) return false;
+    return readingList.some(
+      (item) => !item.readAt && cleanCompareUrl(item.url) === needle
+    );
+  }, [url, readingList]);
+
   const canSubmit = title.trim().length > 0 && url.trim().length > 0 && Boolean(selectedSpace);
+  const canReadLater = url.trim().length > 0;
+
+  const finishAndAutoClose = (mode: 'nav' | 'reading') => {
+    setSavedMode(mode);
+    window.setTimeout(() => {
+      if (typeof chrome !== 'undefined' && chrome.runtime?.id) {
+        window.close();
+      } else {
+        setSavedMode(null);
+      }
+    }, 650);
+  };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -156,15 +167,31 @@ export function PopupApp() {
 
     setData(nextData);
     await saveCoveData(nextData);
-    setSaved(true);
+    finishAndAutoClose('nav');
+  };
 
-    window.setTimeout(() => {
-      if (typeof chrome !== 'undefined' && chrome.runtime?.id) {
-        window.close();
-      } else {
-        setSaved(false);
-      }
-    }, 650);
+  const handleReadLater = async () => {
+    if (!canReadLater) return;
+    const normalized = normalizeUrl(url);
+    const needle = cleanCompareUrl(normalized);
+    const nextItem: ReadingItem = {
+      id: uid('read'),
+      title: title.trim() || normalized.replace(/^https?:\/\//i, ''),
+      url: normalized,
+      createdAt: Date.now(),
+    };
+
+    const nextData: CoveData = {
+      ...data,
+      readingList: [
+        nextItem,
+        ...data.readingList.filter((item) => cleanCompareUrl(item.url) !== needle),
+      ],
+    };
+
+    setData(nextData);
+    await saveCoveData(nextData);
+    finishAndAutoClose('reading');
   };
 
   return (
@@ -187,13 +214,15 @@ export function PopupApp() {
           </span>
         </div>
 
-        {saved ? (
+        {savedMode ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
               <Check className="h-5 w-5" />
             </div>
             <p className="mt-3 text-xs font-medium text-zinc-800 dark:text-zinc-100">
-              {i18nValue.t.popupSavedSuccess}
+              {savedMode === 'reading'
+                ? i18nValue.t.popupReadLaterSuccess
+                : i18nValue.t.popupSavedSuccess}
             </p>
           </div>
         ) : (
@@ -308,14 +337,38 @@ export function PopupApp() {
             {/* Integrated 4-tab Icon Picker */}
             <IconPicker value={icon} onChange={setIcon} />
 
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={!canSubmit}
-              className="w-full rounded-md bg-zinc-900 py-2 text-xs font-medium text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
-            >
-              {i18nValue.t.popupSaveButton}
-            </button>
+            {/* Action Buttons: One-click Read Later + Save to Links */}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={!canReadLater}
+                onClick={() => void handleReadLater()}
+                className={`flex shrink-0 items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
+                  isInUnreadReadingList
+                    ? 'border-emerald-200 bg-emerald-50/70 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400'
+                    : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400 hover:text-zinc-950 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-500 dark:hover:text-white'
+                }`}
+              >
+                {isInUnreadReadingList ? (
+                  <Check className="h-3.5 w-3.5" />
+                ) : (
+                  <BookmarkPlus className="h-3.5 w-3.5" />
+                )}
+                <span>
+                  {isInUnreadReadingList
+                    ? i18nValue.t.popupInReadingList
+                    : i18nValue.t.popupReadLaterButton}
+                </span>
+              </button>
+
+              <button
+                type="submit"
+                disabled={!canSubmit}
+                className="flex-1 rounded-md bg-zinc-900 py-2 text-xs font-medium text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+              >
+                {i18nValue.t.popupSaveButton}
+              </button>
+            </div>
           </form>
         )}
       </div>

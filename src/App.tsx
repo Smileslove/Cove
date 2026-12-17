@@ -1,10 +1,11 @@
-import { FolderPlus, Pin, Settings } from 'lucide-react';
+import { Bookmark, FolderPlus, Pin, Settings } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { BackgroundLayer } from './components/BackgroundLayer';
 import { CategoryBoard } from './components/CategoryBoard';
 import { CategoryModal } from './components/CategoryModal';
 import { ClockHeader } from './components/ClockHeader';
 import { LinkModal } from './components/LinkModal';
+import { ReadingListDrawer } from './components/ReadingListDrawer';
 import { SearchBar } from './components/SearchBar';
 import { SettingsModal } from './components/SettingsModal';
 import { SpaceModal } from './components/SpaceModal';
@@ -38,13 +39,21 @@ export function App() {
     deleteLink,
     addSearchEngine,
     deleteSearchEngine,
+    addReadingItem,
+    toggleReadingItemRead,
+    deleteReadingItem,
+    clearReadItems,
     uploadWallpaper,
     removeWallpaper,
     importData,
     resetToDefaults,
   } = useCoveStore();
 
-  const { settings, searchEngines, spaces } = data;
+  const { settings, searchEngines, spaces, readingList } = data;
+  const unreadReadingCount = useMemo(
+    () => readingList.filter((item) => !item.readAt).length,
+    [readingList]
+  );
   const { isDark, preset } = useTheme(
     settings.themeMode,
     settings.themePresetId,
@@ -63,6 +72,7 @@ export function App() {
   );
 
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [readingOpen, setReadingOpen] = useState(false);
 
   const [spaceModal, setSpaceModal] = useState<{
     open: boolean;
@@ -97,6 +107,20 @@ export function App() {
 
         {/* Top-right subtle controls */}
         <div className="fixed right-4 top-4 z-20 flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setReadingOpen(true)}
+            title={i18nValue.t.readingListTitle}
+            aria-label={i18nValue.t.readingListTitle}
+            className={`relative flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${topActionBtnClass}`}
+          >
+            <Bookmark className="h-3.5 w-3.5" />
+            {unreadReadingCount > 0 && (
+              <span className="pointer-events-none absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-zinc-900 px-1 font-mono text-[10px] font-medium leading-none text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-950">
+                {unreadReadingCount > 99 ? '99+' : unreadReadingCount}
+              </span>
+            )}
+          </button>
           <button
             type="button"
             onClick={() =>
@@ -317,6 +341,16 @@ export function App() {
                 }
               : undefined
           }
+        />
+
+        <ReadingListDrawer
+          open={readingOpen}
+          items={readingList}
+          onClose={() => setReadingOpen(false)}
+          onAdd={addReadingItem}
+          onToggleRead={toggleReadingItemRead}
+          onDelete={deleteReadingItem}
+          onClearRead={clearReadItems}
         />
 
         <SettingsModal

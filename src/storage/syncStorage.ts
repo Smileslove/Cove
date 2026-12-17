@@ -1,5 +1,5 @@
 import { createDefaultData } from '../constants/defaults';
-import type { Category, CoveData, Space } from '../types';
+import type { Category, CoveData, ReadingItem, Space } from '../types';
 
 const LOCAL_STORAGE_KEY = 'cove_data_v1';
 const SYNC_META_KEY = 'cove_meta';
@@ -66,6 +66,17 @@ export function normalizeCoveData(
     mergedSettings.activeSpaceId = spaces[0].id;
   }
 
+  const readingList: ReadingItem[] = Array.isArray(partial.readingList)
+    ? partial.readingList.filter(
+        (item): item is ReadingItem =>
+          Boolean(item) &&
+          typeof item.id === 'string' &&
+          typeof item.title === 'string' &&
+          typeof item.url === 'string' &&
+          typeof item.createdAt === 'number'
+      )
+    : [];
+
   return {
     version: 2,
     settings: mergedSettings,
@@ -74,6 +85,7 @@ export function normalizeCoveData(
         ? partial.searchEngines
         : defaults.searchEngines,
     spaces,
+    readingList,
   };
 }
 
