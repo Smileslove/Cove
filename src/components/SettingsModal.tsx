@@ -509,49 +509,6 @@ export function SettingsModal({
                     </div>
                   </div>
                 </div>
-
-                <div>
-                  <span className="mb-2 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                    {t.themePreset}
-                  </span>
-                  <div className="grid grid-cols-3 gap-2">
-                    {THEME_PRESETS.map((preset) => {
-                      const selected = settings.themePresetId === preset.id;
-                      return (
-                        <button
-                          key={preset.id}
-                          type="button"
-                          onClick={() =>
-                            onUpdateSettings({ themePresetId: preset.id })
-                          }
-                          className={`group flex flex-col items-start rounded-lg border p-2 text-left transition-all ${
-                            selected
-                              ? 'border-zinc-900 ring-1 ring-zinc-900/20 dark:border-zinc-100 dark:ring-white/25'
-                              : 'border-zinc-200/80 hover:border-zinc-400 dark:border-zinc-800 dark:hover:border-zinc-600'
-                          }`}
-                        >
-                          <div
-                            className="relative mb-1.5 h-10 w-full rounded border border-black/5 dark:border-white/10"
-                            style={{
-                              background: isDark
-                                ? preset.swatchDark
-                                : preset.swatchLight,
-                            }}
-                          >
-                            {selected && (
-                              <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-zinc-900 text-white shadow-xs dark:bg-white dark:text-zinc-950">
-                                <Check className="h-2.5 w-2.5" />
-                              </span>
-                            )}
-                          </div>
-                          <span className="truncate text-[11px] font-medium text-zinc-700 dark:text-zinc-200">
-                            {locale === 'zh-CN' ? preset.nameZh : preset.nameEn}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
               </div>
             )}
 
@@ -592,11 +549,55 @@ export function SettingsModal({
                   </div>
                 </div>
 
-                {/* MODE: NONE */}
+                {/* MODE: SOLID PRESETS */}
                 {settings.wallpaper.mode === 'none' && (
-                  <p className="rounded-lg border border-dashed border-zinc-200 bg-zinc-50/50 px-3.5 py-3 text-xs leading-relaxed text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950/30 dark:text-zinc-400">
-                    {t.wallpaperNoneHint}
-                  </p>
+                  <>
+                    <div className="rounded-lg border border-zinc-200/80 bg-zinc-50/40 p-3 dark:border-zinc-800 dark:bg-zinc-950/35">
+                      <div className="grid grid-cols-4 gap-2">
+                        {THEME_PRESETS.map((preset) => {
+                          const selected =
+                            settings.themePresetId === preset.id;
+                          return (
+                            <button
+                              key={preset.id}
+                              type="button"
+                              onClick={() =>
+                                onUpdateSettings({ themePresetId: preset.id })
+                              }
+                              style={{
+                                backgroundColor: isDark
+                                  ? preset.swatchDark
+                                  : preset.swatchLight,
+                              }}
+                              className={`group relative h-14 overflow-hidden rounded-md border text-left transition-all duration-150 ${
+                                selected
+                                  ? 'border-zinc-900 ring-1 ring-zinc-900 dark:border-zinc-100 dark:ring-zinc-100'
+                                  : 'border-zinc-200/90 hover:border-zinc-400 dark:border-white/10 dark:hover:border-white/30'
+                              }`}
+                            >
+                              {selected && (
+                                <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-zinc-900/85 text-white shadow-xs dark:bg-white/90 dark:text-zinc-950">
+                                  <Check className="h-2.5 w-2.5 stroke-[2.5]" />
+                                </span>
+                              )}
+                              <span
+                                className={`absolute inset-x-1.5 bottom-1 truncate text-[10px] font-medium ${
+                                  isDark ? 'text-white/85' : 'text-zinc-700/90'
+                                }`}
+                              >
+                                {locale === 'zh-CN'
+                                  ? preset.nameZh
+                                  : preset.nameEn}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                    <p className="text-[11px] leading-relaxed text-zinc-400 dark:text-zinc-500">
+                      {t.wallpaperNoneHint}
+                    </p>
+                  </>
                 )}
 
                 {/* MODE: BUILT-IN GRADIENTS */}
