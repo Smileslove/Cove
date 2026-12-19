@@ -5,12 +5,17 @@ import {
   resolveCornerRadiusTokens,
 } from '../constants/appearance';
 import { resolveFontFamily } from '../constants/fonts';
+import {
+  buildCustomGradientCss,
+  getGradientPreset,
+} from '../constants/gradients';
 import { getThemePreset } from '../constants/themes';
 import type {
   AccentColorId,
   FontPresetId,
   FontSizePreset,
   ThemeMode,
+  WallpaperConfig,
 } from '../types';
 
 function getSystemPrefersDark(): boolean {
@@ -25,7 +30,9 @@ export function useTheme(
   customFont = '',
   accentColor: AccentColorId = 'mono',
   cornerRadius = 8,
-  fontSize: FontSizePreset = 'md'
+  fontSize: FontSizePreset = 'md',
+  wallpaper?: WallpaperConfig,
+  pageTitle = ''
 ) {
   const [systemDark, setSystemDark] = useState(getSystemPrefersDark);
 
@@ -47,8 +54,22 @@ export function useTheme(
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('dark', isDark);
-    const fallback = isDark ? preset.darkFallback : preset.lightFallback;
-    root.style.background = fallback;
+
+    let bootBg = isDark ? preset.darkFallback : preset.lightFallback;
+    let bootBgImage = '';
+    if (wallpaper?.mode === 'gradient') {
+      if (wallpaper.gradientId === 'custom') {
+        bootBg = wallpaper.customGradient.from || bootBg;
+        bootBgImage = buildCustomGradientCss(wallpaper.customGradient);
+      } else {
+        const gPreset = getGradientPreset(wallpaper.gradientId);
+        bootBg = gPreset.baseColor;
+        bootBgImage = gPreset.backgroundImage;
+      }
+    }
+
+    root.style.backgroundColor = bootBg;
+    root.style.backgroundImage = bootBgImage || 'none';
     root.style.fontSize = rootFontSize;
     root.style.setProperty('--cove-font', fontFamily);
     root.style.setProperty('--cove-accent', accent.bg);
@@ -59,12 +80,33 @@ export function useTheme(
     try {
       localStorage.setItem(
         'cove_boot_theme',
-        JSON.stringify({ mode, bg: fallback, font: fontFamily })
+        JSON.stringify({
+          mode,
+          bg: bootBg,
+          bgImage: bootBgImage,
+          font: fontFamily,
+          fontSize: rootFontSize,
+          accent: accent.bg,
+          accentFg: accent.fg,
+          radiusCard: radius.card,
+          radiusCtrl: radius.ctrl,
+          title: pageTitle.trim() || 'Cove',
+        })
       );
     } catch {
       // ignore
     }
-  }, [isDark, mode, preset, fontFamily, accent, radius, rootFontSize]);
+  }, [
+    isDark,
+    mode,
+    preset,
+    fontFamily,
+    accent,
+    radius,
+    rootFontSize,
+    wallpaper,
+    pageTitle,
+  ]);
 
   return { isDark, preset };
 }

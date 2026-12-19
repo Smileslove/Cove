@@ -6,10 +6,11 @@
     <title>Cove</title>
     <link rel="icon" type="image/svg+xml" href="./icons/cove.svg" />
     <script>
-      // Zero-flash theme bootstrap before React mounts
+      // Zero-flash theme, gradient, and appearance bootstrap before React mounts
       (function () {
         try {
           var raw = localStorage.getItem('cove_boot_theme');
+          var root = document.documentElement;
           if (raw) {
             var boot = JSON.parse(raw);
             var mode = boot.mode || 'system';
@@ -17,18 +18,27 @@
               mode === 'dark' ||
               (mode === 'system' &&
                 window.matchMedia('(prefers-color-scheme: dark)').matches);
-            if (isDark) document.documentElement.classList.add('dark');
+            if (isDark) root.classList.add('dark');
             if (boot.bg) {
-              document.documentElement.style.background = boot.bg;
+              root.style.backgroundColor = boot.bg;
             }
-            if (boot.font) {
-              document.documentElement.style.setProperty('--cove-font', boot.font);
+            if (boot.bgImage) {
+              root.style.backgroundImage = boot.bgImage;
+              root.style.backgroundAttachment = 'fixed';
+              root.style.backgroundSize = 'cover';
             }
+            if (boot.font) root.style.setProperty('--cove-font', boot.font);
+            if (boot.fontSize) root.style.fontSize = boot.fontSize;
+            if (boot.accent) root.style.setProperty('--cove-accent', boot.accent);
+            if (boot.accentFg) root.style.setProperty('--cove-accent-fg', boot.accentFg);
+            if (boot.radiusCard) root.style.setProperty('--cove-radius-card', boot.radiusCard);
+            if (boot.radiusCtrl) root.style.setProperty('--cove-radius-ctrl', boot.radiusCtrl);
+            if (boot.title) document.title = boot.title;
           } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            document.documentElement.classList.add('dark');
-            document.documentElement.style.background = '#0b0d12';
+            root.classList.add('dark');
+            root.style.backgroundColor = '#09090b';
           } else {
-            document.documentElement.style.background = '#f7f7f5';
+            root.style.backgroundColor = '#fafafa';
           }
         } catch (e) {}
       })();

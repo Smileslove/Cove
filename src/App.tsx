@@ -65,7 +65,9 @@ export function App() {
     settings.customFont,
     settings.accentColor,
     settings.cornerRadius,
-    settings.fontSize
+    settings.fontSize,
+    settings.wallpaper,
+    settings.pageTitle
   );
   const isImageWallpaper =
     settings.wallpaper.mode === 'image' && Boolean(wallpaperUrl);
@@ -218,6 +220,9 @@ export function App() {
                 hasWallpaper={hasWallpaper}
                 autoFocus={settings.autoFocusSearch}
                 openInNewTab={settings.openSearchInNewTab}
+                linkOpenInNewTab={settings.openInNewTab}
+                spaces={spaces}
+                readingList={readingList}
               />
             </div>
           )}

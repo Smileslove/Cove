@@ -1636,17 +1636,49 @@ export function SettingsModal({
             )}
 
             {/* TAB 6: DATA & SYNC */}
-            {activeTab === 'data' && (
+            {activeTab === 'data' && (() => {
+              const syncBytes = new Blob([JSON.stringify(data)]).size;
+              const quotaBytes = 102400; // 100 KB chrome.storage.sync limit
+              const usedKb = (syncBytes / 1024).toFixed(1);
+              const pct = Math.min(100, Math.max(1, Math.round((syncBytes / quotaBytes) * 100)));
+              const barColorClass =
+                pct >= 90
+                  ? 'bg-rose-500'
+                  : pct >= 75
+                    ? 'bg-amber-500'
+                    : 'bg-[var(--cove-accent)]';
+
+              return (
               <div className="space-y-3.5">
-                <div className="flex items-center gap-2.5 rounded-lg border border-zinc-200/80 bg-zinc-50/70 px-3.5 py-2.5 text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950/40 dark:text-zinc-300">
-                  {isExtensionSync ? (
-                    <Cloud className="h-4 w-4 shrink-0 text-emerald-500" />
-                  ) : (
-                    <HardDrive className="h-4 w-4 shrink-0 text-zinc-500" />
-                  )}
-                  <span>
-                    {isExtensionSync ? t.syncStatusBrowser : t.syncStatusLocal}
-                  </span>
+                <div className="space-y-2.5 rounded-[var(--cove-radius-card)] border border-zinc-200/80 bg-zinc-50/70 px-3.5 py-3 dark:border-zinc-800 dark:bg-zinc-950/40">
+                  <div className="flex items-center gap-2.5 text-xs text-zinc-600 dark:text-zinc-300">
+                    {isExtensionSync ? (
+                      <Cloud className="h-4 w-4 shrink-0 text-emerald-500" />
+                    ) : (
+                      <HardDrive className="h-4 w-4 shrink-0 text-zinc-500" />
+                    )}
+                    <span>
+                      {isExtensionSync ? t.syncStatusBrowser : t.syncStatusLocal}
+                    </span>
+                  </div>
+
+                  {/* Sync Quota Meter */}
+                  <div className="space-y-1.5 border-t border-zinc-200/60 pt-2.5 dark:border-zinc-800/80">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-zinc-500 dark:text-zinc-400">
+                        {t.syncQuotaLabel}
+                      </span>
+                      <span className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+                        {t.syncQuotaSummary} {usedKb} KB / 100 KB ({pct}%)
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-200/80 dark:bg-zinc-800">
+                      <div
+                        className={`h-full rounded-full transition-all duration-300 ${barColorClass}`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 <input
@@ -1707,7 +1739,8 @@ export function SettingsModal({
                   {t.aboutOpenSource}
                 </p>
               </div>
-            )}
+              );
+            })()}
           </div>
         </div>
       </div>

@@ -171,6 +171,8 @@ export interface Dictionary {
   importError: string;
   syncStatusBrowser: string;
   syncStatusLocal: string;
+  syncQuotaLabel: string;
+  syncQuotaSummary: string;
   emptyCategory: string;
   emptyBoard: string;
   noIconsFound: string;
@@ -370,6 +372,8 @@ export const LOCALES: Record<Locale, Dictionary> = {
     importError: '导入失败：JSON 文件格式不正确',
     syncStatusBrowser: '已开启浏览器原生云同步 (chrome.storage.sync)',
     syncStatusLocal: '本地预览模式（安装为扩展后自动启用云同步）',
+    syncQuotaLabel: '云同步存储配额',
+    syncQuotaSummary: '已用',
     emptyCategory: '悬停点击 + 添加链接，或将其他链接拖入此处',
     emptyBoard: '还没有任何分类，点击下方按钮创建第一个分类吧',
     noIconsFound: '未找到匹配的图标',
@@ -567,6 +571,8 @@ export const LOCALES: Record<Locale, Dictionary> = {
     importError: 'Import failed: invalid JSON format',
     syncStatusBrowser: 'Browser native sync active (chrome.storage.sync)',
     syncStatusLocal: 'Local preview mode (sync activates when installed as extension)',
+    syncQuotaLabel: 'Sync Storage Quota',
+    syncQuotaSummary: 'Used',
     emptyCategory: 'Hover + to add a link, or drag one here',
     emptyBoard: 'No categories yet. Create your first category below.',
     noIconsFound: 'No matching icons found',
