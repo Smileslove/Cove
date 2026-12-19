@@ -52,6 +52,7 @@ import type {
 import { ClockDisplay } from './ClockHeader';
 import { ColorPaletteRow } from './ColorPaletteRow';
 import { FontSelect } from './FontSelect';
+import { WebDavSection } from './WebDavSection';
 
 interface SettingsModalProps {
   open: boolean;
@@ -1719,6 +1720,8 @@ export function SettingsModal({
                     {feedback.text}
                   </p>
                 )}
+
+                <WebDavSection data={data} onImportData={onImportData} />
 
                 <div className="border-t border-zinc-200/70 pt-3.5 dark:border-zinc-800">
                   <button

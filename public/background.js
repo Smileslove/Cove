@@ -202,3 +202,202 @@ chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
     await flashBadge('!', '#e11d48');
   }
 });
+
+// ── WebDAV Background Proxy (CORS-free, single-origin optional permission) ──
+
+function isPrivateLanHost(hostname) {
+  const h = String(hostname || '').toLowerCase();
+  if (h === 'localhost' || h === '127.0.0.1' || h === '::1' || h.endsWith('.local')) {
+    return true;
+  }
+  if (/^10\./.test(h) || /^192\.168\./.test(h)) return true;
+  const m172 = h.match(/^172\.(\d+)\./);
+  if (m172) {
+    const second = Number(m172[1]);
+    if (second >= 16 && second <= 31) return true;
+  }
+  return false;
+}
+
+function encodeBasicAuth(username, password) {
+  const bytes = new TextEncoder().encode(`${username}:${password}`);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return `Basic ${btoa(binary)}`;
+}
+
+const WEBDAV_TIMEOUT_MS = 15000;
+
+function webdavFetch(url, options) {
+  const signal =
+    typeof AbortSignal !== 'undefined' &&
+    typeof AbortSignal.timeout === 'function'
+      ? AbortSignal.timeout(WEBDAV_TIMEOUT_MS)
+      : undefined;
+  return fetch(url, {
+    ...options,
+    credentials: 'omit',
+    ...(signal ? { signal } : {}),
+  });
+}
+
+function resolveWebDavTarget(baseUrl, filePath) {
+  const cleanBase = String(baseUrl || '').trim().replace(/\/+$/, '');
+  const parsed = new URL(cleanBase);
+  if (parsed.protocol !== 'https:') {
+    if (parsed.protocol === 'http:' && isPrivateLanHost(parsed.hostname)) {
+      // Allowed for local LAN NAS only
+    } else {
+      throw new Error('HTTPS_REQUIRED');
+    }
+  }
+  const cleanFile = String(filePath || 'Cove/cove-backup.json')
+    .trim()
+    .replace(/^\/+/, '');
+  const rawSegments = cleanFile.split('/').filter(Boolean);
+  if (
+    rawSegments.length === 0 ||
+    rawSegments.some((seg) => seg === '.' || seg === '..')
+  ) {
+    throw new Error('INVALID_PATH');
+  }
+  const fullUrl = `${cleanBase}/${rawSegments.map(encodeURIComponent).join('/')}`;
+  const parentDirs = [];
+  for (let i = 0; i < rawSegments.length - 1; i++) {
+    parentDirs.push(
+      `${cleanBase}/${rawSegments
+        .slice(0, i + 1)
+        .map(encodeURIComponent)
+        .join('/')}/`
+    );
+  }
+  return { cleanBase, fullUrl, parentDirs };
+}
+
+async function ensureParentDirs(parentDirs, authHeader) {
+  for (const dirUrl of parentDirs) {
+    const res = await webdavFetch(dirUrl, {
+      method: 'MKCOL',
+      headers: { Authorization: authHeader },
+    });
+    // 201 Created, 405 Method Not Allowed (already exists), 301/409 (already exists on some servers)
+    if (!res.ok && res.status !== 405 && res.status !== 301 && res.status !== 409) {
+      throw new Error(`MKCOL_${res.status}`);
+    }
+  }
+}
+
+chrome.runtime.onMessage?.addListener((message, sender, sendResponse) => {
+  if (!message || message.type !== 'cove:webdav') return false;
+  if (sender?.id && chrome.runtime?.id && sender.id !== chrome.runtime.id) {
+    return false;
+  }
+
+  (async () => {
+    const { action, config, body } = message;
+    const { cleanBase, fullUrl, parentDirs } = resolveWebDavTarget(
+      config.url,
+      config.filePath
+    );
+    const authHeader = encodeBasicAuth(config.username || '', config.password || '');
+
+    if (action === 'test') {
+      const res = await webdavFetch(`${cleanBase}/`, {
+        method: 'PROPFIND',
+        headers: {
+          Authorization: authHeader,
+          Depth: '0',
+        },
+      });
+      if (res.status === 401 || res.status === 403) {
+        return { ok: false, status: res.status, error: 'AUTH_FAILED' };
+      }
+      if (res.ok || res.status === 207) {
+        return { ok: true, status: res.status };
+      }
+      // Fallback to OPTIONS for minimal WebDAV servers
+      const optRes = await webdavFetch(`${cleanBase}/`, {
+        method: 'OPTIONS',
+        headers: { Authorization: authHeader },
+      });
+      if (optRes.status === 401 || optRes.status === 403) {
+        return { ok: false, status: optRes.status, error: 'AUTH_FAILED' };
+      }
+      return optRes.ok
+        ? { ok: true, status: optRes.status }
+        : { ok: false, status: optRes.status, error: `HTTP_${optRes.status}` };
+    }
+
+    if (action === 'upload') {
+      const doPut = () =>
+        webdavFetch(fullUrl, {
+          method: 'PUT',
+          headers: {
+            Authorization: authHeader,
+            'Content-Type': 'application/json; charset=utf-8',
+          },
+          body: String(body ?? ''),
+        });
+
+      let res = await doPut();
+      // Only create parent directories when server reports missing parent (409 / 404)
+      if ((res.status === 409 || res.status === 404) && parentDirs.length > 0) {
+        await ensureParentDirs(parentDirs, authHeader);
+        res = await doPut();
+      }
+      if (res.status === 401 || res.status === 403) {
+        return { ok: false, status: res.status, error: 'AUTH_FAILED' };
+      }
+      if (!res.ok) {
+        return { ok: false, status: res.status, error: `HTTP_${res.status}` };
+      }
+      return { ok: true, status: res.status };
+    }
+
+    if (action === 'download') {
+      const res = await webdavFetch(fullUrl, {
+        method: 'GET',
+        headers: {
+          Authorization: authHeader,
+          'Cache-Control': 'no-cache',
+        },
+      });
+      if (res.status === 401 || res.status === 403) {
+        return { ok: false, status: res.status, error: 'AUTH_FAILED' };
+      }
+      if (res.status === 404) {
+        return { ok: false, status: 404, error: 'NOT_FOUND' };
+      }
+      if (!res.ok) {
+        return { ok: false, status: res.status, error: `HTTP_${res.status}` };
+      }
+      const text = await res.text();
+      return {
+        ok: true,
+        status: res.status,
+        body: text,
+        lastModified: res.headers.get('last-modified') || undefined,
+      };
+    }
+
+    return { ok: false, error: 'UNKNOWN_ACTION' };
+  })()
+    .then(sendResponse)
+    .catch((err) => {
+      const isTimeout =
+        err instanceof Error &&
+        (err.name === 'TimeoutError' || err.name === 'AbortError');
+      sendResponse({
+        ok: false,
+        error: isTimeout
+          ? 'TIMEOUT'
+          : err instanceof Error
+            ? err.message
+            : 'NETWORK_ERROR',
+      });
+    });
+
+  return true; // keep message channel open for async response
+});

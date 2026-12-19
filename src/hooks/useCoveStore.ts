@@ -12,6 +12,11 @@ import {
   loadWallpaperBlob,
   saveWallpaperBlob,
 } from '../storage/wallpaperDb';
+import {
+  isExtensionRuntime,
+  loadWebDavConfig,
+  uploadToWebDav,
+} from '../storage/webdav';
 import type {
   AppSettings,
   Category,
@@ -50,6 +55,7 @@ export function useCoveStore() {
   const [data, setData] = useState<CoveData>(() => loadCachedCoveDataSync());
   const [wallpaperUrl, setWallpaperUrl] = useState<string | null>(null);
   const saveTimerRef = useRef<number | null>(null);
+  const webdavTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -88,6 +94,19 @@ export function useCoveStore() {
     saveTimerRef.current = window.setTimeout(() => {
       void saveCoveData(next);
     }, 180);
+
+    if (isExtensionRuntime()) {
+      if (webdavTimerRef.current) {
+        window.clearTimeout(webdavTimerRef.current);
+      }
+      webdavTimerRef.current = window.setTimeout(() => {
+        void loadWebDavConfig().then((cfg) => {
+          if (cfg.autoSync && cfg.url && cfg.username && cfg.password) {
+            void uploadToWebDav(cfg, next, { silent: true });
+          }
+        });
+      }, 30000);
+    }
   }, []);
 
   const updateData = useCallback(
