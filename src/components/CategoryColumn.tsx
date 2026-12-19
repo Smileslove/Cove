@@ -108,7 +108,7 @@ export function CategoryColumn({
     <section
       ref={setSortableRef}
       style={cardInlineStyle}
-      className={`group/col flex h-full flex-col transition-[padding,background-color,border-color,opacity] duration-200 ease-out ${surfaceClass} ${
+      className={`group/col isolate flex flex-col transition-[padding,background-color,border-color,opacity] duration-200 ease-out ${surfaceClass} ${
         isDragging ? 'opacity-40' : ''
       } ${
         isOver ? 'border-zinc-900 dark:border-zinc-400' : ''
@@ -191,10 +191,10 @@ export function CategoryColumn({
         )}
       </div>
 
-      {/* Links List */}
+      {/* Links List (internal scroll when a category holds many links) */}
       <div
         ref={setDroppableRef}
-        className="flex min-h-[34px] flex-1 flex-col transition-[gap] duration-200 ease-out"
+        className="cove-thin-scroll flex max-h-[min(420px,54vh)] min-h-[34px] flex-col overflow-y-auto overscroll-contain pr-1 transition-[gap] duration-200 ease-out"
         style={{ gap: `${rowGap}px` }}
       >
         <SortableContext

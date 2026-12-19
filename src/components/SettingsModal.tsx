@@ -834,7 +834,7 @@ export function SettingsModal({
                       </div>
 
                       {gradientFilter !== 'custom' ? (
-                        <div className="grid max-h-[248px] grid-cols-4 gap-2 overflow-y-auto pr-0.5">
+                        <div className="cove-thin-scroll grid max-h-[248px] grid-cols-4 gap-2 overflow-y-auto pr-1">
                           {GRADIENT_PRESETS.filter(
                             (g) =>
                               gradientFilter === 'all' ||

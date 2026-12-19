@@ -298,18 +298,24 @@ export function CategoryBoard({
     }
   };
 
-  const gridColsClass =
-    columns === 2
-      ? 'grid-cols-1 md:grid-cols-2'
-      : columns === 3
-        ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-        : columns === 4
-          ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
-          : 'grid-cols-[repeat(auto-fill,minmax(250px,1fr))]';
-
   const isDraggingLink = activeDrag?.type === 'link';
   const expandedCategories = categories.filter((c) => !c.collapsed);
   const collapsedCategories = categories.filter((c) => c.collapsed);
+
+  const maxCols = columns === 'auto' ? 4 : columns;
+  const effectiveCols = Math.max(
+    1,
+    Math.min(expandedCategories.length || 1, maxCols)
+  );
+
+  const gridColsClass =
+    effectiveCols === 1
+      ? 'mx-auto w-full max-w-md grid-cols-1'
+      : effectiveCols === 2
+        ? 'mx-auto w-full max-w-3xl grid-cols-1 md:grid-cols-2'
+        : effectiveCols === 3
+          ? 'mx-auto w-full max-w-5xl grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+          : 'w-full grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
 
   return (
     <DndContext
@@ -354,7 +360,7 @@ export function CategoryBoard({
               items={expandedCategories.map((c) => c.id)}
               strategy={rectSortingStrategy}
             >
-              <div className={`grid items-stretch gap-4 ${gridColsClass}`}>
+              <div className={`grid items-start gap-4 ${gridColsClass}`}>
                 {expandedCategories.map((category) => (
                   <CategoryColumn
                     key={category.id}
