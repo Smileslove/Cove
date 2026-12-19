@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { resolveFontFamily } from '../constants/fonts';
 import type { ClockConfig, Locale } from '../types';
 import { AnalogClock } from './AnalogClock';
+import { CalendarPopover } from './CalendarPopover';
 import { MatrixClock } from './MatrixClock';
 
 interface ClockDisplayProps {
@@ -9,6 +10,7 @@ interface ClockDisplayProps {
   locale: Locale;
   hasWallpaper: boolean;
   size?: 'sm' | 'lg';
+  enableCalendar?: boolean;
 }
 
 const DEFAULT_NUMERAL_FONT =
@@ -120,8 +122,11 @@ export function ClockDisplay({
   locale,
   hasWallpaper,
   size = 'lg',
+  enableCalendar = false,
 }: ClockDisplayProps) {
   const [now, setNow] = useState(() => new Date());
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const calendarContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!clock.show) return;
@@ -129,6 +134,20 @@ export function ClockDisplay({
     const timer = window.setInterval(() => setNow(new Date()), intervalMs);
     return () => window.clearInterval(timer);
   }, [clock.show, clock.showSeconds]);
+
+  useEffect(() => {
+    if (!calendarOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (
+        calendarContainerRef.current &&
+        !calendarContainerRef.current.contains(e.target as Node)
+      ) {
+        setCalendarOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    return () => document.removeEventListener('mousedown', onPointerDown);
+  }, [calendarOpen]);
 
   const rawHours = now.getHours();
   const displayHours = clock.use24Hour
@@ -289,20 +308,50 @@ export function ClockDisplay({
   return (
     <div className="flex flex-col items-center select-none">
       {renderTime()}
-      {clock.showDate && (
-        <p
-          style={dateFontStyle}
-          className={`${
-            size === 'sm' ? 'mt-2 text-[11px]' : 'mt-2.5 text-[13px]'
-          } font-normal tracking-[0.02em] ${
-            hasWallpaper
-              ? 'text-white/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)]'
-              : 'text-zinc-500 dark:text-zinc-400'
-          }`}
-        >
-          {dateString}
-        </p>
-      )}
+      {clock.showDate &&
+        (enableCalendar ? (
+          <div ref={calendarContainerRef} className="relative mt-2">
+            <button
+              type="button"
+              onClick={() => setCalendarOpen((v) => !v)}
+              aria-expanded={calendarOpen}
+              aria-haspopup="dialog"
+              style={dateFontStyle}
+              className={`rounded-[var(--cove-radius-ctrl)] px-2.5 py-0.5 text-[13px] font-normal tracking-[0.02em] transition-colors ${
+                hasWallpaper
+                  ? calendarOpen
+                    ? 'bg-white/15 text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)]'
+                    : 'text-white/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)] hover:bg-white/12 hover:text-white'
+                  : calendarOpen
+                    ? 'bg-zinc-900/[0.06] text-zinc-900 dark:bg-white/10 dark:text-zinc-100'
+                    : 'text-zinc-500 hover:bg-zinc-900/[0.05] hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-white/[0.07] dark:hover:text-zinc-200'
+              }`}
+            >
+              {dateString}
+            </button>
+
+            {calendarOpen && (
+              <CalendarPopover
+                today={now}
+                locale={locale}
+                onClose={() => setCalendarOpen(false)}
+              />
+            )}
+          </div>
+        ) : (
+          <p
+            style={dateFontStyle}
+            className={`${
+              size === 'sm' ? 'mt-2 text-[11px]' : 'mt-2.5 text-[13px]'
+            } font-normal tracking-[0.02em] ${
+              hasWallpaper
+                ? 'text-white/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)]'
+                : 'text-zinc-500 dark:text-zinc-400'
+            }`}
+          >
+            {dateString}
+          </p>
+        ))}
     </div>
   );
 }
@@ -322,6 +371,7 @@ export function ClockHeader({ clock, locale, hasWallpaper }: ClockHeaderProps) {
         locale={locale}
         hasWallpaper={hasWallpaper}
         size="lg"
+        enableCalendar
       />
     </header>
   );
