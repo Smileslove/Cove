@@ -106,7 +106,11 @@ export interface AppSettings {
   fontSize: FontSizePreset;
   fontPreset: FontPresetId;
   customFont: string;
+  pageTitle: string;
+  showSearchBar: boolean;
+  autoFocusSearch: boolean;
   openInNewTab: boolean;
+  openSearchInNewTab: boolean;
   columns: 'auto' | 2 | 3 | 4;
   spaceNavPosition: SpaceNavPosition;
   cardStyle: CardStyle;

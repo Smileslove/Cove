@@ -9,6 +9,8 @@ interface SearchBarProps {
   activeEngineId: string;
   onSelectEngine: (id: string) => void;
   hasWallpaper: boolean;
+  autoFocus?: boolean;
+  openInNewTab?: boolean;
 }
 
 function EngineGlyph({ engine }: { engine: SearchEngine }) {
@@ -32,6 +34,8 @@ export function SearchBar({
   activeEngineId,
   onSelectEngine,
   hasWallpaper,
+  autoFocus = true,
+  openInNewTab = false,
 }: SearchBarProps) {
   const { t } = useI18n();
   const [query, setQuery] = useState('');
@@ -70,7 +74,12 @@ export function SearchBar({
     const targetUrl = activeEngine.urlTemplate.includes('%s')
       ? activeEngine.urlTemplate.replace('%s', encoded)
       : `${activeEngine.urlTemplate}${encoded}`;
-    window.location.href = targetUrl;
+    if (openInNewTab) {
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      setQuery('');
+    } else {
+      window.location.href = targetUrl;
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -115,7 +124,7 @@ export function SearchBar({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
-          autoFocus
+          autoFocus={autoFocus}
           placeholder={t.searchPlaceholder}
           className="w-full bg-transparent px-3 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100 dark:placeholder:text-zinc-500"
         />

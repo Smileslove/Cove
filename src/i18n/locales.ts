@@ -123,6 +123,11 @@ export interface Dictionary {
   showDate: string;
   showSeconds: string;
   openInNewTab: string;
+  openSearchInNewTab: string;
+  autoFocusSearch: string;
+  showSearchBar: string;
+  pageTitleLabel: string;
+  pageTitlePlaceholder: string;
   columnsLabel: string;
   columnsAuto: string;
   spaceNavPositionLabel: string;
@@ -317,6 +322,11 @@ export const LOCALES: Record<Locale, Dictionary> = {
     showDate: '显示日期',
     showSeconds: '显示秒数',
     openInNewTab: '在新标签页中打开链接',
+    openSearchInNewTab: '在新标签页中打开搜索结果',
+    autoFocusSearch: '打开时自动聚焦搜索框',
+    showSearchBar: '显示搜索框',
+    pageTitleLabel: '标签页标题',
+    pageTitlePlaceholder: 'Cove',
     columnsLabel: '每行列数',
     columnsAuto: '自适应',
     spaceNavPositionLabel: '场景分栏位置',
@@ -509,6 +519,11 @@ export const LOCALES: Record<Locale, Dictionary> = {
     showDate: 'Show Date',
     showSeconds: 'Show Seconds',
     openInNewTab: 'Open links in new tab',
+    openSearchInNewTab: 'Open search results in new tab',
+    autoFocusSearch: 'Auto-focus search bar on open',
+    showSearchBar: 'Show Search Bar',
+    pageTitleLabel: 'Tab Title',
+    pageTitlePlaceholder: 'Cove',
     columnsLabel: 'Columns',
     columnsAuto: 'Auto',
     spaceNavPositionLabel: 'Spaces Navigation',

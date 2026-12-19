@@ -2,7 +2,7 @@ import Bookmark from 'kubai-icons-react/line/icons/bookmark';
 import FolderPlus from 'kubai-icons-react/line/icons/folder-plus';
 import Plus from 'kubai-icons-react/line/icons/plus';
 import Settings from 'kubai-icons-react/line/icons/settings';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BackgroundLayer } from './components/BackgroundLayer';
 import { CategoryBoard } from './components/CategoryBoard';
 import { CategoryModal } from './components/CategoryModal';
@@ -88,6 +88,11 @@ export function App() {
     }),
     [settings.locale]
   );
+
+  useEffect(() => {
+    const customTitle = settings.pageTitle?.trim();
+    document.title = customTitle || 'Cove';
+  }, [settings.pageTitle]);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [readingOpen, setReadingOpen] = useState(false);
@@ -202,16 +207,20 @@ export function App() {
           />
 
           {/* Search Bar */}
-          <div className={settings.clock.show ? 'mt-5' : 'mt-4'}>
-            <SearchBar
-              engines={searchEngines}
-              activeEngineId={settings.activeSearchEngineId}
-              onSelectEngine={(id) =>
-                updateSettings({ activeSearchEngineId: id })
-              }
-              hasWallpaper={hasWallpaper}
-            />
-          </div>
+          {settings.showSearchBar && (
+            <div className={settings.clock.show ? 'mt-5' : 'mt-4'}>
+              <SearchBar
+                engines={searchEngines}
+                activeEngineId={settings.activeSearchEngineId}
+                onSelectEngine={(id) =>
+                  updateSettings({ activeSearchEngineId: id })
+                }
+                hasWallpaper={hasWallpaper}
+                autoFocus={settings.autoFocusSearch}
+                openInNewTab={settings.openSearchInNewTab}
+              />
+            </div>
+          )}
 
           {/* Centered SpaceNav when position === 'center' */}
           {!isLeftRail && (

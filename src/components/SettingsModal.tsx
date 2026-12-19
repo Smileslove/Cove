@@ -477,12 +477,47 @@ export function SettingsModal({
                   />
                 </div>
                 <div className={rowClass}>
+                  <span className="shrink-0 text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                    {t.pageTitleLabel}
+                  </span>
+                  <input
+                    type="text"
+                    value={settings.pageTitle}
+                    onChange={(e) =>
+                      onUpdateSettings({ pageTitle: e.target.value })
+                    }
+                    placeholder={t.pageTitlePlaceholder}
+                    maxLength={40}
+                    className="w-44 rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-right text-xs text-zinc-800 placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                  />
+                </div>
+                <div className={rowClass}>
                   <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
                     {t.openInNewTab}
                   </span>
                   <Toggle
                     checked={settings.openInNewTab}
                     onChange={(v) => onUpdateSettings({ openInNewTab: v })}
+                  />
+                </div>
+                <div className={rowClass}>
+                  <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                    {t.openSearchInNewTab}
+                  </span>
+                  <Toggle
+                    checked={settings.openSearchInNewTab}
+                    onChange={(v) =>
+                      onUpdateSettings({ openSearchInNewTab: v })
+                    }
+                  />
+                </div>
+                <div className={rowClass}>
+                  <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                    {t.autoFocusSearch}
+                  </span>
+                  <Toggle
+                    checked={settings.autoFocusSearch}
+                    onChange={(v) => onUpdateSettings({ autoFocusSearch: v })}
                   />
                 </div>
               </div>
@@ -1499,6 +1534,18 @@ export function SettingsModal({
             {/* TAB 5: SEARCH ENGINES (Compact single-line rows + single-line add bar!) */}
             {activeTab === 'search' && (
               <div className="space-y-3.5">
+                <div className={cardGroupClass}>
+                  <div className={rowClass}>
+                    <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                      {t.showSearchBar}
+                    </span>
+                    <Toggle
+                      checked={settings.showSearchBar}
+                      onChange={(v) => onUpdateSettings({ showSearchBar: v })}
+                    />
+                  </div>
+                </div>
+
                 <div className={cardGroupClass}>
                   {searchEngines.map((engine: SearchEngine) => {
                     const isDefault =
