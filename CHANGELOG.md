@@ -3,6 +3,18 @@
 All notable changes to **Cove** will be documented in this file.  
 Format follows [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) & [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-19
+
+### Added
+- **WebDAV 安全云同步（可选）**：在「设置 → 数据」新增默认折叠的 WebDAV 同步模块，兼容坚果云、Nextcloud、群晖 NAS 等标准服务。采用 `optional_host_permissions` 按单域名动态授权（安装零额外权限提示，清除凭证时同步回收权限），凭证严格隔离在本地 `chrome.storage.local` 永不随同步或 JSON 备份导出；支持后台代理零 CORS 请求、公网强制 HTTPS、15 秒超时保护、按需自动建目录、30 秒防抖可选自动备份，以及基于浏览器原生 `Web Crypto API`（`PBKDF2-SHA256 + AES-256-GCM`）的可选端到端加密。
+- **搜索框站内即时联想**：在中央搜索框输入关键词时，自动下拉展示跨场景置顶链接、分组书签与稍后阅读的模糊匹配结果，支持方向键直达；默认不拦截回车，保持原生网页搜索习惯。
+- **浏览器右键快捷菜单（Chrome & Firefox MV3）**：在任意网页空白处或链接上右键支持一键「加入 Cove 稍后阅读」或「收藏到 Cove 导航」（带 URL 去重与扩展图标角标即时反馈）。
+- **云同步存储配额可视化**：在「设置 → 数据」实时展示 `chrome.storage.sync` 已用字节数与 100 KB 配额占比进度条。
+
+### Changed
+- **渐变壁纸与外观 0ms 零闪烁启动**：启动引导脚本同步缓存并第一时间还原当前渐变背景、全局强调色、圆角变量、字号与自定义标签页标题。
+- **文档完善**：在 `README.md` 补充离线开发者模式扩展的无损升级（固定目录覆盖 + 刷新）与 JSON 备份还原指南。
+
 ## [0.3.0] - 2026-12-19
 
 ### Added
