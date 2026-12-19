@@ -8,18 +8,39 @@
 ## 核心特性 / Features
 
 * **多场景空间（Spaces）与双位置导航**：支持按场景隔离常用站点（如 `主页` / `工作` / `日常`），可在设置中一键切换 **居中分段导航** 或 **左侧悬浮导航栏**。
-* **顶部不分组置顶区（Pinned Strip）**：每个场景内置独立的不分组高频置顶区，不想归类的常用网址一键直达，删空后自动隐藏。
-* **多列分组列表 & 长标题友好**：自适应多列等高布局（支持 `自适应 / 2 / 3 / 4` 列），横向单行整齐排版，超长网页标题悬停即时浮层展示完整名称；支持 **轻质感卡片** 与 **无边框极简** 双风格切换，以及分组一键折叠。
-* **三层高颜值图标体系**：
+* **顶部不分组置顶区（Pinned Strip）**：每个场景内置独立的不分组高频置顶区，支持智能简称提取与「图标 + 简称 / 纯图标」双模式，支持与下方分组之间双向自由拖拽。
+* **多列自适应分组看板 & 长标题友好**：支持 `自适应 / 2 / 3 / 4` 列，分组较少时自动水平居中；卡片按内容自适应高度，超长栏目自动启用固定标题栏 + `3px` 极细内部滚动条；超长标题悬停浮层展示完整名称；收起分组后自动收纳至页面底部悬浮胶囊条。
+* **纯色 / 渐变 / 本地图片三合一壁纸系统**：
+  * **12 套昼夜自适应纯色**：极简中性灰白黑与莫兰迪护眼色系
+  * **36 套内置高质感渐变**：极光弥散（12 套）+ OKLCH 浅色柔光（12 套）+ 宝石深色暮光（12 套），支持 **自定义起止色与 0°–360° 角度**、**胶片微颗粒质感**、**零重绘 GPU 缓慢呼吸流动** 及自动明暗前景对比度适配
+  * **本地高清图片壁纸**：仅存本地 IndexedDB，支持模糊度、暗角遮罩与卡片毛玻璃透明度调节
+* **全局外观精细定制**：支持浅色 / 深色 / 跟随系统、**全局强调色**（10 套精选 + 自由取色器）、**界面圆角预设与 `0–20px` 自由滑块**、**全局字号缩放**，以及支持原生 `queryLocalFonts()` 本机字体读取与等宽（Mono）自动识别标注的字体选择器。
+* **5 套重塑时钟 + 点击日期轻量农历月历**：内置 **极简**（数字滚动动效）、**翻页**（Braun/Fliqlo 质感）、**点阵**、**像素**（支持自定义亮灯色）与 **表盘** 5 种时钟样式，支持独立字体；点击时钟下方日期即刻浮出零占位极简月历（内置原生中国农历与周数）。
+* **稍后阅读（Reading List）与工具栏快速收藏（Popup）**：点击浏览器工具栏 Cove 图标可一键将当前网页收藏到指定场景分组，或一键加入「稍后阅读」待读清单；主页面右上角轻量抽屉随时查阅、标为已读与清理。
+* **四层高颜值图标体系（选色优先）**：
   1. 自动抓取网站 Favicon（Chrome MV3 原生 `/_favicon/` 离线接口）
-  2. 内置精选 **Simple Icons 品牌图标**（自动适配暗色单色品牌）与 **Lucide 线条图标** 即时搜索
-  3. 失败或未设置时平滑降级为莫兰迪色首字母徽章
-* **4 套硬件感时钟 + 独立字体**：内置 **5×9 点阵 LED（Dot-Matrix）**、**方格像素（Pixel）**、**分格机械（Split Tile）** 与 **极简数字** 4 种时钟样式；支持时钟与日期独立设置字体。
-* **可搜索字体选择器（本机字体检测 + 等宽标注）**：内置 5 套精选字体预设，Chrome / Edge / Arc 支持通过原生 `queryLocalFonts()` 一键读取本机已安装字体，并通过 Canvas 字符度量自动识别标注 **等宽（Mono）** 字体，支持「全部 / 仅等宽」筛选。
-* **纯粹多引擎搜索**：内置常用搜索引擎并支持自定义 URL 模板（`%s` 占位），输入框为空时按 `Tab` 快速循环切换引擎。
-* **无模式拖拽排序**：悬停卡片或条目浮现微弱编辑按钮，支持同组排序、跨分类拖拽与分类列重排（带防误触拖动阈值）。
-* **分栏设置中心 & 本地壁纸**：左侧分栏居中设置弹窗（外观主题 / 壁纸质感 / 布局行为 / 时钟日期 / 搜索引擎 / 同步备份）；自定义壁纸仅存本地 IndexedDB，支持模糊度、暗角遮罩与卡片不透明度调节。
-* **零账号、纯净云同步 & 中英双语**：配置通过 `chrome.storage.sync` 自动分片同步，支持 JSON 一键导出与校验导入，完整内置简体中文 / English 双语。
+  2. 内置精选 **Kubai 动效图标**（86 个分层动效图标，MIT）与 **Lucide 线条图标**
+  3. 内置 **Simple Icons 品牌图标**（默认展示品牌官方原色，支持自定义覆写与彩虹自由取色）
+  4. 失败或未设置时平滑降级为首字母徽章
+* **纯粹多引擎搜索**：支持自定义 URL 模板（`%s` 占位）、空输入按 `Tab` 循环切换引擎、隐藏搜索框、自定义自动聚焦与新标签页打开搜索结果。
+* **零账号、纯净云同步 & 中英双语**：配置通过 `chrome.storage.sync` 自动分片同步，支持 JSON 一键导出与校验导入，完整内置简体中文 / English 双语，兼容 Chrome / Edge / Arc / Brave 与 Firefox Manifest V3。
+
+---
+
+## 安装与下载 / Install
+
+前往 GitHub [Releases](../../releases) 页面下载最新版本的构建压缩包：
+* Chrome / Edge / Arc / Brave：下载 `cove-chrome-v*.zip` 并解压
+* Firefox：下载 `cove-firefox-v*.zip` 并解压
+
+### 在 Chrome / Edge / Arc 中加载
+1. 打开 `chrome://extensions/`
+2. 开启右上角 **开发者模式（Developer mode）**
+3. 点击 **加载已解压的扩展程序（Load unpacked）**，选择解压后的目录（或本地构建的 `dist/` 目录）
+
+### 在 Firefox 中加载
+1. 打开 `about:debugging#/runtime/this-firefox`
+2. 点击 **临时载入附加组件（Load Temporary Add-on…）**，选择 `manifest.json`
 
 ---
 
@@ -40,24 +61,15 @@ pnpm build
 pnpm build:firefox
 ```
 
-### 在 Chrome / Edge / Arc 中加载
-1. 打开 `chrome://extensions/`
-2. 开启右上角 **开发者模式（Developer mode）**
-3. 点击 **加载已解压的扩展程序（Load unpacked）**，选择项目中的 `dist/` 目录
-
-### 在 Firefox 中临时加载
-1. 打开 `about:debugging#/runtime/this-firefox`
-2. 点击 **临时载入附加组件（Load Temporary Add-on…）**，选择 `dist-firefox/manifest.json`
-
 ---
 
 ## 技术栈 / Tech Stack
 
-* React 19 + TypeScript + Vite
+* React 19 + TypeScript + Vite 6
 * Tailwind CSS v4
 * `@dnd-kit/core` & `@dnd-kit/sortable`
-* `lucide-react` & `simple-icons`
-* Chrome / Firefox Manifest V3 (`chrome.storage.sync` + `IndexedDB` + Local Font Access API)
+* `kubai-icons-react`（MIT）、`lucide-react` & `simple-icons`
+* Chrome / Firefox Manifest V3（`chrome.storage.sync` + `IndexedDB` + Local Font Access API + 原生 `Intl` 农历）
 
 ## License
 
