@@ -2,6 +2,18 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
+  :root {
+    --cove-accent: #18181b;
+    --cove-accent-fg: #ffffff;
+    --cove-radius-card: 8px;
+    --cove-radius-ctrl: 6px;
+  }
+
+  .dark {
+    --cove-accent: #f4f4f5;
+    --cove-accent-fg: #09090b;
+  }
+
   html,
   body,
   #root {
@@ -164,6 +176,19 @@
 
 .cove-gradient-flow {
   animation: cove-gradient-breathe 26s ease-in-out infinite;
+}
+
+.cove-accent-solid {
+  background-color: var(--cove-accent);
+  color: var(--cove-accent-fg);
+}
+
+.cove-accent-range {
+  accent-color: var(--cove-accent);
+}
+
+.cove-search-focus:focus-within {
+  border-color: var(--cove-accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

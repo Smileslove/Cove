@@ -1,7 +1,17 @@
 import { useEffect, useState } from 'react';
+import {
+  FONT_SIZE_ROOT_PERCENT,
+  resolveAccentTokens,
+  resolveCornerRadiusTokens,
+} from '../constants/appearance';
 import { resolveFontFamily } from '../constants/fonts';
 import { getThemePreset } from '../constants/themes';
-import type { FontPresetId, ThemeMode } from '../types';
+import type {
+  AccentColorId,
+  FontPresetId,
+  FontSizePreset,
+  ThemeMode,
+} from '../types';
 
 function getSystemPrefersDark(): boolean {
   if (typeof window === 'undefined') return false;
@@ -12,7 +22,10 @@ export function useTheme(
   mode: ThemeMode,
   presetId: string,
   fontPreset: FontPresetId = 'system',
-  customFont = ''
+  customFont = '',
+  accentColor: AccentColorId = 'mono',
+  cornerRadius = 8,
+  fontSize: FontSizePreset = 'md'
 ) {
   const [systemDark, setSystemDark] = useState(getSystemPrefersDark);
 
@@ -26,13 +39,22 @@ export function useTheme(
   const isDark = mode === 'dark' || (mode === 'system' && systemDark);
   const preset = getThemePreset(presetId);
   const fontFamily = resolveFontFamily(fontPreset, customFont);
+  const accent = resolveAccentTokens(accentColor, isDark);
+  const radius = resolveCornerRadiusTokens(cornerRadius);
+  const rootFontSize =
+    FONT_SIZE_ROOT_PERCENT[fontSize] ?? FONT_SIZE_ROOT_PERCENT.md;
 
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('dark', isDark);
     const fallback = isDark ? preset.darkFallback : preset.lightFallback;
     root.style.background = fallback;
+    root.style.fontSize = rootFontSize;
     root.style.setProperty('--cove-font', fontFamily);
+    root.style.setProperty('--cove-accent', accent.bg);
+    root.style.setProperty('--cove-accent-fg', accent.fg);
+    root.style.setProperty('--cove-radius-card', radius.card);
+    root.style.setProperty('--cove-radius-ctrl', radius.ctrl);
 
     try {
       localStorage.setItem(
@@ -42,7 +64,7 @@ export function useTheme(
     } catch {
       // ignore
     }
-  }, [isDark, mode, preset, fontFamily]);
+  }, [isDark, mode, preset, fontFamily, accent, radius, rootFontSize]);
 
   return { isDark, preset };
 }

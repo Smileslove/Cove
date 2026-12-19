@@ -75,9 +75,25 @@ export function normalizeCoveData(
         ? 'image'
         : 'none';
 
+  const rawRadius = partial.settings?.cornerRadius as
+    | number
+    | string
+    | undefined;
+  let normalizedCornerRadius = defaults.settings.cornerRadius;
+  if (typeof rawRadius === 'number' && Number.isFinite(rawRadius)) {
+    normalizedCornerRadius = Math.max(0, Math.min(20, Math.round(rawRadius)));
+  } else if (rawRadius === 'sharp') {
+    normalizedCornerRadius = 4;
+  } else if (rawRadius === 'round') {
+    normalizedCornerRadius = 14;
+  } else if (rawRadius === 'default') {
+    normalizedCornerRadius = 8;
+  }
+
   const mergedSettings = {
     ...defaults.settings,
     ...(partial.settings ?? {}),
+    cornerRadius: normalizedCornerRadius,
     clock: {
       ...defaults.settings.clock,
       ...(partial.settings?.clock ?? {}),

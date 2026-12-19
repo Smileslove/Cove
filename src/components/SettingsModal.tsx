@@ -21,6 +21,11 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
+  ACCENT_COLORS,
+  CORNER_RADIUS_PRESETS,
+  isCustomHexAccent,
+} from '../constants/appearance';
+import {
   GRADIENT_PRESETS,
   buildCustomGradientCss,
   resolveGradientTone,
@@ -35,6 +40,7 @@ import type {
   CardStyle,
   ClockStyle,
   CoveData,
+  FontSizePreset,
   ListDensity,
   Locale,
   PinnedStyle,
@@ -85,13 +91,13 @@ function Toggle({
       aria-checked={checked}
       onClick={() => onChange(!checked)}
       className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
-        checked ? 'bg-zinc-900 dark:bg-zinc-100' : 'bg-zinc-300 dark:bg-zinc-700'
+        checked ? 'cove-accent-solid' : 'bg-zinc-300 dark:bg-zinc-700'
       }`}
     >
       <span
         className={`inline-block h-3.5 w-3.5 transform rounded-full shadow-xs transition-transform ${
           checked
-            ? 'translate-x-[18px] bg-white dark:bg-zinc-950'
+            ? 'translate-x-[18px] bg-[var(--cove-accent-fg)]'
             : 'translate-x-[3px] bg-white'
         }`}
       />
@@ -241,7 +247,7 @@ export function SettingsModal({
   ];
 
   const cardGroupClass =
-    'divide-y divide-zinc-200/70 rounded-lg border border-zinc-200/80 bg-zinc-50/40 dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-950/35';
+    'divide-y divide-zinc-200/70 rounded-[var(--cove-radius-card)] border border-zinc-200/80 bg-zinc-50/40 dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-950/35';
   const rowClass = 'flex h-11 items-center justify-between gap-4 px-3.5';
 
   return (
@@ -281,9 +287,9 @@ export function SettingsModal({
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  className={`flex shrink-0 items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                  className={`flex shrink-0 items-center gap-2 rounded-[var(--cove-radius-ctrl)] px-2.5 py-1.5 text-xs font-medium transition-colors ${
                     active
-                      ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                      ? 'cove-accent-solid'
                       : 'text-zinc-600 hover:bg-zinc-200/60 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-100'
                   }`}
                 >
@@ -496,6 +502,153 @@ export function SettingsModal({
                       onChange={(v) => onUpdateSettings({ themeMode: v })}
                     />
                   </div>
+
+                  <div className={rowClass}>
+                    <span className="shrink-0 text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                      {t.accentColorLabel}
+                    </span>
+                    <div className="flex flex-wrap items-center justify-end gap-1.5">
+                      {ACCENT_COLORS.map((item) => {
+                        const active = settings.accentColor === item.id;
+                        const dotBg = isDark ? item.dark : item.light;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            title={
+                              locale === 'zh-CN' ? item.nameZh : item.nameEn
+                            }
+                            aria-label={
+                              locale === 'zh-CN' ? item.nameZh : item.nameEn
+                            }
+                            onClick={() =>
+                              onUpdateSettings({ accentColor: item.id })
+                            }
+                            style={{ backgroundColor: dotBg }}
+                            className={`flex h-4.5 w-4.5 items-center justify-center rounded-full border border-black/10 transition-transform dark:border-white/15 ${
+                              active
+                                ? 'scale-110 ring-2 ring-zinc-900/25 ring-offset-1.5 ring-offset-white dark:ring-white/40 dark:ring-offset-[#111113]'
+                                : 'opacity-85 hover:scale-105 hover:opacity-100'
+                            }`}
+                          >
+                            {active && (
+                              <Check
+                                className="h-2.5 w-2.5 stroke-[3]"
+                                style={{
+                                  color: isDark ? item.darkFg : item.lightFg,
+                                }}
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
+
+                      {/* Custom Rainbow Accent Color Picker */}
+                      <label
+                        title={t.accentColorCustom}
+                        aria-label={t.accentColorCustom}
+                        style={{
+                          background: isCustomHexAccent(settings.accentColor)
+                            ? settings.accentColor
+                            : 'conic-gradient(from 0deg, #ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6, #ec4899, #ef4444)',
+                        }}
+                        className={`relative flex h-4.5 w-4.5 cursor-pointer items-center justify-center rounded-full border border-black/15 transition-transform dark:border-white/20 ${
+                          isCustomHexAccent(settings.accentColor)
+                            ? 'scale-110 ring-2 ring-zinc-900/25 ring-offset-1.5 ring-offset-white dark:ring-white/40 dark:ring-offset-[#111113]'
+                            : 'opacity-90 hover:scale-105 hover:opacity-100'
+                        }`}
+                      >
+                        {isCustomHexAccent(settings.accentColor) && (
+                          <Check className="h-2.5 w-2.5 stroke-[3] text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]" />
+                        )}
+                        <input
+                          type="color"
+                          value={
+                            isCustomHexAccent(settings.accentColor)
+                              ? settings.accentColor
+                              : '#2563eb'
+                          }
+                          onChange={(e) =>
+                            onUpdateSettings({ accentColor: e.target.value })
+                          }
+                          className="sr-only"
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className={rowClass}>
+                    <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                      {t.cornerRadiusLabel}
+                    </span>
+                    <div className="inline-flex shrink-0 items-center gap-0.5 rounded-md border border-zinc-200/80 bg-zinc-100/90 p-0.5 dark:border-zinc-800 dark:bg-zinc-900">
+                      {CORNER_RADIUS_PRESETS.map((preset) => {
+                        const active = settings.cornerRadius === preset.value;
+                        const label =
+                          preset.id === 'sharp'
+                            ? t.cornerRadiusSharp
+                            : preset.id === 'round'
+                              ? t.cornerRadiusRound
+                              : t.cornerRadiusDefault;
+                        return (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            onClick={() =>
+                              onUpdateSettings({ cornerRadius: preset.value })
+                            }
+                            className={`rounded px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-all duration-150 ${
+                              active
+                                ? 'bg-white text-zinc-950 shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-zinc-800 dark:text-zinc-50 dark:shadow-none'
+                                : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className={rowClass}>
+                    <span className="shrink-0 text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                      {t.cornerRadiusCustomLabel}
+                    </span>
+                    <div className="flex w-52 items-center gap-2.5">
+                      <input
+                        type="range"
+                        min={0}
+                        max={20}
+                        step={1}
+                        value={settings.cornerRadius}
+                        onChange={(e) =>
+                          onUpdateSettings({
+                            cornerRadius: Number(e.target.value),
+                          })
+                        }
+                        className="cove-accent-range flex-1"
+                      />
+                      <span className="w-9 text-right font-mono text-[11px] tabular-nums text-zinc-400">
+                        {settings.cornerRadius}px
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className={rowClass}>
+                    <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                      {t.fontSizeLabel}
+                    </span>
+                    <Segmented<FontSizePreset>
+                      value={settings.fontSize}
+                      options={[
+                        { id: 'sm', label: t.fontSizeSm },
+                        { id: 'md', label: t.fontSizeMd },
+                        { id: 'lg', label: t.fontSizeLg },
+                      ]}
+                      onChange={(v) => onUpdateSettings({ fontSize: v })}
+                    />
+                  </div>
+
                   <div className={rowClass}>
                     <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
                       {t.fontPresetLabel}
@@ -855,7 +1008,7 @@ export function SettingsModal({
                                     },
                                   })
                                 }
-                                className="flex-1 accent-zinc-900 dark:accent-zinc-100"
+                                className="flex-1 cove-accent-range"
                               />
                               <span className="w-10 text-right font-mono text-[11px] tabular-nums text-zinc-400">
                                 {settings.wallpaper.customGradient.angle}°
@@ -913,7 +1066,7 @@ export function SettingsModal({
                               },
                             })
                           }
-                          className="flex-1 accent-zinc-900 dark:accent-zinc-100"
+                          className="flex-1 cove-accent-range"
                         />
                         <span className="w-9 text-right font-mono text-[11px] tabular-nums text-zinc-400">
                           {settings.wallpaper.cardOpacity}%
@@ -1021,7 +1174,7 @@ export function SettingsModal({
                                 },
                               })
                             }
-                            className="flex-1 accent-zinc-900 dark:accent-zinc-100"
+                            className="flex-1 cove-accent-range"
                           />
                           <span className="w-9 text-right font-mono text-[11px] tabular-nums text-zinc-400">
                             {settings.wallpaper.blur}px
@@ -1045,7 +1198,7 @@ export function SettingsModal({
                                 },
                               })
                             }
-                            className="flex-1 accent-zinc-900 dark:accent-zinc-100"
+                            className="flex-1 cove-accent-range"
                           />
                           <span className="w-9 text-right font-mono text-[11px] tabular-nums text-zinc-400">
                             {settings.wallpaper.scrim}%
@@ -1069,7 +1222,7 @@ export function SettingsModal({
                                 },
                               })
                             }
-                            className="flex-1 accent-zinc-900 dark:accent-zinc-100"
+                            className="flex-1 cove-accent-range"
                           />
                           <span className="w-9 text-right font-mono text-[11px] tabular-nums text-zinc-400">
                             {settings.wallpaper.cardOpacity}%
@@ -1160,7 +1313,7 @@ export function SettingsModal({
                       onChange={(e) =>
                         onUpdateSettings({ rowGap: Number(e.target.value) })
                       }
-                      className="flex-1 accent-zinc-900 dark:accent-zinc-100"
+                      className="flex-1 cove-accent-range"
                     />
                     <span className="w-8 text-right font-mono text-[11px] tabular-nums text-zinc-400">
                       {settings.rowGap}px

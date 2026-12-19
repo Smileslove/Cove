@@ -2,6 +2,10 @@ export type Locale = 'zh-CN' | 'en-US';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 
+export type AccentColorId = string; // preset id ('mono' | 'blue' | ...) or '#RRGGBB'
+
+export type FontSizePreset = 'sm' | 'md' | 'lg';
+
 export type SpaceNavPosition = 'center' | 'left';
 
 export type CardStyle = 'card' | 'minimal';
@@ -97,6 +101,9 @@ export interface AppSettings {
   locale: Locale;
   themeMode: ThemeMode;
   themePresetId: string;
+  accentColor: AccentColorId;
+  cornerRadius: number; // 0 - 20 px
+  fontSize: FontSizePreset;
   fontPreset: FontPresetId;
   customFont: string;
   openInNewTab: boolean;

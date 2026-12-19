@@ -86,10 +86,10 @@ export function SearchBar({
     <div className="relative mx-auto w-full max-w-xl" ref={dropdownRef}>
       <form
         onSubmit={handleSubmit}
-        className={`group flex items-center rounded-lg border transition-colors duration-150 ${
+        className={`cove-search-focus group flex items-center rounded-[var(--cove-radius-card)] border transition-colors duration-150 ${
           hasWallpaper
-            ? 'border-white/20 bg-white/85 backdrop-blur-xl focus-within:border-white/60 focus-within:bg-white/95 dark:border-white/15 dark:bg-zinc-950/75 dark:focus-within:border-white/35 dark:focus-within:bg-zinc-950/90'
-            : 'border-zinc-200 bg-white focus-within:border-zinc-900 dark:border-zinc-800 dark:bg-[#111113] dark:focus-within:border-zinc-500'
+            ? 'border-white/20 bg-white/85 backdrop-blur-xl focus-within:bg-white/95 dark:border-white/15 dark:bg-zinc-950/75 dark:focus-within:bg-zinc-950/90'
+            : 'border-zinc-200 bg-white dark:border-zinc-800 dark:bg-[#111113]'
         }`}
       >
         {/* Engine Switcher Button */}

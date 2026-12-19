@@ -59,6 +59,17 @@ export interface Dictionary {
   themeLight: string;
   themeDark: string;
   themePreset: string;
+  accentColorLabel: string;
+  accentColorCustom: string;
+  cornerRadiusLabel: string;
+  cornerRadiusSharp: string;
+  cornerRadiusDefault: string;
+  cornerRadiusRound: string;
+  cornerRadiusCustomLabel: string;
+  fontSizeLabel: string;
+  fontSizeSm: string;
+  fontSizeMd: string;
+  fontSizeLg: string;
   fontPresetLabel: string;
   customFontLabel: string;
   customFontPlaceholder: string;
@@ -242,6 +253,17 @@ export const LOCALES: Record<Locale, Dictionary> = {
     themeLight: '浅色',
     themeDark: '深色',
     themePreset: '精选主题色',
+    accentColorLabel: '全局强调色',
+    accentColorCustom: '自定义强调色',
+    cornerRadiusLabel: '圆角预设',
+    cornerRadiusSharp: '锐利',
+    cornerRadiusDefault: '标准',
+    cornerRadiusRound: '圆润',
+    cornerRadiusCustomLabel: '圆角大小',
+    fontSizeLabel: '全局字号',
+    fontSizeSm: '紧凑',
+    fontSizeMd: '标准',
+    fontSizeLg: '舒适',
     fontPresetLabel: '界面字体',
     customFontLabel: '本机自定义字体（可选）',
     customFontPlaceholder: '输入字体名，或点击右侧检测本机字体',
@@ -423,6 +445,17 @@ export const LOCALES: Record<Locale, Dictionary> = {
     themeLight: 'Light',
     themeDark: 'Dark',
     themePreset: 'Curated Themes',
+    accentColorLabel: 'Accent Color',
+    accentColorCustom: 'Custom accent color',
+    cornerRadiusLabel: 'Radius Preset',
+    cornerRadiusSharp: 'Sharp',
+    cornerRadiusDefault: 'Default',
+    cornerRadiusRound: 'Round',
+    cornerRadiusCustomLabel: 'Corner Radius',
+    fontSizeLabel: 'Font Size',
+    fontSizeSm: 'Compact',
+    fontSizeMd: 'Default',
+    fontSizeLg: 'Large',
     fontPresetLabel: 'Typography',
     customFontLabel: 'Custom Local Font (optional)',
     customFontPlaceholder: 'Type a font name or detect local fonts',

@@ -85,7 +85,7 @@ export function PinnedChip({
       {...listeners}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className={`group/chip relative flex items-center rounded-md border transition-colors duration-150 ${
+      className={`group/chip relative flex items-center rounded-[var(--cove-radius-ctrl)] border transition-colors duration-150 ${
         isDragging
           ? 'opacity-35'
           : isOverlay

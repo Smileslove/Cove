@@ -27,7 +27,7 @@ export function SpaceNav({
   const renderCenterBar = (extraClass = '') => (
     <nav aria-label="Spaces" className={`flex justify-center ${extraClass}`}>
       <div
-        className={`inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-lg border p-0.5 transition-colors ${
+        className={`inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-[var(--cove-radius-card)] border p-0.5 transition-colors ${
           hasWallpaper
             ? 'border-white/18 bg-black/35 backdrop-blur-xl'
             : 'border-zinc-200/90 bg-zinc-100/85 dark:border-zinc-800 dark:bg-zinc-900/90'
@@ -41,7 +41,7 @@ export function SpaceNav({
                 type="button"
                 onClick={() => onSelect(sp.id)}
                 onDoubleClick={() => onEdit(sp)}
-                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium whitespace-nowrap transition-all ${
+                className={`inline-flex items-center gap-1.5 rounded-[var(--cove-radius-ctrl)] px-3 py-1 text-xs font-medium whitespace-nowrap transition-all ${
                   active
                     ? hasWallpaper
                       ? 'bg-white text-zinc-950 group-hover/item:pr-6'

@@ -96,13 +96,13 @@ export function CategoryColumn({
 
   const surfaceClass = isMinimal
     ? hasWallpaper
-      ? `rounded-lg bg-zinc-950/45 ${cardPadClass} backdrop-blur-md`
+      ? `rounded-[var(--cove-radius-card)] bg-zinc-950/45 ${cardPadClass} backdrop-blur-md`
       : 'px-1 py-0.5'
     : useGlass
       ? hasWallpaper
-        ? `rounded-lg border border-white/20 ${cardPadClass} backdrop-blur-xl dark:border-white/12`
-        : `rounded-lg border border-zinc-900/[0.07] shadow-[0_1px_2px_rgba(0,0,0,0.03)] ${cardPadClass} backdrop-blur-xl dark:border-white/12`
-      : `rounded-lg border border-zinc-200/90 bg-white ${cardPadClass} dark:border-zinc-800/90 dark:bg-[#111113]`;
+        ? `rounded-[var(--cove-radius-card)] border border-white/20 ${cardPadClass} backdrop-blur-xl dark:border-white/12`
+        : `rounded-[var(--cove-radius-card)] border border-zinc-900/[0.07] shadow-[0_1px_2px_rgba(0,0,0,0.03)] ${cardPadClass} backdrop-blur-xl dark:border-white/12`
+      : `rounded-[var(--cove-radius-card)] border border-zinc-200/90 bg-white ${cardPadClass} dark:border-zinc-800/90 dark:bg-[#111113]`;
 
   return (
     <section

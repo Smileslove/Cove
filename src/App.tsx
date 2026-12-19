@@ -62,7 +62,10 @@ export function App() {
     settings.themeMode,
     settings.themePresetId,
     settings.fontPreset,
-    settings.customFont
+    settings.customFont,
+    settings.accentColor,
+    settings.cornerRadius,
+    settings.fontSize
   );
   const isImageWallpaper =
     settings.wallpaper.mode === 'image' && Boolean(wallpaperUrl);
@@ -131,7 +134,7 @@ export function App() {
           >
             <Bookmark size={15} strokeWidth={1.85} trigger="parent" />
             {unreadReadingCount > 0 && (
-              <span className="pointer-events-none absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-zinc-900 px-1 font-mono text-[10px] font-medium leading-none text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-950">
+              <span className="cove-accent-solid pointer-events-none absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 font-mono text-[10px] font-medium leading-none shadow-xs">
                 {unreadReadingCount > 99 ? '99+' : unreadReadingCount}
               </span>
             )}
