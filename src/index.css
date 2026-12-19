@@ -108,3 +108,69 @@
 .cove-flip-tick {
   animation: cove-flip-tick 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+/* Ambient wallpaper motion (GPU-composited, subtle breathing drift) */
+@keyframes cove-aurora-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(4%, 3%, 0) scale(1.06);
+  }
+}
+
+@keyframes cove-aurora-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-4%, 4%, 0) scale(1.05);
+  }
+}
+
+@keyframes cove-aurora-drift-c {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(3%, -4%, 0) scale(1.07);
+  }
+}
+
+@keyframes cove-gradient-breathe {
+  0%,
+  100% {
+    transform: translate3d(-4%, -3%, 0) scale(1.02);
+  }
+  50% {
+    transform: translate3d(4%, 3%, 0) scale(1.06);
+  }
+}
+
+.cove-aurora-blob-0 {
+  animation: cove-aurora-drift-a 24s ease-in-out infinite;
+}
+
+.cove-aurora-blob-1 {
+  animation: cove-aurora-drift-b 28s ease-in-out infinite;
+}
+
+.cove-aurora-blob-2 {
+  animation: cove-aurora-drift-c 32s ease-in-out infinite;
+}
+
+.cove-gradient-flow {
+  animation: cove-gradient-breathe 26s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cove-aurora-blob-0,
+  .cove-aurora-blob-1,
+  .cove-aurora-blob-2,
+  .cove-gradient-flow {
+    animation: none;
+  }
+}

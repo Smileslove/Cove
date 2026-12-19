@@ -13,6 +13,7 @@ import { SearchBar } from './components/SearchBar';
 import { SettingsModal } from './components/SettingsModal';
 import { SpaceModal } from './components/SpaceModal';
 import { SpaceNav } from './components/SpaceNav';
+import { resolveGradientTone } from './constants/gradients';
 import { useCoveStore } from './hooks/useCoveStore';
 import { useTheme } from './hooks/useTheme';
 import { LOCALES } from './i18n/locales';
@@ -63,7 +64,18 @@ export function App() {
     settings.fontPreset,
     settings.customFont
   );
-  const hasWallpaper = settings.wallpaper.enabled && Boolean(wallpaperUrl);
+  const isImageWallpaper =
+    settings.wallpaper.mode === 'image' && Boolean(wallpaperUrl);
+  const isGradientWallpaper = settings.wallpaper.mode === 'gradient';
+  const gradientTone = isGradientWallpaper
+    ? resolveGradientTone(
+        settings.wallpaper.gradientId,
+        settings.wallpaper.customGradient
+      )
+    : null;
+  const hasWallpaper =
+    isImageWallpaper || (isGradientWallpaper && gradientTone === 'dark');
+  const hasGlassCard = isImageWallpaper || isGradientWallpaper;
   const isLeftRail = settings.spaceNavPosition === 'left';
 
   const i18nValue = useMemo(
@@ -221,6 +233,7 @@ export function App() {
               columns={settings.columns}
               openInNewTab={settings.openInNewTab}
               hasWallpaper={hasWallpaper}
+              hasGlassCard={hasGlassCard}
               cardOpacity={settings.wallpaper.cardOpacity}
               cardStyle={settings.cardStyle}
               pinnedStyle={settings.pinnedStyle}

@@ -40,6 +40,7 @@ interface CategoryBoardProps {
   columns: 'auto' | 2 | 3 | 4;
   openInNewTab: boolean;
   hasWallpaper: boolean;
+  hasGlassCard?: boolean;
   cardOpacity: number;
   cardStyle: CardStyle;
   pinnedStyle: PinnedStyle;
@@ -114,6 +115,7 @@ export function CategoryBoard({
   columns,
   openInNewTab,
   hasWallpaper,
+  hasGlassCard = false,
   cardOpacity,
   cardStyle,
   pinnedStyle,
@@ -359,6 +361,7 @@ export function CategoryBoard({
                     category={category}
                     openInNewTab={openInNewTab}
                     hasWallpaper={hasWallpaper}
+                    hasGlassCard={hasGlassCard}
                     cardOpacity={cardOpacity}
                     cardStyle={cardStyle}
                     density={density}
@@ -427,6 +430,7 @@ export function CategoryBoard({
               category={activeDrag.category}
               openInNewTab={openInNewTab}
               hasWallpaper={hasWallpaper}
+              hasGlassCard={hasGlassCard}
               cardOpacity={cardOpacity}
               cardStyle={cardStyle}
               density={density}

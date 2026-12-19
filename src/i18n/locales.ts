@@ -82,6 +82,22 @@ export interface Dictionary {
   wallpaperBlur: string;
   wallpaperScrim: string;
   cardOpacity: string;
+  wallpaperModeLabel: string;
+  wallpaperModeNone: string;
+  wallpaperModeGradient: string;
+  wallpaperModeImage: string;
+  wallpaperNoneHint: string;
+  gradientFilterAll: string;
+  gradientFilterAurora: string;
+  gradientFilterSoft: string;
+  gradientFilterDusk: string;
+  gradientFilterCustom: string;
+  gradientColorFrom: string;
+  gradientColorTo: string;
+  gradientSwapColors: string;
+  gradientAngle: string;
+  wallpaperGrain: string;
+  wallpaperAnimate: string;
   showClock: string;
   clockStyleLabel: string;
   clockStyleMinimal: string;
@@ -249,6 +265,22 @@ export const LOCALES: Record<Locale, Dictionary> = {
     wallpaperBlur: '背景模糊度',
     wallpaperScrim: '暗角遮罩强度',
     cardOpacity: '卡片不透明度',
+    wallpaperModeLabel: '背景样式',
+    wallpaperModeNone: '默认纯色',
+    wallpaperModeGradient: '内置渐变',
+    wallpaperModeImage: '本地图片',
+    wallpaperNoneHint: '当前使用「外观」中选择的主题底色；切换至「内置渐变」即可体验极光弥散与低饱和柔光背景。',
+    gradientFilterAll: '全部',
+    gradientFilterAurora: '极光弥散',
+    gradientFilterSoft: '浅色柔光',
+    gradientFilterDusk: '深色暮光',
+    gradientFilterCustom: '自定义',
+    gradientColorFrom: '起始色',
+    gradientColorTo: '结束色',
+    gradientSwapColors: '交换起止色',
+    gradientAngle: '渐变角度',
+    wallpaperGrain: '微颗粒质感',
+    wallpaperAnimate: '缓慢呼吸流动',
     showClock: '显示时钟',
     clockStyleLabel: '时钟样式',
     clockStyleMinimal: '极简',
@@ -414,6 +446,22 @@ export const LOCALES: Record<Locale, Dictionary> = {
     wallpaperBlur: 'Background Blur',
     wallpaperScrim: 'Scrim Dimming',
     cardOpacity: 'Card Opacity',
+    wallpaperModeLabel: 'Background',
+    wallpaperModeNone: 'Solid Theme',
+    wallpaperModeGradient: 'Gradients',
+    wallpaperModeImage: 'Local Image',
+    wallpaperNoneHint: 'Using the solid theme background from Appearance. Switch to Gradients for aurora mesh or soft tones.',
+    gradientFilterAll: 'All',
+    gradientFilterAurora: 'Aurora',
+    gradientFilterSoft: 'Soft Light',
+    gradientFilterDusk: 'Dusk',
+    gradientFilterCustom: 'Custom',
+    gradientColorFrom: 'Start',
+    gradientColorTo: 'End',
+    gradientSwapColors: 'Swap colors',
+    gradientAngle: 'Angle',
+    wallpaperGrain: 'Fine Film Grain',
+    wallpaperAnimate: 'Ambient Motion',
     showClock: 'Show Clock',
     clockStyleLabel: 'Clock Style',
     clockStyleMinimal: 'Minimal',

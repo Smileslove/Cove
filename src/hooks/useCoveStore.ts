@@ -511,6 +511,7 @@ export function useCoveStore() {
         wallpaper: {
           ...data.settings.wallpaper,
           enabled: true,
+          mode: 'image',
         },
       });
     },
@@ -526,7 +527,11 @@ export function useCoveStore() {
     updateSettings({
       wallpaper: {
         ...data.settings.wallpaper,
-        enabled: false,
+        enabled: data.settings.wallpaper.mode === 'gradient',
+        mode:
+          data.settings.wallpaper.mode === 'image'
+            ? 'none'
+            : data.settings.wallpaper.mode,
       },
     });
   }, [data.settings.wallpaper, updateSettings]);

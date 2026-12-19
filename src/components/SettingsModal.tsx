@@ -7,6 +7,7 @@ import KubaiPalette from 'kubai-icons-react/line/icons/palette';
 import KubaiSearch from 'kubai-icons-react/line/icons/search';
 import KubaiSliders from 'kubai-icons-react/line/icons/sliders';
 import {
+  ArrowLeftRight,
   Check,
   Cloud,
   Download,
@@ -19,6 +20,12 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import {
+  GRADIENT_PRESETS,
+  buildCustomGradientCss,
+  resolveGradientTone,
+  type GradientCategory,
+} from '../constants/gradients';
 import { THEME_PRESETS } from '../constants/themes';
 import { useI18n } from '../i18n/useI18n';
 import { exportCoveBackup, validateBackupJson } from '../storage/backup';
@@ -34,6 +41,7 @@ import type {
   SearchEngine,
   SpaceNavPosition,
   ThemeMode,
+  WallpaperMode,
 } from '../types';
 import { ClockDisplay } from './ClockHeader';
 import { ColorPaletteRow } from './ColorPaletteRow';
@@ -143,6 +151,9 @@ export function SettingsModal({
   const importInputRef = useRef<HTMLInputElement>(null);
 
   const [activeTab, setActiveTab] = useState<SettingsTab>('general');
+  const [gradientFilter, setGradientFilter] = useState<
+    'all' | GradientCategory | 'custom'
+  >(() => (settings.wallpaper.gradientId === 'custom' ? 'custom' : 'all'));
   const [newEngineName, setNewEngineName] = useState('');
   const [newEngineUrl, setNewEngineUrl] = useState('');
   const [feedback, setFeedback] = useState<{
@@ -555,161 +566,522 @@ export function SettingsModal({
                   className="hidden"
                 />
 
-                {/* Compact Live Wallpaper Preview Card */}
-                <div className="relative h-32 w-full overflow-hidden rounded-lg border border-zinc-200/80 bg-zinc-100/80 dark:border-zinc-800 dark:bg-zinc-950/60">
-                  {wallpaperUrl && settings.wallpaper.enabled ? (
-                    <>
-                      <img
-                        src={wallpaperUrl}
-                        alt=""
-                        className="h-full w-full scale-105 object-cover"
-                        style={{
-                          filter:
-                            settings.wallpaper.blur > 0
-                              ? `blur(${Math.min(settings.wallpaper.blur, 14)}px)`
-                              : undefined,
-                        }}
-                      />
-                      <div
-                        className="absolute inset-0"
-                        style={{
-                          backgroundColor: isDark
-                            ? `rgba(8, 10, 15, ${settings.wallpaper.scrim / 100})`
-                            : `rgba(15, 23, 42, ${Math.max(0.08, (settings.wallpaper.scrim * 0.72) / 100)})`,
-                        }}
-                      />
-                      <div className="absolute inset-0 flex items-center justify-center p-3">
-                        <div
-                          className="rounded-md border border-white/25 px-3.5 py-2 text-xs font-medium backdrop-blur-xl"
-                          style={{
-                            backgroundColor: isDark
-                              ? `rgba(17, 17, 19, ${settings.wallpaper.cardOpacity / 100})`
-                              : `rgba(255, 255, 255, ${settings.wallpaper.cardOpacity / 100})`,
-                          }}
+                {/* Mode Switcher Row */}
+                <div className={cardGroupClass}>
+                  <div className={rowClass}>
+                    <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                      {t.wallpaperModeLabel}
+                    </span>
+                    <Segmented<WallpaperMode>
+                      value={settings.wallpaper.mode}
+                      options={[
+                        { id: 'none', label: t.wallpaperModeNone },
+                        { id: 'gradient', label: t.wallpaperModeGradient },
+                        { id: 'image', label: t.wallpaperModeImage },
+                      ]}
+                      onChange={(mode) =>
+                        onUpdateSettings({
+                          wallpaper: {
+                            ...settings.wallpaper,
+                            mode,
+                            enabled: mode !== 'none',
+                          },
+                        })
+                      }
+                    />
+                  </div>
+                </div>
+
+                {/* MODE: NONE */}
+                {settings.wallpaper.mode === 'none' && (
+                  <p className="rounded-lg border border-dashed border-zinc-200 bg-zinc-50/50 px-3.5 py-3 text-xs leading-relaxed text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950/30 dark:text-zinc-400">
+                    {t.wallpaperNoneHint}
+                  </p>
+                )}
+
+                {/* MODE: BUILT-IN GRADIENTS */}
+                {settings.wallpaper.mode === 'gradient' && (
+                  <>
+                    <div className="rounded-lg border border-zinc-200/80 bg-zinc-50/40 p-3 dark:border-zinc-800 dark:bg-zinc-950/35">
+                      {/* Category Filter Pills */}
+                      <div className="mb-2.5 flex flex-wrap items-center gap-1">
+                        {(
+                          [
+                            { id: 'all', label: t.gradientFilterAll },
+                            { id: 'aurora', label: t.gradientFilterAurora },
+                            { id: 'soft', label: t.gradientFilterSoft },
+                            { id: 'dusk', label: t.gradientFilterDusk },
+                            { id: 'custom', label: t.gradientFilterCustom },
+                          ] as const
+                        ).map((tab) => {
+                          const active = gradientFilter === tab.id;
+                          return (
+                            <button
+                              key={tab.id}
+                              type="button"
+                              onClick={() => {
+                                setGradientFilter(tab.id);
+                                if (tab.id === 'custom') {
+                                  onUpdateSettings({
+                                    wallpaper: {
+                                      ...settings.wallpaper,
+                                      mode: 'gradient',
+                                      enabled: true,
+                                      gradientId: 'custom',
+                                    },
+                                  });
+                                }
+                              }}
+                              className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                                active
+                                  ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                                  : 'text-zinc-500 hover:bg-zinc-200/60 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
+                              }`}
+                            >
+                              {tab.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {gradientFilter !== 'custom' ? (
+                        <div className="grid max-h-[248px] grid-cols-4 gap-2 overflow-y-auto pr-0.5">
+                          {GRADIENT_PRESETS.filter(
+                            (g) =>
+                              gradientFilter === 'all' ||
+                              g.category === gradientFilter
+                          ).map((grad) => {
+                            const selected =
+                              settings.wallpaper.gradientId === grad.id;
+                            return (
+                              <button
+                                key={grad.id}
+                                type="button"
+                                onClick={() =>
+                                  onUpdateSettings({
+                                    wallpaper: {
+                                      ...settings.wallpaper,
+                                      mode: 'gradient',
+                                      enabled: true,
+                                      gradientId: grad.id,
+                                    },
+                                  })
+                                }
+                                style={{
+                                  backgroundColor: grad.baseColor,
+                                  backgroundImage: grad.backgroundImage,
+                                }}
+                                className={`group relative h-14 overflow-hidden rounded-md border text-left transition-all duration-150 ${
+                                  selected
+                                    ? 'border-zinc-900 ring-1 ring-zinc-900 dark:border-zinc-100 dark:ring-zinc-100'
+                                    : 'border-zinc-200/90 hover:border-zinc-400 dark:border-white/10 dark:hover:border-white/30'
+                                }`}
+                              >
+                                {selected && (
+                                  <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-zinc-900/85 text-white shadow-xs dark:bg-white/90 dark:text-zinc-950">
+                                    <Check className="h-2.5 w-2.5 stroke-[2.5]" />
+                                  </span>
+                                )}
+                                <span
+                                  className={`absolute inset-x-1.5 bottom-1 truncate text-[10px] font-medium ${
+                                    grad.tone === 'dark'
+                                      ? 'text-white/85'
+                                      : 'text-zinc-700/90'
+                                  }`}
+                                >
+                                  {locale === 'zh-CN'
+                                    ? grad.nameZh
+                                    : grad.nameEn}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <div className="space-y-2.5">
+                          {/* Custom Gradient Live Preview Bar */}
+                          <div
+                            className="relative flex h-16 w-full items-center justify-center overflow-hidden rounded-md border border-zinc-200/80 dark:border-white/10"
+                            style={{
+                              backgroundColor:
+                                settings.wallpaper.customGradient.from,
+                              backgroundImage: buildCustomGradientCss(
+                                settings.wallpaper.customGradient
+                              ),
+                            }}
+                          >
+                            <span
+                              className={`rounded-md border px-2.5 py-1 font-mono text-[11px] font-medium backdrop-blur-md ${
+                                resolveGradientTone(
+                                  'custom',
+                                  settings.wallpaper.customGradient
+                                ) === 'dark'
+                                  ? 'border-white/20 bg-black/25 text-white/90'
+                                  : 'border-zinc-900/10 bg-white/65 text-zinc-800'
+                              }`}
+                            >
+                              {settings.wallpaper.customGradient.from.toUpperCase()}{' '}
+                              →{' '}
+                              {settings.wallpaper.customGradient.to.toUpperCase()}{' '}
+                              · {settings.wallpaper.customGradient.angle}°
+                            </span>
+                          </div>
+
+                          {/* Custom Color Stops & Angle Controls */}
+                          <div className="divide-y divide-zinc-200/70 rounded-md border border-zinc-200/80 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-[#111113]">
+                            <div className={rowClass}>
+                              <span className="text-xs text-zinc-700 dark:text-zinc-300">
+                                {t.gradientColorFrom} / {t.gradientColorTo}
+                              </span>
+                              <div className="flex items-center gap-1.5">
+                                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50 px-2 py-1 font-mono text-[11px] text-zinc-700 transition-colors hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+                                  <span
+                                    className="h-3.5 w-3.5 rounded-sm border border-black/10"
+                                    style={{
+                                      backgroundColor:
+                                        settings.wallpaper.customGradient.from,
+                                    }}
+                                  />
+                                  <span>
+                                    {settings.wallpaper.customGradient.from.toUpperCase()}
+                                  </span>
+                                  <input
+                                    type="color"
+                                    value={
+                                      settings.wallpaper.customGradient.from
+                                    }
+                                    onChange={(e) =>
+                                      onUpdateSettings({
+                                        wallpaper: {
+                                          ...settings.wallpaper,
+                                          mode: 'gradient',
+                                          enabled: true,
+                                          gradientId: 'custom',
+                                          customGradient: {
+                                            ...settings.wallpaper
+                                              .customGradient,
+                                            from: e.target.value,
+                                          },
+                                        },
+                                      })
+                                    }
+                                    className="sr-only"
+                                  />
+                                </label>
+
+                                <button
+                                  type="button"
+                                  title={t.gradientSwapColors}
+                                  aria-label={t.gradientSwapColors}
+                                  onClick={() =>
+                                    onUpdateSettings({
+                                      wallpaper: {
+                                        ...settings.wallpaper,
+                                        mode: 'gradient',
+                                        enabled: true,
+                                        gradientId: 'custom',
+                                        customGradient: {
+                                          ...settings.wallpaper.customGradient,
+                                          from: settings.wallpaper
+                                            .customGradient.to,
+                                          to: settings.wallpaper.customGradient
+                                            .from,
+                                        },
+                                      },
+                                    })
+                                  }
+                                  className="flex h-6 w-6 items-center justify-center rounded-md border border-zinc-200 text-zinc-500 transition-colors hover:border-zinc-400 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-100"
+                                >
+                                  <ArrowLeftRight className="h-3 w-3" />
+                                </button>
+
+                                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50 px-2 py-1 font-mono text-[11px] text-zinc-700 transition-colors hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+                                  <span
+                                    className="h-3.5 w-3.5 rounded-sm border border-black/10"
+                                    style={{
+                                      backgroundColor:
+                                        settings.wallpaper.customGradient.to,
+                                    }}
+                                  />
+                                  <span>
+                                    {settings.wallpaper.customGradient.to.toUpperCase()}
+                                  </span>
+                                  <input
+                                    type="color"
+                                    value={settings.wallpaper.customGradient.to}
+                                    onChange={(e) =>
+                                      onUpdateSettings({
+                                        wallpaper: {
+                                          ...settings.wallpaper,
+                                          mode: 'gradient',
+                                          enabled: true,
+                                          gradientId: 'custom',
+                                          customGradient: {
+                                            ...settings.wallpaper
+                                              .customGradient,
+                                            to: e.target.value,
+                                          },
+                                        },
+                                      })
+                                    }
+                                    className="sr-only"
+                                  />
+                                </label>
+                              </div>
+                            </div>
+
+                            <div className={rowClass}>
+                              <span className="w-24 shrink-0 text-xs text-zinc-700 dark:text-zinc-300">
+                                {t.gradientAngle}
+                              </span>
+                              <input
+                                type="range"
+                                min={0}
+                                max={360}
+                                step={5}
+                                value={settings.wallpaper.customGradient.angle}
+                                onChange={(e) =>
+                                  onUpdateSettings({
+                                    wallpaper: {
+                                      ...settings.wallpaper,
+                                      mode: 'gradient',
+                                      enabled: true,
+                                      gradientId: 'custom',
+                                      customGradient: {
+                                        ...settings.wallpaper.customGradient,
+                                        angle: Number(e.target.value),
+                                      },
+                                    },
+                                  })
+                                }
+                                className="flex-1 accent-zinc-900 dark:accent-zinc-100"
+                              />
+                              <span className="w-10 text-right font-mono text-[11px] tabular-nums text-zinc-400">
+                                {settings.wallpaper.customGradient.angle}°
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Texture, Ambient Motion & Card Glass Opacity */}
+                    <div className={cardGroupClass}>
+                      <div className={rowClass}>
+                        <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                          {t.wallpaperGrain}
+                        </span>
+                        <Toggle
+                          checked={settings.wallpaper.grain}
+                          onChange={(grain) =>
+                            onUpdateSettings({
+                              wallpaper: { ...settings.wallpaper, grain },
+                            })
+                          }
+                        />
+                      </div>
+
+                      <div className={rowClass}>
+                        <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                          {t.wallpaperAnimate}
+                        </span>
+                        <Toggle
+                          checked={settings.wallpaper.animate}
+                          onChange={(animate) =>
+                            onUpdateSettings({
+                              wallpaper: { ...settings.wallpaper, animate },
+                            })
+                          }
+                        />
+                      </div>
+
+                      <div className={rowClass}>
+                        <span className="w-28 shrink-0 text-xs text-zinc-700 dark:text-zinc-300">
+                          {t.cardOpacity}
+                        </span>
+                        <input
+                          type="range"
+                          min={35}
+                          max={95}
+                          value={settings.wallpaper.cardOpacity}
+                          onChange={(e) =>
+                            onUpdateSettings({
+                              wallpaper: {
+                                ...settings.wallpaper,
+                                cardOpacity: Number(e.target.value),
+                              },
+                            })
+                          }
+                          className="flex-1 accent-zinc-900 dark:accent-zinc-100"
+                        />
+                        <span className="w-9 text-right font-mono text-[11px] tabular-nums text-zinc-400">
+                          {settings.wallpaper.cardOpacity}%
+                        </span>
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {/* MODE: LOCAL IMAGE */}
+                {settings.wallpaper.mode === 'image' && (
+                  <>
+                    {/* Compact Live Wallpaper Preview Card */}
+                    <div className="relative h-32 w-full overflow-hidden rounded-lg border border-zinc-200/80 bg-zinc-100/80 dark:border-zinc-800 dark:bg-zinc-950/60">
+                      {wallpaperUrl ? (
+                        <>
+                          <img
+                            src={wallpaperUrl}
+                            alt=""
+                            className="h-full w-full scale-105 object-cover"
+                            style={{
+                              filter:
+                                settings.wallpaper.blur > 0
+                                  ? `blur(${Math.min(settings.wallpaper.blur, 14)}px)`
+                                  : undefined,
+                            }}
+                          />
+                          <div
+                            className="absolute inset-0"
+                            style={{
+                              backgroundColor: isDark
+                                ? `rgba(8, 10, 15, ${settings.wallpaper.scrim / 100})`
+                                : `rgba(15, 23, 42, ${Math.max(0.08, (settings.wallpaper.scrim * 0.72) / 100)})`,
+                            }}
+                          />
+                          <div className="absolute inset-0 flex items-center justify-center p-3">
+                            <div
+                              className="rounded-md border border-white/25 px-3.5 py-2 text-xs font-medium backdrop-blur-xl"
+                              style={{
+                                backgroundColor: isDark
+                                  ? `rgba(17, 17, 19, ${settings.wallpaper.cardOpacity / 100})`
+                                  : `rgba(255, 255, 255, ${settings.wallpaper.cardOpacity / 100})`,
+                              }}
+                            >
+                              <span className="text-zinc-800 dark:text-zinc-100">
+                                Cove · {t.cardStyleCard}
+                              </span>
+                            </div>
+                          </div>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => wallpaperInputRef.current?.click()}
+                          className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-zinc-400 transition-colors hover:bg-zinc-200/40 hover:text-zinc-600 dark:hover:bg-white/[0.04] dark:hover:text-zinc-200"
                         >
-                          <span className="text-zinc-800 dark:text-zinc-100">
-                            Cove · {t.cardStyleCard}
+                          <ImagePlus className="h-6 w-6 stroke-[1.6]" />
+                          <span className="text-xs font-medium">
+                            {t.wallpaperEmptyTitle}
+                          </span>
+                          <span className="text-[11px] opacity-75">
+                            {t.wallpaperDropHint}
+                          </span>
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => wallpaperInputRef.current?.click()}
+                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+                      >
+                        <ImagePlus className="h-3.5 w-3.5" />
+                        {t.uploadWallpaper}
+                      </button>
+                      {wallpaperUrl && (
+                        <button
+                          type="button"
+                          onClick={() => void onRemoveWallpaper()}
+                          className="inline-flex items-center gap-1.5 rounded-md border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-600 transition-colors hover:bg-rose-100 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-400"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          {t.removeWallpaper}
+                        </button>
+                      )}
+                    </div>
+
+                    {wallpaperUrl && (
+                      <div className={cardGroupClass}>
+                        <div className={rowClass}>
+                          <span className="w-28 shrink-0 text-xs text-zinc-700 dark:text-zinc-300">
+                            {t.wallpaperBlur}
+                          </span>
+                          <input
+                            type="range"
+                            min={0}
+                            max={24}
+                            value={settings.wallpaper.blur}
+                            onChange={(e) =>
+                              onUpdateSettings({
+                                wallpaper: {
+                                  ...settings.wallpaper,
+                                  blur: Number(e.target.value),
+                                },
+                              })
+                            }
+                            className="flex-1 accent-zinc-900 dark:accent-zinc-100"
+                          />
+                          <span className="w-9 text-right font-mono text-[11px] tabular-nums text-zinc-400">
+                            {settings.wallpaper.blur}px
+                          </span>
+                        </div>
+
+                        <div className={rowClass}>
+                          <span className="w-28 shrink-0 text-xs text-zinc-700 dark:text-zinc-300">
+                            {t.wallpaperScrim}
+                          </span>
+                          <input
+                            type="range"
+                            min={0}
+                            max={75}
+                            value={settings.wallpaper.scrim}
+                            onChange={(e) =>
+                              onUpdateSettings({
+                                wallpaper: {
+                                  ...settings.wallpaper,
+                                  scrim: Number(e.target.value),
+                                },
+                              })
+                            }
+                            className="flex-1 accent-zinc-900 dark:accent-zinc-100"
+                          />
+                          <span className="w-9 text-right font-mono text-[11px] tabular-nums text-zinc-400">
+                            {settings.wallpaper.scrim}%
+                          </span>
+                        </div>
+
+                        <div className={rowClass}>
+                          <span className="w-28 shrink-0 text-xs text-zinc-700 dark:text-zinc-300">
+                            {t.cardOpacity}
+                          </span>
+                          <input
+                            type="range"
+                            min={35}
+                            max={95}
+                            value={settings.wallpaper.cardOpacity}
+                            onChange={(e) =>
+                              onUpdateSettings({
+                                wallpaper: {
+                                  ...settings.wallpaper,
+                                  cardOpacity: Number(e.target.value),
+                                },
+                              })
+                            }
+                            className="flex-1 accent-zinc-900 dark:accent-zinc-100"
+                          />
+                          <span className="w-9 text-right font-mono text-[11px] tabular-nums text-zinc-400">
+                            {settings.wallpaper.cardOpacity}%
                           </span>
                         </div>
                       </div>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => wallpaperInputRef.current?.click()}
-                      className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-zinc-400 transition-colors hover:bg-zinc-200/40 hover:text-zinc-600 dark:hover:bg-white/[0.04] dark:hover:text-zinc-200"
-                    >
-                      <ImagePlus className="h-6 w-6 stroke-[1.6]" />
-                      <span className="text-xs font-medium">
-                        {t.wallpaperEmptyTitle}
-                      </span>
-                      <span className="text-[11px] opacity-75">
-                        {t.wallpaperDropHint}
-                      </span>
-                    </button>
-                  )}
-                </div>
+                    )}
 
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => wallpaperInputRef.current?.click()}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
-                  >
-                    <ImagePlus className="h-3.5 w-3.5" />
-                    {t.uploadWallpaper}
-                  </button>
-                  {wallpaperUrl && (
-                    <button
-                      type="button"
-                      onClick={() => void onRemoveWallpaper()}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-600 transition-colors hover:bg-rose-100 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-400"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      {t.removeWallpaper}
-                    </button>
-                  )}
-                </div>
-
-                {wallpaperUrl && settings.wallpaper.enabled && (
-                  <div className={cardGroupClass}>
-                    <div className={rowClass}>
-                      <span className="w-28 shrink-0 text-xs text-zinc-700 dark:text-zinc-300">
-                        {t.wallpaperBlur}
-                      </span>
-                      <input
-                        type="range"
-                        min={0}
-                        max={24}
-                        value={settings.wallpaper.blur}
-                        onChange={(e) =>
-                          onUpdateSettings({
-                            wallpaper: {
-                              ...settings.wallpaper,
-                              blur: Number(e.target.value),
-                            },
-                          })
-                        }
-                        className="flex-1 accent-zinc-900 dark:accent-zinc-100"
-                      />
-                      <span className="w-9 text-right font-mono text-[11px] tabular-nums text-zinc-400">
-                        {settings.wallpaper.blur}px
-                      </span>
-                    </div>
-
-                    <div className={rowClass}>
-                      <span className="w-28 shrink-0 text-xs text-zinc-700 dark:text-zinc-300">
-                        {t.wallpaperScrim}
-                      </span>
-                      <input
-                        type="range"
-                        min={0}
-                        max={75}
-                        value={settings.wallpaper.scrim}
-                        onChange={(e) =>
-                          onUpdateSettings({
-                            wallpaper: {
-                              ...settings.wallpaper,
-                              scrim: Number(e.target.value),
-                            },
-                          })
-                        }
-                        className="flex-1 accent-zinc-900 dark:accent-zinc-100"
-                      />
-                      <span className="w-9 text-right font-mono text-[11px] tabular-nums text-zinc-400">
-                        {settings.wallpaper.scrim}%
-                      </span>
-                    </div>
-
-                    <div className={rowClass}>
-                      <span className="w-28 shrink-0 text-xs text-zinc-700 dark:text-zinc-300">
-                        {t.cardOpacity}
-                      </span>
-                      <input
-                        type="range"
-                        min={35}
-                        max={95}
-                        value={settings.wallpaper.cardOpacity}
-                        onChange={(e) =>
-                          onUpdateSettings({
-                            wallpaper: {
-                              ...settings.wallpaper,
-                              cardOpacity: Number(e.target.value),
-                            },
-                          })
-                        }
-                        className="flex-1 accent-zinc-900 dark:accent-zinc-100"
-                      />
-                      <span className="w-9 text-right font-mono text-[11px] tabular-nums text-zinc-400">
-                        {settings.wallpaper.cardOpacity}%
-                      </span>
-                    </div>
-                  </div>
+                    <p className="text-[11px] leading-relaxed text-zinc-400 dark:text-zinc-500">
+                      {t.wallpaperHint}
+                    </p>
+                  </>
                 )}
-
-                <p className="text-[11px] leading-relaxed text-zinc-400 dark:text-zinc-500">
-                  {t.wallpaperHint}
-                </p>
               </div>
             )}
 

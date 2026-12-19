@@ -15,6 +15,7 @@ interface CategoryColumnProps {
   category: Category;
   openInNewTab: boolean;
   hasWallpaper: boolean;
+  hasGlassCard?: boolean;
   cardOpacity: number;
   cardStyle: CardStyle;
   density: ListDensity;
@@ -31,6 +32,7 @@ export function CategoryColumn({
   category,
   openInNewTab,
   hasWallpaper,
+  hasGlassCard = false,
   cardOpacity,
   cardStyle,
   density,
@@ -70,12 +72,13 @@ export function CategoryColumn({
   });
 
   const isMinimal = cardStyle === 'minimal';
+  const useGlass = hasGlassCard || hasWallpaper;
 
   const alpha = cardOpacity / 100;
   const cardInlineStyle: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
     transition,
-    ...(hasWallpaper && !isMinimal
+    ...(useGlass && !isMinimal
       ? {
           backgroundColor: isDark
             ? `rgba(17, 17, 19, ${alpha})`
@@ -95,8 +98,10 @@ export function CategoryColumn({
     ? hasWallpaper
       ? `rounded-lg bg-zinc-950/45 ${cardPadClass} backdrop-blur-md`
       : 'px-1 py-0.5'
-    : hasWallpaper
-      ? `rounded-lg border border-white/20 ${cardPadClass} backdrop-blur-xl dark:border-white/12`
+    : useGlass
+      ? hasWallpaper
+        ? `rounded-lg border border-white/20 ${cardPadClass} backdrop-blur-xl dark:border-white/12`
+        : `rounded-lg border border-zinc-900/[0.07] shadow-[0_1px_2px_rgba(0,0,0,0.03)] ${cardPadClass} backdrop-blur-xl dark:border-white/12`
       : `rounded-lg border border-zinc-200/90 bg-white ${cardPadClass} dark:border-zinc-800/90 dark:bg-[#111113]`;
 
   return (

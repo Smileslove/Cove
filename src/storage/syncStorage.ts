@@ -65,6 +65,16 @@ export function normalizeCoveData(
     normalizedClockStyle = 'flip';
   }
 
+  const rawWallpaper = partial.settings?.wallpaper;
+  const normalizedWallpaperMode =
+    rawWallpaper?.mode === 'none' ||
+    rawWallpaper?.mode === 'gradient' ||
+    rawWallpaper?.mode === 'image'
+      ? rawWallpaper.mode
+      : rawWallpaper?.enabled
+        ? 'image'
+        : 'none';
+
   const mergedSettings = {
     ...defaults.settings,
     ...(partial.settings ?? {}),
@@ -75,7 +85,13 @@ export function normalizeCoveData(
     },
     wallpaper: {
       ...defaults.settings.wallpaper,
-      ...(partial.settings?.wallpaper ?? {}),
+      ...(rawWallpaper ?? {}),
+      mode: normalizedWallpaperMode,
+      enabled: normalizedWallpaperMode !== 'none',
+      customGradient: {
+        ...defaults.settings.wallpaper.customGradient,
+        ...(rawWallpaper?.customGradient ?? {}),
+      },
     },
   };
 

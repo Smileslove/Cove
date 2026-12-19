@@ -61,8 +61,21 @@ export interface SearchEngine {
   isCustom?: boolean;
 }
 
+export type WallpaperMode = 'none' | 'gradient' | 'image';
+
+export interface CustomGradientConfig {
+  from: string;
+  to: string;
+  angle: number; // 0 - 360
+}
+
 export interface WallpaperConfig {
   enabled: boolean;
+  mode: WallpaperMode;
+  gradientId: string; // preset id or 'custom'
+  customGradient: CustomGradientConfig;
+  grain: boolean;
+  animate: boolean;
   blur: number; // 0 - 24 px
   scrim: number; // 0 - 75 (%)
   cardOpacity: number; // 35 - 95 (%)
