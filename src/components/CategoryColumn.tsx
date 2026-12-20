@@ -76,7 +76,7 @@ export function CategoryColumn({
 
   const alpha = cardOpacity / 100;
   const cardInlineStyle: React.CSSProperties = {
-    transform: CSS.Transform.toString(transform),
+    transform: CSS.Translate.toString(transform),
     transition,
     ...(useGlass && !isMinimal
       ? {
@@ -109,7 +109,7 @@ export function CategoryColumn({
       ref={setSortableRef}
       style={cardInlineStyle}
       className={`group/col isolate flex flex-col transition-[padding,background-color,border-color,opacity] duration-200 ease-out ${surfaceClass} ${
-        isDragging ? 'opacity-40' : ''
+        isDragging ? 'opacity-25' : ''
       } ${
         isOver ? 'border-zinc-900 dark:border-zinc-400' : ''
       }`}
