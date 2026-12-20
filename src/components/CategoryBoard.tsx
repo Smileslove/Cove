@@ -2,13 +2,17 @@ import {
   DndContext,
   DragOverlay,
   PointerSensor,
+  closestCenter,
   closestCorners,
+  defaultDropAnimationSideEffects,
   useDroppable,
   useSensor,
   useSensors,
+  type CollisionDetection,
   type DragEndEvent,
   type DragOverEvent,
   type DragStartEvent,
+  type DropAnimation,
 } from '@dnd-kit/core';
 import {
   SortableContext,
@@ -16,7 +20,7 @@ import {
   rectSortingStrategy,
 } from '@dnd-kit/sortable';
 import { ChevronDown, Folder, FolderPlus } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useI18n } from '../i18n/useI18n';
 import type {
   CardStyle,
@@ -61,6 +65,18 @@ type ActiveDrag =
   | { type: 'category'; category: Category }
   | { type: 'link'; containerId: string; link: LinkItem }
   | null;
+
+const DROP_ANIMATION: DropAnimation = {
+  duration: 180,
+  easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+  sideEffects: defaultDropAnimationSideEffects({
+    styles: {
+      active: {
+        opacity: '0.3',
+      },
+    },
+  }),
+};
 
 function CollapsedCategoryPill({
   category,
@@ -317,10 +333,24 @@ export function CategoryBoard({
           ? 'mx-auto w-full max-w-5xl grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
           : 'w-full grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
 
+  const collisionDetection: CollisionDetection = useCallback((args) => {
+    const activeType = args.active.data.current?.type;
+    if (activeType === 'category') {
+      const categoryContainers = args.droppableContainers.filter(
+        (container) => container.data.current?.type === 'category'
+      );
+      return closestCenter({
+        ...args,
+        droppableContainers: categoryContainers,
+      });
+    }
+    return closestCorners(args);
+  }, []);
+
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={closestCorners}
+      collisionDetection={collisionDetection}
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
@@ -407,7 +437,7 @@ export function CategoryBoard({
         </>
       )}
 
-      <DragOverlay dropAnimation={null}>
+      <DragOverlay dropAnimation={DROP_ANIMATION}>
         {activeDrag?.type === 'link' &&
           (activeDrag.containerId === PINNED_CONTAINER_ID ? (
             <PinnedChip
@@ -431,24 +461,22 @@ export function CategoryBoard({
             </div>
           ))}
         {activeDrag?.type === 'category' && (
-          <div className="w-80 opacity-95">
-            <CategoryColumn
-              category={activeDrag.category}
-              openInNewTab={openInNewTab}
-              hasWallpaper={hasWallpaper}
-              hasGlassCard={hasGlassCard}
-              cardOpacity={cardOpacity}
-              cardStyle={cardStyle}
-              density={density}
-              rowGap={rowGap}
-              isDark={isDark}
-              onAddLink={() => {}}
-              onEditCategory={() => {}}
-              onToggleCollapse={() => {}}
-              onEditLink={() => {}}
-              isOverlay
-            />
-          </div>
+          <CategoryColumn
+            category={activeDrag.category}
+            openInNewTab={openInNewTab}
+            hasWallpaper={hasWallpaper}
+            hasGlassCard={hasGlassCard}
+            cardOpacity={cardOpacity}
+            cardStyle={cardStyle}
+            density={density}
+            rowGap={rowGap}
+            isDark={isDark}
+            onAddLink={() => {}}
+            onEditCategory={() => {}}
+            onToggleCollapse={() => {}}
+            onEditLink={() => {}}
+            isOverlay
+          />
         )}
       </DragOverlay>
     </DndContext>

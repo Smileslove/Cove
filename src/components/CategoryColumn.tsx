@@ -109,7 +109,11 @@ export function CategoryColumn({
       ref={setSortableRef}
       style={cardInlineStyle}
       className={`group/col isolate flex flex-col transition-[padding,background-color,border-color,opacity] duration-200 ease-out ${surfaceClass} ${
-        isDragging ? 'opacity-25' : ''
+        isDragging ? 'border-dashed opacity-30' : ''
+      } ${
+        isOverlay
+          ? 'shadow-[0_18px_40px_-12px_rgba(0,0,0,0.28)] dark:shadow-[0_20px_44px_-12px_rgba(0,0,0,0.55)]'
+          : ''
       } ${
         isOver ? 'border-zinc-900 dark:border-zinc-400' : ''
       }`}
