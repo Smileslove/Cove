@@ -9,6 +9,7 @@ export type FontSizePreset = 'sm' | 'md' | 'lg';
 export type SpaceNavPosition = 'center' | 'left';
 
 export type CardStyle = 'card' | 'minimal';
+export type CardHeightMode = 'bento' | 'auto';
 
 export type PinnedStyle = 'compact' | 'icon';
 
@@ -46,6 +47,7 @@ export interface Category {
   title: string;
   icon?: string; // Optional Lucide icon name
   collapsed?: boolean;
+  column?: number; // 0-based preferred column index for multi-column stacking
   items: LinkItem[];
 }
 
@@ -116,6 +118,7 @@ export interface AppSettings {
   columns: 'auto' | 2 | 3 | 4;
   spaceNavPosition: SpaceNavPosition;
   cardStyle: CardStyle;
+  cardHeight: CardHeightMode;
   pinnedStyle: PinnedStyle;
   density: ListDensity;
   rowGap: number; // 0 - 16 px

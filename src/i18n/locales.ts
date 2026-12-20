@@ -140,6 +140,9 @@ export interface Dictionary {
   cardStyleLabel: string;
   cardStyleCard: string;
   cardStyleMinimal: string;
+  cardHeightLabel: string;
+  cardHeightBento: string;
+  cardHeightAuto: string;
   pinnedStyleLabel: string;
   pinnedStyleCompact: string;
   pinnedStyleIcon: string;
@@ -179,6 +182,7 @@ export interface Dictionary {
   syncQuotaSummary: string;
   emptyCategory: string;
   emptyBoard: string;
+  dropNewColumn: string;
   noIconsFound: string;
   popupTitle: string;
   popupSpaceLabel: string;
@@ -345,6 +349,9 @@ export const LOCALES: Record<Locale, Dictionary> = {
     cardStyleLabel: '分组卡片风格',
     cardStyleCard: '轻质感卡片',
     cardStyleMinimal: '无边框极简',
+    cardHeightLabel: '卡片高度对齐',
+    cardHeightBento: '网格齐平',
+    cardHeightAuto: '自适应内容',
     pinnedStyleLabel: '置顶区展示样式',
     pinnedStyleCompact: '图标 + 简称',
     pinnedStyleIcon: '纯图标',
@@ -384,6 +391,7 @@ export const LOCALES: Record<Locale, Dictionary> = {
     syncQuotaSummary: '已用',
     emptyCategory: '悬停点击 + 添加链接，或将其他链接拖入此处',
     emptyBoard: '还没有任何分类，点击下方按钮创建第一个分类吧',
+    dropNewColumn: '拖至此处独立成列',
     noIconsFound: '未找到匹配的图标',
     popupTitle: '快速收藏到 Cove',
     popupSpaceLabel: '目标场景',
@@ -548,6 +556,9 @@ export const LOCALES: Record<Locale, Dictionary> = {
     cardStyleLabel: 'Group Surface Style',
     cardStyleCard: 'Soft Cards',
     cardStyleMinimal: 'Borderless Minimal',
+    cardHeightLabel: 'Card Height Alignment',
+    cardHeightBento: 'Grid Aligned',
+    cardHeightAuto: 'Fit Content',
     pinnedStyleLabel: 'Pinned Strip Style',
     pinnedStyleCompact: 'Icon + Short Name',
     pinnedStyleIcon: 'Icon Only',
@@ -587,6 +598,7 @@ export const LOCALES: Record<Locale, Dictionary> = {
     syncQuotaSummary: 'Used',
     emptyCategory: 'Hover + to add a link, or drag one here',
     emptyBoard: 'No categories yet. Create your first category below.',
+    dropNewColumn: 'Drop here for new column',
     noIconsFound: 'No matching icons found',
     popupTitle: 'Save to Cove',
     popupSpaceLabel: 'Space',

@@ -66,6 +66,7 @@ export function createDefaultData(): CoveData {
       columns: 'auto',
       spaceNavPosition: 'center',
       cardStyle: 'card',
+      cardHeight: 'bento',
       pinnedStyle: 'compact',
       density: 'normal',
       rowGap: 2,

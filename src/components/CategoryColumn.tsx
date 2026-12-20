@@ -7,7 +7,13 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { ChevronUp, Pencil, Plus } from 'lucide-react';
 import { useI18n } from '../i18n/useI18n';
-import type { CardStyle, Category, LinkItem, ListDensity } from '../types';
+import type {
+  CardHeightMode,
+  CardStyle,
+  Category,
+  LinkItem,
+  ListDensity,
+} from '../types';
 import { LinkRow } from './LinkRow';
 import { NamedIcon } from './NamedIcon';
 
@@ -18,6 +24,7 @@ interface CategoryColumnProps {
   hasGlassCard?: boolean;
   cardOpacity: number;
   cardStyle: CardStyle;
+  cardHeight: CardHeightMode;
   density: ListDensity;
   rowGap: number;
   isDark: boolean;
@@ -28,6 +35,42 @@ interface CategoryColumnProps {
   isOverlay?: boolean;
 }
 
+/**
+ * Compute Bento modular height (in rem) so stacked cards align pixel-for-pixel
+ * with adjacent taller cards: 1U + gap(1rem) + 1U === 2U, 2U + gap + 1U === 3U, etc.
+ */
+function computeBentoHeightRem(
+  itemCount: number,
+  density: ListDensity,
+  rowGapPx: number
+): string {
+  const CARD_GAP_REM = 1; // matches Tailwind gap-4 (1rem)
+  const chromeRem =
+    density === 'compact' ? 2.9375 : density === 'relaxed' ? 3.4375 : 3.1875;
+  const rowHRem =
+    density === 'compact' ? 2 : density === 'relaxed' ? 2.75 : 2.25;
+  const rowGapRem = rowGapPx / 16;
+
+  const oneItemRem = chromeRem + rowHRem + 0.375;
+  const fourItemRem = chromeRem + 4 * rowHRem + 3 * rowGapRem + 0.375;
+  const unitRem = Math.max(oneItemRem, (fourItemRem - CARD_GAP_REM) / 2);
+
+  const naturalRem =
+    itemCount === 0
+      ? oneItemRem
+      : chromeRem + itemCount * rowHRem + (itemCount - 1) * rowGapRem + 0.25;
+
+  let span = 4;
+  for (const candidate of [1, 2, 3, 4]) {
+    if (candidate * unitRem + (candidate - 1) * CARD_GAP_REM >= naturalRem) {
+      span = candidate;
+      break;
+    }
+  }
+
+  return `${(span * unitRem + (span - 1) * CARD_GAP_REM).toFixed(4)}rem`;
+}
+
 export function CategoryColumn({
   category,
   openInNewTab,
@@ -35,6 +78,7 @@ export function CategoryColumn({
   hasGlassCard = false,
   cardOpacity,
   cardStyle,
+  cardHeight,
   density,
   rowGap,
   isDark,
@@ -75,9 +119,14 @@ export function CategoryColumn({
   const useGlass = hasGlassCard || hasWallpaper;
 
   const alpha = cardOpacity / 100;
+  const useBentoHeight = !isMinimal && cardHeight === 'bento';
+  const bentoHeight = useBentoHeight
+    ? computeBentoHeightRem(category.items.length, density, rowGap)
+    : undefined;
   const cardInlineStyle: React.CSSProperties = {
     transform: CSS.Translate.toString(transform),
     transition,
+    ...(bentoHeight ? { height: bentoHeight } : {}),
     ...(useGlass && !isMinimal
       ? {
           backgroundColor: isDark
@@ -198,7 +247,9 @@ export function CategoryColumn({
       {/* Links List (internal scroll when a category holds many links) */}
       <div
         ref={setDroppableRef}
-        className="cove-thin-scroll flex max-h-[min(420px,54vh)] min-h-[34px] flex-col overflow-y-auto overscroll-contain pr-1 transition-[gap] duration-200 ease-out"
+        className={`cove-thin-scroll flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pr-1 transition-[gap] duration-200 ease-out ${
+          !useBentoHeight ? 'max-h-[min(420px,54vh)] min-h-[34px]' : ''
+        }`}
         style={{ gap: `${rowGap}px` }}
       >
         <SortableContext
@@ -221,7 +272,7 @@ export function CategoryColumn({
           <button
             type="button"
             onClick={onAddLink}
-            className="flex flex-1 items-center justify-center rounded-md border border-dashed border-zinc-200 px-3 py-4 text-center text-xs text-zinc-400 transition-colors hover:border-zinc-400 hover:text-zinc-700 dark:border-zinc-800 dark:text-zinc-500 dark:hover:border-zinc-600 dark:hover:text-zinc-300"
+            className="flex flex-1 items-center justify-center rounded-md border border-dashed border-zinc-200 px-3 py-1.5 text-center text-[11px] leading-snug text-zinc-400 transition-colors hover:border-zinc-400 hover:text-zinc-700 dark:border-zinc-800 dark:text-zinc-500 dark:hover:border-zinc-600 dark:hover:text-zinc-300"
           >
             {t.emptyCategory}
           </button>

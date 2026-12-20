@@ -259,6 +259,7 @@ export function App() {
               hasGlassCard={hasGlassCard}
               cardOpacity={settings.wallpaper.cardOpacity}
               cardStyle={settings.cardStyle}
+            cardHeight={settings.cardHeight}
               pinnedStyle={settings.pinnedStyle}
               density={settings.density}
               rowGap={settings.rowGap}

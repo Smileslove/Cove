@@ -41,6 +41,7 @@ import { exportCoveBackup, validateBackupJson } from '../storage/backup';
 import { hasChromeSync } from '../storage/syncStorage';
 import type {
   AppSettings,
+  CardHeightMode,
   CardStyle,
   ClockStyle,
   CoveData,
@@ -1391,6 +1392,22 @@ export function SettingsModal({
                     onChange={(v) => onUpdateSettings({ cardStyle: v })}
                   />
                 </div>
+
+                {settings.cardStyle === 'card' && (
+                  <div className={rowClass}>
+                    <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                      {t.cardHeightLabel}
+                    </span>
+                    <Segmented<CardHeightMode>
+                      value={settings.cardHeight}
+                      options={[
+                        { id: 'bento', label: t.cardHeightBento },
+                        { id: 'auto', label: t.cardHeightAuto },
+                      ]}
+                      onChange={(v) => onUpdateSettings({ cardHeight: v })}
+                    />
+                  </div>
+                )}
 
                 <div className={rowClass}>
                   <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">

@@ -5,6 +5,7 @@ import {
   closestCenter,
   closestCorners,
   defaultDropAnimationSideEffects,
+  pointerWithin,
   useDroppable,
   useSensor,
   useSensors,
@@ -17,12 +18,13 @@ import {
 import {
   SortableContext,
   arrayMove,
-  rectSortingStrategy,
+  verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { ChevronDown, Folder, FolderPlus } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useI18n } from '../i18n/useI18n';
 import type {
+  CardHeightMode,
   CardStyle,
   Category,
   LinkItem,
@@ -47,6 +49,7 @@ interface CategoryBoardProps {
   hasGlassCard?: boolean;
   cardOpacity: number;
   cardStyle: CardStyle;
+  cardHeight: CardHeightMode;
   pinnedStyle: PinnedStyle;
   density: ListDensity;
   rowGap: number;
@@ -77,6 +80,185 @@ const DROP_ANIMATION: DropAnimation = {
     },
   }),
 };
+
+function computeViewportMaxCols(columns: 'auto' | 2 | 3 | 4): number {
+  if (typeof window === 'undefined') {
+    return columns === 'auto' ? 4 : columns;
+  }
+  const w = window.innerWidth;
+  if (columns === 2) {
+    return w >= 768 ? 2 : 1;
+  }
+  if (columns === 3) {
+    if (w >= 1024) return 3;
+    if (w >= 640) return 2;
+    return 1;
+  }
+  // 'auto' or 4
+  if (w >= 1280) return 4;
+  if (w >= 1024) return 3;
+  if (w >= 640) return 2;
+  return 1;
+}
+
+function getRawColumnIndex(
+  cat: Category,
+  expandedIdx: number,
+  maxCols: number
+): number {
+  if (
+    typeof cat.column === 'number' &&
+    Number.isInteger(cat.column) &&
+    cat.column >= 0
+  ) {
+    return Math.min(cat.column, maxCols - 1);
+  }
+  return expandedIdx % maxCols;
+}
+
+function buildColumnBuckets(
+  expanded: Category[],
+  maxCols: number,
+  lockedColCount: number | null
+): Category[][] {
+  if (expanded.length === 0) return [];
+  const cap = Math.max(1, lockedColCount ?? maxCols);
+  const buckets: Category[][] = Array.from({ length: cap }, () => []);
+
+  expanded.forEach((cat, idx) => {
+    const rawCol = getRawColumnIndex(cat, idx, maxCols);
+    const col = Math.min(rawCol, cap - 1);
+    buckets[col].push(cat);
+  });
+
+  if (lockedColCount !== null) {
+    return buckets;
+  }
+  const nonEmpty = buckets.filter((b) => b.length > 0);
+  return nonEmpty.length > 0 ? nonEmpty : [[]];
+}
+
+function compactCategoryColumns(
+  categories: Category[],
+  maxCols: number
+): Category[] {
+  const expanded = categories.filter((c) => !c.collapsed);
+  const usedCols = Array.from(
+    new Set(expanded.map((c, idx) => getRawColumnIndex(c, idx, maxCols)))
+  ).sort((a, b) => a - b);
+
+  const colRemap = new Map<number, number>();
+  usedCols.forEach((col, denseIdx) => colRemap.set(col, denseIdx));
+
+  let expIdx = 0;
+  return categories.map((cat) => {
+    if (cat.collapsed) return cat;
+    const rawCol = getRawColumnIndex(cat, expIdx++, maxCols);
+    const nextCol = colRemap.get(rawCol) ?? 0;
+    return cat.column === nextCol ? cat : { ...cat, column: nextCol };
+  });
+}
+
+function BoardColumn({
+  columnIndex,
+  categories,
+  isDraggingCategory,
+  hasWallpaper,
+  openInNewTab,
+  hasGlassCard,
+  cardOpacity,
+  cardStyle,
+  cardHeight,
+  density,
+  rowGap,
+  isDark,
+  onAddLink,
+  onEditCategory,
+  onToggleCollapse,
+  onEditLink,
+}: {
+  columnIndex: number;
+  categories: Category[];
+  isDraggingCategory: boolean;
+  hasWallpaper: boolean;
+  openInNewTab: boolean;
+  hasGlassCard: boolean;
+  cardOpacity: number;
+  cardStyle: CardStyle;
+  cardHeight: CardHeightMode;
+  density: ListDensity;
+  rowGap: number;
+  isDark: boolean;
+  onAddLink: (categoryId: string) => void;
+  onEditCategory: (cat: Category) => void;
+  onToggleCollapse: (categoryId: string) => void;
+  onEditLink: (categoryId: string, link: LinkItem) => void;
+}) {
+  const { t } = useI18n();
+  const { setNodeRef, isOver } = useDroppable({
+    id: `board-col-${columnIndex}`,
+    data: {
+      type: 'board-column',
+      columnIndex,
+    },
+  });
+
+  const isEmpty = categories.length === 0;
+
+  return (
+    <div
+      ref={setNodeRef}
+      className={`flex min-w-0 flex-col gap-4 rounded-[var(--cove-radius-card)] transition-colors duration-150 ${
+        isEmpty && isDraggingCategory
+          ? isOver
+            ? hasWallpaper
+              ? 'min-h-[140px] items-center justify-center border border-dashed border-white/55 bg-white/10 backdrop-blur-sm'
+              : 'min-h-[140px] items-center justify-center border border-dashed border-zinc-400 bg-zinc-100/70 dark:border-zinc-500 dark:bg-zinc-800/50'
+            : hasWallpaper
+              ? 'min-h-[140px] items-center justify-center border border-dashed border-white/20 bg-white/[0.03]'
+              : 'min-h-[140px] items-center justify-center border border-dashed border-zinc-200/90 bg-zinc-50/50 dark:border-zinc-800 dark:bg-zinc-900/30'
+          : ''
+      }`}
+    >
+      <SortableContext
+        items={categories.map((c) => c.id)}
+        strategy={verticalListSortingStrategy}
+      >
+        {categories.map((category) => (
+          <CategoryColumn
+            key={category.id}
+            category={category}
+            openInNewTab={openInNewTab}
+            hasWallpaper={hasWallpaper}
+            hasGlassCard={hasGlassCard}
+            cardOpacity={cardOpacity}
+            cardStyle={cardStyle}
+            cardHeight={cardHeight}
+            density={density}
+            rowGap={rowGap}
+            isDark={isDark}
+            onAddLink={() => onAddLink(category.id)}
+            onEditCategory={() => onEditCategory(category)}
+            onToggleCollapse={() => onToggleCollapse(category.id)}
+            onEditLink={(link) => onEditLink(category.id, link)}
+          />
+        ))}
+      </SortableContext>
+
+      {isEmpty && isDraggingCategory && (
+        <span
+          className={`pointer-events-none select-none px-3 text-center text-xs font-medium ${
+            hasWallpaper
+              ? 'text-white/55'
+              : 'text-zinc-400 dark:text-zinc-500'
+          }`}
+        >
+          {t.dropNewColumn}
+        </span>
+      )}
+    </div>
+  );
+}
 
 function CollapsedCategoryPill({
   category,
@@ -134,6 +316,7 @@ export function CategoryBoard({
   hasGlassCard = false,
   cardOpacity,
   cardStyle,
+  cardHeight,
   pinnedStyle,
   density,
   rowGap,
@@ -149,6 +332,15 @@ export function CategoryBoard({
 }: CategoryBoardProps) {
   const { t } = useI18n();
   const [activeDrag, setActiveDrag] = useState<ActiveDrag>(null);
+  const [dragColCount, setDragColCount] = useState<number | null>(null);
+  const [maxCols, setMaxCols] = useState(() => computeViewportMaxCols(columns));
+
+  useEffect(() => {
+    const sync = () => setMaxCols(computeViewportMaxCols(columns));
+    sync();
+    window.addEventListener('resize', sync);
+    return () => window.removeEventListener('resize', sync);
+  }, [columns]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -156,6 +348,29 @@ export function CategoryBoard({
         distance: 6,
       },
     })
+  );
+
+  const expandedCategories = useMemo(
+    () => categories.filter((c) => !c.collapsed),
+    [categories]
+  );
+  const collapsedCategories = useMemo(
+    () => categories.filter((c) => c.collapsed),
+    [categories]
+  );
+
+  const columnBuckets = useMemo(
+    () => buildColumnBuckets(expandedCategories, maxCols, dragColCount),
+    [expandedCategories, maxCols, dragColCount]
+  );
+
+  const findColumnByCategoryId = useCallback(
+    (categoryId: string): number => {
+      return columnBuckets.findIndex((bucket) =>
+        bucket.some((c) => c.id === categoryId)
+      );
+    },
+    [columnBuckets]
   );
 
   const findContainerByLinkId = (linkId: string): string | null => {
@@ -172,8 +387,17 @@ export function CategoryBoard({
   const handleDragStart = (event: DragStartEvent) => {
     const data = event.active.data.current;
     if (data?.type === 'category') {
+      const currentCols = buildColumnBuckets(
+        expandedCategories,
+        maxCols,
+        null
+      ).length;
+      const canOfferNewCol =
+        currentCols < maxCols && expandedCategories.length > currentCols;
+      setDragColCount(canOfferNewCol ? currentCols + 1 : currentCols);
       setActiveDrag({ type: 'category', category: data.category as Category });
     } else if (data?.type === 'link') {
+      setDragColCount(null);
       setActiveDrag({
         type: 'link',
         containerId: data.categoryId as string,
@@ -182,11 +406,78 @@ export function CategoryBoard({
     }
   };
 
+  const handleDragCancel = () => {
+    setActiveDrag(null);
+    setDragColCount(null);
+  };
+
   const handleDragOver = (event: DragOverEvent) => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
 
     const activeType = active.data.current?.type;
+
+    if (activeType === 'category') {
+      const activeCatId = String(active.id);
+      const sourceCol = findColumnByCategoryId(activeCatId);
+      if (sourceCol === -1) return;
+
+      const overData = over.data.current;
+      let targetCol = -1;
+      let overCatId: string | null = null;
+
+      if (overData?.type === 'board-column') {
+        targetCol = overData.columnIndex as number;
+      } else if (overData?.type === 'category') {
+        overCatId = String(over.id);
+        targetCol = findColumnByCategoryId(overCatId);
+      }
+
+      if (targetCol === -1 || sourceCol === targetCol) return;
+
+      // Freeze every expanded category's current visual column before moving
+      const visualColMap = new Map<string, number>();
+      columnBuckets.forEach((bucket, colIdx) => {
+        bucket.forEach((c) => visualColMap.set(c.id, colIdx));
+      });
+
+      const frozen = categories.map((c) => {
+        if (c.collapsed) return c;
+        const col = visualColMap.get(c.id) ?? 0;
+        return c.column === col ? c : { ...c, column: col };
+      });
+
+      const moving = frozen.find((c) => c.id === activeCatId);
+      if (!moving) return;
+
+      const updatedMoving: Category = { ...moving, column: targetCol };
+      const withoutMoving = frozen.filter((c) => c.id !== activeCatId);
+
+      if (overCatId) {
+        const overIdx = withoutMoving.findIndex((c) => c.id === overCatId);
+        if (overIdx >= 0) {
+          const activeTranslated = active.rect.current.translated;
+          const activeCenterY = activeTranslated
+            ? activeTranslated.top + activeTranslated.height / 2
+            : 0;
+          const overMidY = over.rect.top + over.rect.height / 2;
+          const insertAfter = activeTranslated && activeCenterY > overMidY;
+          withoutMoving.splice(
+            insertAfter ? overIdx + 1 : overIdx,
+            0,
+            updatedMoving
+          );
+        } else {
+          withoutMoving.push(updatedMoving);
+        }
+      } else {
+        withoutMoving.push(updatedMoving);
+      }
+
+      onChangeSpaceContent(pinned, withoutMoving);
+      return;
+    }
+
     if (activeType !== 'link') return;
 
     const activeLinkId = String(active.id);
@@ -263,23 +554,25 @@ export function CategoryBoard({
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     setActiveDrag(null);
-    if (!over || active.id === over.id) return;
+    setDragColCount(null);
 
     const activeType = active.data.current?.type;
 
     if (activeType === 'category') {
-      const oldIndex = categories.findIndex((c) => c.id === active.id);
-      const overData = over.data.current;
-      const overId =
-        overData?.type === 'category-drop' || overData?.type === 'link'
-          ? (overData.categoryId as string)
-          : String(over.id);
-      const newIndex = categories.findIndex((c) => c.id === overId);
-      if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
-        onChangeSpaceContent(pinned, arrayMove(categories, oldIndex, newIndex));
+      let nextCategories = categories;
+      if (over && active.id !== over.id && over.data.current?.type === 'category') {
+        const oldIndex = categories.findIndex((c) => c.id === active.id);
+        const newIndex = categories.findIndex((c) => c.id === over.id);
+        if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
+          nextCategories = arrayMove(categories, oldIndex, newIndex);
+        }
       }
+      const compacted = compactCategoryColumns(nextCategories, maxCols);
+      onChangeSpaceContent(pinned, compacted);
       return;
     }
+
+    if (!over || active.id === over.id) return;
 
     if (activeType === 'link') {
       const activeLinkId = String(active.id);
@@ -315,36 +608,57 @@ export function CategoryBoard({
   };
 
   const isDraggingLink = activeDrag?.type === 'link';
-  const expandedCategories = categories.filter((c) => !c.collapsed);
-  const collapsedCategories = categories.filter((c) => c.collapsed);
+  const isDraggingCategory = activeDrag?.type === 'category';
+  const effectiveCols = Math.max(1, columnBuckets.length);
 
-  const maxCols = columns === 'auto' ? 4 : columns;
-  const effectiveCols = Math.max(
-    1,
-    Math.min(expandedCategories.length || 1, maxCols)
-  );
-
-  const gridColsClass =
+  const boardWidthClass =
     effectiveCols === 1
-      ? 'mx-auto w-full max-w-md grid-cols-1'
+      ? 'mx-auto w-full max-w-md'
       : effectiveCols === 2
-        ? 'mx-auto w-full max-w-3xl grid-cols-1 md:grid-cols-2'
+        ? 'mx-auto w-full max-w-3xl'
         : effectiveCols === 3
-          ? 'mx-auto w-full max-w-5xl grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-          : 'w-full grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
+          ? 'mx-auto w-full max-w-5xl'
+          : 'w-full';
 
   const collisionDetection: CollisionDetection = useCallback((args) => {
     const activeType = args.active.data.current?.type;
     if (activeType === 'category') {
       const categoryContainers = args.droppableContainers.filter(
-        (container) => container.data.current?.type === 'category'
+        (c) => c.data.current?.type === 'category'
       );
-      return closestCenter({
+      const columnContainers = args.droppableContainers.filter(
+        (c) => c.data.current?.type === 'board-column'
+      );
+
+      // Prefer a category card directly under the pointer for smooth vertical stacking
+      const pointerCatHits = pointerWithin({
         ...args,
         droppableContainers: categoryContainers,
       });
+      if (pointerCatHits.length > 0) return pointerCatHits;
+
+      // Otherwise check if pointer is in empty space of a column (or the new-column slot)
+      const pointerColHits = pointerWithin({
+        ...args,
+        droppableContainers: columnContainers,
+      });
+      if (pointerColHits.length > 0) return pointerColHits;
+
+      // Fallback to closest center among all categories and columns
+      return closestCenter({
+        ...args,
+        droppableContainers: [...categoryContainers, ...columnContainers],
+      });
     }
-    return closestCorners(args);
+
+    // Link drag: exclude board-column wrappers so links hit categories/links/pinned directly
+    const linkTargets = args.droppableContainers.filter(
+      (c) => c.data.current?.type !== 'board-column'
+    );
+    return closestCorners({
+      ...args,
+      droppableContainers: linkTargets,
+    });
   }, []);
 
   return (
@@ -354,6 +668,7 @@ export function CategoryBoard({
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
+      onDragCancel={handleDragCancel}
     >
       {/* Unified Pinned Strip (supports dragging links in & out) */}
       <div className={pinned.length > 0 || isDraggingLink ? 'mb-5' : ''}>
@@ -368,7 +683,7 @@ export function CategoryBoard({
         />
       </div>
 
-      {/* Categorized Columns */}
+      {/* Categorized Multi-Column Stacking Board */}
       {categories.length === 0 ? (
         <div className="mx-auto flex max-w-md flex-col items-center justify-center rounded-lg border border-dashed border-zinc-300 bg-white/60 px-6 py-10 text-center dark:border-zinc-800 dark:bg-zinc-900/40">
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
@@ -386,31 +701,34 @@ export function CategoryBoard({
       ) : (
         <>
           {expandedCategories.length > 0 && (
-            <SortableContext
-              items={expandedCategories.map((c) => c.id)}
-              strategy={rectSortingStrategy}
+            <div
+              className={`grid items-stretch gap-4 ${boardWidthClass}`}
+              style={{
+                gridTemplateColumns: `repeat(${effectiveCols}, minmax(0, 1fr))`,
+              }}
             >
-              <div className={`grid items-start gap-4 ${gridColsClass}`}>
-                {expandedCategories.map((category) => (
-                  <CategoryColumn
-                    key={category.id}
-                    category={category}
-                    openInNewTab={openInNewTab}
-                    hasWallpaper={hasWallpaper}
-                    hasGlassCard={hasGlassCard}
-                    cardOpacity={cardOpacity}
-                    cardStyle={cardStyle}
-                    density={density}
-                    rowGap={rowGap}
-                    isDark={isDark}
-                    onAddLink={() => onAddLink(category.id)}
-                    onEditCategory={() => onEditCategory(category)}
-                    onToggleCollapse={() => onToggleCollapse(category.id)}
-                    onEditLink={(link) => onEditLink(category.id, link)}
-                  />
-                ))}
-              </div>
-            </SortableContext>
+              {columnBuckets.map((colCategories, colIdx) => (
+                <BoardColumn
+                  key={colIdx}
+                  columnIndex={colIdx}
+                  categories={colCategories}
+                  isDraggingCategory={isDraggingCategory}
+                  hasWallpaper={hasWallpaper}
+                  openInNewTab={openInNewTab}
+                  hasGlassCard={hasGlassCard}
+                  cardOpacity={cardOpacity}
+                  cardStyle={cardStyle}
+                  cardHeight={cardHeight}
+                  density={density}
+                  rowGap={rowGap}
+                  isDark={isDark}
+                  onAddLink={onAddLink}
+                  onEditCategory={onEditCategory}
+                  onToggleCollapse={onToggleCollapse}
+                  onEditLink={onEditLink}
+                />
+              ))}
+            </div>
           )}
 
           {/* Fixed Bottom Dock for Collapsed Categories (stays anchored at bottom even when all are collapsed) */}
@@ -468,6 +786,7 @@ export function CategoryBoard({
             hasGlassCard={hasGlassCard}
             cardOpacity={cardOpacity}
             cardStyle={cardStyle}
+            cardHeight={cardHeight}
             density={density}
             rowGap={rowGap}
             isDark={isDark}
