@@ -1,8 +1,12 @@
 import BookmarkPlus from 'kubai-icons-react/line/icons/bookmark-plus';
 import { Check, Folder, Layers, Link2, Pin, Type } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import {
+  resolveAccentTokens,
+  resolveCornerRadiusTokens,
+} from '../constants/appearance';
+import { resolveFontFamily } from '../constants/fonts';
 import { cleanCompareUrl, normalizeUrl } from '../hooks/useCoveStore';
-import { useTheme } from '../hooks/useTheme';
 import { LOCALES } from '../i18n/locales';
 import { I18nContext } from '../i18n/useI18n';
 import {
@@ -34,12 +38,37 @@ export function PopupApp() {
 
   const { settings, spaces, readingList } = data;
 
-  useTheme(
+  // Sync dark mode, font & appearance tokens without overriding html background or newtab boot cache
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => {
+      const isDark =
+        settings.themeMode === 'dark' ||
+        (settings.themeMode === 'system' && mq.matches);
+      const root = document.documentElement;
+      root.classList.toggle('dark', isDark);
+      const fontFamily = resolveFontFamily(
+        settings.fontPreset,
+        settings.customFont
+      );
+      const accent = resolveAccentTokens(settings.accentColor, isDark);
+      const radius = resolveCornerRadiusTokens(settings.cornerRadius);
+      root.style.setProperty('--cove-font', fontFamily);
+      root.style.setProperty('--cove-accent', accent.bg);
+      root.style.setProperty('--cove-accent-fg', accent.fg);
+      root.style.setProperty('--cove-radius-card', radius.card);
+      root.style.setProperty('--cove-radius-ctrl', radius.ctrl);
+    };
+    apply();
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
+  }, [
     settings.themeMode,
-    settings.themePresetId,
     settings.fontPreset,
-    settings.customFont
-  );
+    settings.customFont,
+    settings.accentColor,
+    settings.cornerRadius,
+  ]);
 
   const i18nValue = useMemo(
     () => ({
