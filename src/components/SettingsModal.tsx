@@ -389,7 +389,7 @@ export function SettingsModal({
           </nav>
 
           <div className="hidden border-t border-zinc-200/80 px-4 py-2 font-mono text-[11px] text-zinc-400 sm:block dark:border-zinc-800 dark:text-zinc-600">
-            Cove v0.4.0
+            Cove v0.5.0
           </div>
         </aside>
 
