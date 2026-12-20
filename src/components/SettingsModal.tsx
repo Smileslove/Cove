@@ -52,6 +52,7 @@ import type {
 import { ClockDisplay } from './ClockHeader';
 import { ColorPaletteRow } from './ColorPaletteRow';
 import { FontSelect } from './FontSelect';
+import { SearchEngineIcon } from './SearchEngineIcon';
 import { WebDavSection } from './WebDavSection';
 
 interface SettingsModalProps {
@@ -1557,6 +1558,7 @@ export function SettingsModal({
                         className="flex h-11 items-center justify-between gap-2.5 px-3.5"
                       >
                         <div className="flex min-w-0 flex-1 items-center gap-2">
+                          <SearchEngineIcon engine={engine} />
                           <span className="shrink-0 text-xs font-medium text-zinc-900 dark:text-zinc-100">
                             {engine.name}
                           </span>

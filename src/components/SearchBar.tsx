@@ -1,9 +1,9 @@
-import { Bookmark, ChevronDown, Globe, Search } from 'lucide-react';
+import { Bookmark, Check, ChevronDown, Search } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BRAND_ICON_MAP } from '../constants/icons';
 import { useI18n } from '../i18n/useI18n';
 import type { IconSpec, ReadingItem, SearchEngine, Space } from '../types';
 import { LinkIcon } from './LinkIcon';
+import { SearchEngineIcon } from './SearchEngineIcon';
 
 interface SearchBarProps {
   engines: SearchEngine[];
@@ -25,22 +25,6 @@ interface LocalSuggestion {
   icon?: IconSpec;
   sourceLabel: string;
   score: number;
-}
-
-function EngineGlyph({ engine }: { engine: SearchEngine }) {
-  const brand = engine.iconSlug ? BRAND_ICON_MAP[engine.iconSlug] : undefined;
-  if (brand) {
-    return (
-      <svg
-        viewBox="0 0 24 24"
-        className="h-3.5 w-3.5 shrink-0 fill-current"
-        aria-hidden="true"
-      >
-        <path d={brand.path} />
-      </svg>
-    );
-  }
-  return <Globe className="h-3.5 w-3.5 shrink-0" />;
 }
 
 function getDisplayHost(url: string): string {
@@ -276,7 +260,7 @@ export function SearchBar({
           className="ml-1.5 flex shrink-0 items-center gap-1.5 rounded-[var(--cove-radius-ctrl)] px-2 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
           title={activeEngine?.name}
         >
-          {activeEngine && <EngineGlyph engine={activeEngine} />}
+          {activeEngine && <SearchEngineIcon engine={activeEngine} />}
           <span className="hidden max-w-[80px] truncate sm:inline">
             {activeEngine?.name}
           </span>
@@ -409,14 +393,19 @@ export function SearchBar({
                   setMenuOpen(false);
                   inputRef.current?.focus();
                 }}
-                className={`flex w-full items-center gap-2 rounded-[var(--cove-radius-ctrl)] px-2.5 py-1.5 text-left text-xs transition-colors ${
+                className={`flex w-full items-center justify-between gap-2 rounded-[var(--cove-radius-ctrl)] px-2.5 py-1.5 text-left text-xs transition-colors ${
                   selected
-                    ? 'cove-accent-solid font-medium'
+                    ? 'bg-zinc-100 font-medium text-zinc-950 dark:bg-zinc-800/90 dark:text-zinc-50'
                     : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-50'
                 }`}
               >
-                <EngineGlyph engine={engine} />
-                <span className="truncate">{engine.name}</span>
+                <span className="flex min-w-0 items-center gap-2">
+                  <SearchEngineIcon engine={engine} />
+                  <span className="truncate">{engine.name}</span>
+                </span>
+                {selected && (
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[var(--cove-accent)]" />
+                )}
               </button>
             );
           })}

@@ -11,6 +11,7 @@ export const DEFAULT_SEARCH_ENGINES: SearchEngine[] = [
     id: 'bing',
     name: 'Bing',
     urlTemplate: 'https://www.bing.com/search?q=%s',
+    iconSlug: 'bing',
   },
   {
     id: 'baidu',
