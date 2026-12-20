@@ -76,8 +76,10 @@ export interface CustomGradientConfig {
 export interface WallpaperConfig {
   enabled: boolean;
   mode: WallpaperMode;
-  gradientId: string; // preset id or 'custom'
+  gradientId: string; // light-mode preset id or 'custom'
+  darkGradientId: string; // dark-mode preset id or 'custom'
   customGradient: CustomGradientConfig;
+  darkCustomGradient: CustomGradientConfig;
   grain: boolean;
   animate: boolean;
   blur: number; // 0 - 24 px

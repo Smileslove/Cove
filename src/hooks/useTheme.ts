@@ -8,6 +8,7 @@ import { resolveFontFamily } from '../constants/fonts';
 import {
   buildCustomGradientCss,
   getGradientPreset,
+  resolveActiveGradient,
 } from '../constants/gradients';
 import { getThemePreset } from '../constants/themes';
 import type {
@@ -55,21 +56,29 @@ export function useTheme(
     const root = document.documentElement;
     root.classList.toggle('dark', isDark);
 
-    let bootBg = isDark ? preset.darkFallback : preset.lightFallback;
-    let bootBgImage = '';
-    if (wallpaper?.mode === 'gradient') {
-      if (wallpaper.gradientId === 'custom') {
-        bootBg = wallpaper.customGradient.from || bootBg;
-        bootBgImage = buildCustomGradientCss(wallpaper.customGradient);
-      } else {
-        const gPreset = getGradientPreset(wallpaper.gradientId);
-        bootBg = gPreset.baseColor;
-        bootBgImage = gPreset.backgroundImage;
+    const resolveBootSurface = (dark: boolean) => {
+      let bg = dark ? preset.darkFallback : preset.lightFallback;
+      let bgImage = '';
+      if (wallpaper?.mode === 'gradient') {
+        const active = resolveActiveGradient(wallpaper, dark);
+        if (active.gradientId === 'custom') {
+          bg = active.customGradient.from || bg;
+          bgImage = buildCustomGradientCss(active.customGradient);
+        } else {
+          const gPreset = getGradientPreset(active.gradientId);
+          bg = gPreset.baseColor;
+          bgImage = gPreset.backgroundImage;
+        }
       }
-    }
+      return { bg, bgImage };
+    };
 
-    root.style.backgroundColor = bootBg;
-    root.style.backgroundImage = bootBgImage || 'none';
+    const lightBoot = resolveBootSurface(false);
+    const darkBoot = resolveBootSurface(true);
+    const activeBoot = isDark ? darkBoot : lightBoot;
+
+    root.style.backgroundColor = activeBoot.bg;
+    root.style.backgroundImage = activeBoot.bgImage || 'none';
     root.style.fontSize = rootFontSize;
     root.style.setProperty('--cove-font', fontFamily);
     root.style.setProperty('--cove-accent', accent.bg);
@@ -82,8 +91,12 @@ export function useTheme(
         'cove_boot_theme',
         JSON.stringify({
           mode,
-          bg: bootBg,
-          bgImage: bootBgImage,
+          bg: activeBoot.bg,
+          bgImage: activeBoot.bgImage,
+          lightBg: lightBoot.bg,
+          lightBgImage: lightBoot.bgImage,
+          darkBg: darkBoot.bg,
+          darkBgImage: darkBoot.bgImage,
           font: fontFamily,
           fontSize: rootFontSize,
           accent: accent.bg,

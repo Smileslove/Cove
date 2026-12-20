@@ -1,6 +1,7 @@
 import {
   buildCustomGradientCss,
   getGradientPreset,
+  resolveActiveGradient,
   resolveGradientTone,
 } from '../constants/gradients';
 import type { ThemePreset } from '../constants/themes';
@@ -49,19 +50,20 @@ export function BackgroundLayer({
   }
 
   if (showGradient) {
-    const isCustom = wallpaper.gradientId === 'custom';
+    const activeGrad = resolveActiveGradient(wallpaper, isDark);
+    const isCustom = activeGrad.gradientId === 'custom';
     const gradientPreset = isCustom
       ? null
-      : getGradientPreset(wallpaper.gradientId);
+      : getGradientPreset(activeGrad.gradientId);
     const tone = resolveGradientTone(
-      wallpaper.gradientId,
-      wallpaper.customGradient
+      activeGrad.gradientId,
+      activeGrad.customGradient
     );
     const backgroundImage = isCustom
-      ? buildCustomGradientCss(wallpaper.customGradient)
+      ? buildCustomGradientCss(activeGrad.customGradient)
       : gradientPreset!.backgroundImage;
     const baseColor = isCustom
-      ? wallpaper.customGradient.from
+      ? activeGrad.customGradient.from
       : gradientPreset!.baseColor;
     const blobs = !isCustom ? gradientPreset?.blobs : undefined;
 

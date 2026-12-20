@@ -1,4 +1,4 @@
-import type { CustomGradientConfig } from '../types';
+import type { CustomGradientConfig, WallpaperConfig } from '../types';
 
 export type GradientCategory = 'aurora' | 'soft' | 'dusk';
 export type GradientTone = 'light' | 'dark';
@@ -501,12 +501,39 @@ export const GRADIENT_PRESETS: GradientPreset[] = [
 ];
 
 export const DEFAULT_GRADIENT_ID = 'aurora-mist';
+export const DEFAULT_DARK_GRADIENT_ID = 'aurora-northern';
 
 export const DEFAULT_CUSTOM_GRADIENT: CustomGradientConfig = {
   from: '#dbeafe',
   to: '#f3e8ff',
   angle: 135,
 };
+
+export const DEFAULT_DARK_CUSTOM_GRADIENT: CustomGradientConfig = {
+  from: '#1e1b4b',
+  to: '#0f172a',
+  angle: 135,
+};
+
+export function resolveActiveGradient(
+  wallpaper: Pick<
+    WallpaperConfig,
+    'gradientId' | 'darkGradientId' | 'customGradient' | 'darkCustomGradient'
+  >,
+  isDark: boolean
+): { gradientId: string; customGradient: CustomGradientConfig } {
+  if (isDark) {
+    return {
+      gradientId: wallpaper.darkGradientId || DEFAULT_DARK_GRADIENT_ID,
+      customGradient:
+        wallpaper.darkCustomGradient ?? DEFAULT_DARK_CUSTOM_GRADIENT,
+    };
+  }
+  return {
+    gradientId: wallpaper.gradientId || DEFAULT_GRADIENT_ID,
+    customGradient: wallpaper.customGradient ?? DEFAULT_CUSTOM_GRADIENT,
+  };
+}
 
 export function getGradientPreset(id: string): GradientPreset {
   return GRADIENT_PRESETS.find((g) => g.id === id) ?? GRADIENT_PRESETS[0];

@@ -104,9 +104,18 @@ export function normalizeCoveData(
       ...(rawWallpaper ?? {}),
       mode: normalizedWallpaperMode,
       enabled: normalizedWallpaperMode !== 'none',
+      darkGradientId:
+        typeof rawWallpaper?.darkGradientId === 'string' &&
+        rawWallpaper.darkGradientId
+          ? rawWallpaper.darkGradientId
+          : defaults.settings.wallpaper.darkGradientId,
       customGradient: {
         ...defaults.settings.wallpaper.customGradient,
         ...(rawWallpaper?.customGradient ?? {}),
+      },
+      darkCustomGradient: {
+        ...defaults.settings.wallpaper.darkCustomGradient,
+        ...(rawWallpaper?.darkCustomGradient ?? {}),
       },
     },
   };

@@ -19,11 +19,21 @@
               (mode === 'system' &&
                 window.matchMedia('(prefers-color-scheme: dark)').matches);
             if (isDark) root.classList.add('dark');
-            if (boot.bg) {
-              root.style.backgroundColor = boot.bg;
+            var bootBg = isDark
+              ? boot.darkBg || boot.bg
+              : boot.lightBg || boot.bg;
+            var bootBgImage = isDark
+              ? boot.darkBgImage !== undefined
+                ? boot.darkBgImage
+                : boot.bgImage
+              : boot.lightBgImage !== undefined
+                ? boot.lightBgImage
+                : boot.bgImage;
+            if (bootBg) {
+              root.style.backgroundColor = bootBg;
             }
-            if (boot.bgImage) {
-              root.style.backgroundImage = boot.bgImage;
+            if (bootBgImage) {
+              root.style.backgroundImage = bootBgImage;
               root.style.backgroundAttachment = 'fixed';
               root.style.backgroundSize = 'cover';
             }

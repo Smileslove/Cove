@@ -98,6 +98,10 @@ export interface Dictionary {
   wallpaperModeGradient: string;
   wallpaperModeImage: string;
   wallpaperNoneHint: string;
+  gradientSlotLight: string;
+  gradientSlotDark: string;
+  gradientSlotInactiveLightHint: string;
+  gradientSlotInactiveDarkHint: string;
   gradientFilterAll: string;
   gradientFilterAurora: string;
   gradientFilterSoft: string;
@@ -299,6 +303,10 @@ export const LOCALES: Record<Locale, Dictionary> = {
     wallpaperModeGradient: '渐变',
     wallpaperModeImage: '本地图片',
     wallpaperNoneHint: '每套精选纯色均支持随「外观 → 明暗模式」自动切换昼夜底色。',
+    gradientSlotLight: '日间渐变',
+    gradientSlotDark: '夜间渐变',
+    gradientSlotInactiveLightHint: '当前为深色模式，所选渐变将在浅色模式下生效',
+    gradientSlotInactiveDarkHint: '当前为浅色模式，所选渐变将在深色模式下生效',
     gradientFilterAll: '全部',
     gradientFilterAurora: '极光弥散',
     gradientFilterSoft: '浅色柔光',
@@ -498,6 +506,10 @@ export const LOCALES: Record<Locale, Dictionary> = {
     wallpaperModeGradient: 'Gradient',
     wallpaperModeImage: 'Image',
     wallpaperNoneHint: 'Each curated solid background automatically adapts between light and dark color modes.',
+    gradientSlotLight: 'Day Gradient',
+    gradientSlotDark: 'Night Gradient',
+    gradientSlotInactiveLightHint: 'Currently in dark mode — applies in light mode',
+    gradientSlotInactiveDarkHint: 'Currently in light mode — applies in dark mode',
     gradientFilterAll: 'All',
     gradientFilterAurora: 'Aurora',
     gradientFilterSoft: 'Soft Light',

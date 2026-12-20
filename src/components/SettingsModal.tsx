@@ -13,8 +13,10 @@ import {
   Download,
   HardDrive,
   ImagePlus,
+  Moon,
   Plus,
   RotateCcw,
+  Sun,
   Trash2,
   Upload,
   X,
@@ -28,6 +30,8 @@ import {
 import {
   GRADIENT_PRESETS,
   buildCustomGradientCss,
+  getGradientPreset,
+  resolveActiveGradient,
   resolveGradientTone,
   type GradientCategory,
 } from '../constants/gradients';
@@ -159,15 +163,91 @@ export function SettingsModal({
   const importInputRef = useRef<HTMLInputElement>(null);
 
   const [activeTab, setActiveTab] = useState<SettingsTab>('general');
+  const [gradientSlot, setGradientSlot] = useState<'light' | 'dark'>(() =>
+    isDark ? 'dark' : 'light'
+  );
   const [gradientFilter, setGradientFilter] = useState<
     'all' | GradientCategory | 'custom'
-  >(() => (settings.wallpaper.gradientId === 'custom' ? 'custom' : 'all'));
+  >(() =>
+    resolveActiveGradient(settings.wallpaper, isDark).gradientId === 'custom'
+      ? 'custom'
+      : 'all'
+  );
   const [newEngineName, setNewEngineName] = useState('');
   const [newEngineUrl, setNewEngineUrl] = useState('');
   const [feedback, setFeedback] = useState<{
     type: 'ok' | 'err';
     text: string;
   } | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setGradientSlot(isDark ? 'dark' : 'light');
+  }, [open, isDark]);
+
+  const editingDarkSlot = gradientSlot === 'dark';
+  const slotGradient = resolveActiveGradient(
+    settings.wallpaper,
+    editingDarkSlot
+  );
+  const slotGradientId = slotGradient.gradientId;
+  const slotCustomGradient = slotGradient.customGradient;
+
+  const updateSlotGradient = (
+    nextId: string,
+    nextCustom?: Partial<typeof slotCustomGradient>
+  ) => {
+    if (editingDarkSlot) {
+      onUpdateSettings({
+        wallpaper: {
+          ...settings.wallpaper,
+          mode: 'gradient',
+          enabled: true,
+          darkGradientId: nextId,
+          ...(nextCustom
+            ? {
+                darkCustomGradient: {
+                  ...slotCustomGradient,
+                  ...nextCustom,
+                },
+              }
+            : {}),
+        },
+      });
+    } else {
+      onUpdateSettings({
+        wallpaper: {
+          ...settings.wallpaper,
+          mode: 'gradient',
+          enabled: true,
+          gradientId: nextId,
+          ...(nextCustom
+            ? {
+                customGradient: {
+                  ...slotCustomGradient,
+                  ...nextCustom,
+                },
+              }
+            : {}),
+        },
+      });
+    }
+  };
+
+  const getSlotSwatchStyle = (dark: boolean) => {
+    const resolved = resolveActiveGradient(settings.wallpaper, dark);
+    if (resolved.gradientId === 'custom') {
+      return {
+        backgroundColor: resolved.customGradient.from,
+        backgroundImage: buildCustomGradientCss(resolved.customGradient),
+      };
+    }
+    const g = getGradientPreset(resolved.gradientId);
+    return {
+      backgroundColor: g.baseColor,
+      backgroundImage: g.backgroundImage,
+    };
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -794,6 +874,67 @@ export function SettingsModal({
                 {settings.wallpaper.mode === 'gradient' && (
                   <>
                     <div className="rounded-lg border border-zinc-200/80 bg-zinc-50/40 p-3 dark:border-zinc-800 dark:bg-zinc-950/35">
+                      {/* Day / Night Dual-Slot Switcher */}
+                      <div className="mb-2.5 grid grid-cols-2 gap-1.5 rounded-md border border-zinc-200/80 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-900/90">
+                        {(
+                          [
+                            {
+                              id: 'light',
+                              label: t.gradientSlotLight,
+                              icon: Sun,
+                              dark: false,
+                            },
+                            {
+                              id: 'dark',
+                              label: t.gradientSlotDark,
+                              icon: Moon,
+                              dark: true,
+                            },
+                          ] as const
+                        ).map((slot) => {
+                          const Icon = slot.icon;
+                          const active = gradientSlot === slot.id;
+                          return (
+                            <button
+                              key={slot.id}
+                              type="button"
+                              onClick={() => {
+                                setGradientSlot(slot.id);
+                                const target = resolveActiveGradient(
+                                  settings.wallpaper,
+                                  slot.dark
+                                );
+                                if (target.gradientId === 'custom') {
+                                  setGradientFilter('custom');
+                                } else if (gradientFilter === 'custom') {
+                                  setGradientFilter('all');
+                                }
+                              }}
+                              className={`flex items-center justify-center gap-2 rounded px-2.5 py-1.5 text-xs font-medium transition-all duration-150 ${
+                                active
+                                  ? 'bg-white text-zinc-950 shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-zinc-800 dark:text-zinc-50 dark:shadow-none'
+                                  : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+                              }`}
+                            >
+                              <Icon className="h-3.5 w-3.5 shrink-0 opacity-75" />
+                              <span>{slot.label}</span>
+                              <span
+                                className="h-3.5 w-3.5 shrink-0 rounded-full border border-black/15 dark:border-white/20"
+                                style={getSlotSwatchStyle(slot.dark)}
+                              />
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {editingDarkSlot !== isDark && (
+                        <p className="mb-2 px-0.5 text-[11px] text-zinc-400 dark:text-zinc-500">
+                          {editingDarkSlot
+                            ? t.gradientSlotInactiveDarkHint
+                            : t.gradientSlotInactiveLightHint}
+                        </p>
+                      )}
+
                       {/* Category Filter Pills */}
                       <div className="mb-2.5 flex flex-wrap items-center gap-1">
                         {(
@@ -813,14 +954,7 @@ export function SettingsModal({
                               onClick={() => {
                                 setGradientFilter(tab.id);
                                 if (tab.id === 'custom') {
-                                  onUpdateSettings({
-                                    wallpaper: {
-                                      ...settings.wallpaper,
-                                      mode: 'gradient',
-                                      enabled: true,
-                                      gradientId: 'custom',
-                                    },
-                                  });
+                                  updateSlotGradient('custom');
                                 }
                               }}
                               className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
@@ -841,52 +975,50 @@ export function SettingsModal({
                             (g) =>
                               gradientFilter === 'all' ||
                               g.category === gradientFilter
-                          ).map((grad) => {
-                            const selected =
-                              settings.wallpaper.gradientId === grad.id;
-                            return (
-                              <button
-                                key={grad.id}
-                                type="button"
-                                onClick={() =>
-                                  onUpdateSettings({
-                                    wallpaper: {
-                                      ...settings.wallpaper,
-                                      mode: 'gradient',
-                                      enabled: true,
-                                      gradientId: grad.id,
-                                    },
-                                  })
-                                }
-                                style={{
-                                  backgroundColor: grad.baseColor,
-                                  backgroundImage: grad.backgroundImage,
-                                }}
-                                className={`group relative h-14 overflow-hidden rounded-md border text-left transition-all duration-150 ${
-                                  selected
-                                    ? 'border-zinc-900 ring-1 ring-zinc-900 dark:border-zinc-100 dark:ring-zinc-100'
-                                    : 'border-zinc-200/90 hover:border-zinc-400 dark:border-white/10 dark:hover:border-white/30'
-                                }`}
-                              >
-                                {selected && (
-                                  <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-zinc-900/85 text-white shadow-xs dark:bg-white/90 dark:text-zinc-950">
-                                    <Check className="h-2.5 w-2.5 stroke-[2.5]" />
-                                  </span>
-                                )}
-                                <span
-                                  className={`absolute inset-x-1.5 bottom-1 truncate text-[10px] font-medium ${
-                                    grad.tone === 'dark'
-                                      ? 'text-white/85'
-                                      : 'text-zinc-700/90'
+                          )
+                            .sort((a, b) => {
+                              const preferredTone = editingDarkSlot
+                                ? 'dark'
+                                : 'light';
+                              if (a.tone === b.tone) return 0;
+                              return a.tone === preferredTone ? -1 : 1;
+                            })
+                            .map((grad) => {
+                              const selected = slotGradientId === grad.id;
+                              return (
+                                <button
+                                  key={grad.id}
+                                  type="button"
+                                  onClick={() => updateSlotGradient(grad.id)}
+                                  style={{
+                                    backgroundColor: grad.baseColor,
+                                    backgroundImage: grad.backgroundImage,
+                                  }}
+                                  className={`group relative h-14 overflow-hidden rounded-md border text-left transition-all duration-150 ${
+                                    selected
+                                      ? 'border-zinc-900 ring-1 ring-zinc-900 dark:border-zinc-100 dark:ring-zinc-100'
+                                      : 'border-zinc-200/90 hover:border-zinc-400 dark:border-white/10 dark:hover:border-white/30'
                                   }`}
                                 >
-                                  {locale === 'zh-CN'
-                                    ? grad.nameZh
-                                    : grad.nameEn}
-                                </span>
-                              </button>
-                            );
-                          })}
+                                  {selected && (
+                                    <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-zinc-900/85 text-white shadow-xs dark:bg-white/90 dark:text-zinc-950">
+                                      <Check className="h-2.5 w-2.5 stroke-[2.5]" />
+                                    </span>
+                                  )}
+                                  <span
+                                    className={`absolute inset-x-1.5 bottom-1 truncate text-[10px] font-medium ${
+                                      grad.tone === 'dark'
+                                        ? 'text-white/85'
+                                        : 'text-zinc-700/90'
+                                    }`}
+                                  >
+                                    {locale === 'zh-CN'
+                                      ? grad.nameZh
+                                      : grad.nameEn}
+                                  </span>
+                                </button>
+                              );
+                            })}
                         </div>
                       ) : (
                         <div className="space-y-2.5">
@@ -894,27 +1026,24 @@ export function SettingsModal({
                           <div
                             className="relative flex h-16 w-full items-center justify-center overflow-hidden rounded-md border border-zinc-200/80 dark:border-white/10"
                             style={{
-                              backgroundColor:
-                                settings.wallpaper.customGradient.from,
-                              backgroundImage: buildCustomGradientCss(
-                                settings.wallpaper.customGradient
-                              ),
+                              backgroundColor: slotCustomGradient.from,
+                              backgroundImage:
+                                buildCustomGradientCss(slotCustomGradient),
                             }}
                           >
                             <span
                               className={`rounded-md border px-2.5 py-1 font-mono text-[11px] font-medium backdrop-blur-md ${
                                 resolveGradientTone(
                                   'custom',
-                                  settings.wallpaper.customGradient
+                                  slotCustomGradient
                                 ) === 'dark'
                                   ? 'border-white/20 bg-black/25 text-white/90'
                                   : 'border-zinc-900/10 bg-white/65 text-zinc-800'
                               }`}
                             >
-                              {settings.wallpaper.customGradient.from.toUpperCase()}{' '}
-                              →{' '}
-                              {settings.wallpaper.customGradient.to.toUpperCase()}{' '}
-                              · {settings.wallpaper.customGradient.angle}°
+                              {slotCustomGradient.from.toUpperCase()} →{' '}
+                              {slotCustomGradient.to.toUpperCase()} ·{' '}
+                              {slotCustomGradient.angle}°
                             </span>
                           </div>
 
@@ -929,31 +1058,18 @@ export function SettingsModal({
                                   <span
                                     className="h-3.5 w-3.5 rounded-sm border border-black/10"
                                     style={{
-                                      backgroundColor:
-                                        settings.wallpaper.customGradient.from,
+                                      backgroundColor: slotCustomGradient.from,
                                     }}
                                   />
                                   <span>
-                                    {settings.wallpaper.customGradient.from.toUpperCase()}
+                                    {slotCustomGradient.from.toUpperCase()}
                                   </span>
                                   <input
                                     type="color"
-                                    value={
-                                      settings.wallpaper.customGradient.from
-                                    }
+                                    value={slotCustomGradient.from}
                                     onChange={(e) =>
-                                      onUpdateSettings({
-                                        wallpaper: {
-                                          ...settings.wallpaper,
-                                          mode: 'gradient',
-                                          enabled: true,
-                                          gradientId: 'custom',
-                                          customGradient: {
-                                            ...settings.wallpaper
-                                              .customGradient,
-                                            from: e.target.value,
-                                          },
-                                        },
+                                      updateSlotGradient('custom', {
+                                        from: e.target.value,
                                       })
                                     }
                                     className="sr-only"
@@ -965,20 +1081,9 @@ export function SettingsModal({
                                   title={t.gradientSwapColors}
                                   aria-label={t.gradientSwapColors}
                                   onClick={() =>
-                                    onUpdateSettings({
-                                      wallpaper: {
-                                        ...settings.wallpaper,
-                                        mode: 'gradient',
-                                        enabled: true,
-                                        gradientId: 'custom',
-                                        customGradient: {
-                                          ...settings.wallpaper.customGradient,
-                                          from: settings.wallpaper
-                                            .customGradient.to,
-                                          to: settings.wallpaper.customGradient
-                                            .from,
-                                        },
-                                      },
+                                    updateSlotGradient('custom', {
+                                      from: slotCustomGradient.to,
+                                      to: slotCustomGradient.from,
                                     })
                                   }
                                   className="flex h-6 w-6 items-center justify-center rounded-md border border-zinc-200 text-zinc-500 transition-colors hover:border-zinc-400 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-100"
@@ -990,29 +1095,18 @@ export function SettingsModal({
                                   <span
                                     className="h-3.5 w-3.5 rounded-sm border border-black/10"
                                     style={{
-                                      backgroundColor:
-                                        settings.wallpaper.customGradient.to,
+                                      backgroundColor: slotCustomGradient.to,
                                     }}
                                   />
                                   <span>
-                                    {settings.wallpaper.customGradient.to.toUpperCase()}
+                                    {slotCustomGradient.to.toUpperCase()}
                                   </span>
                                   <input
                                     type="color"
-                                    value={settings.wallpaper.customGradient.to}
+                                    value={slotCustomGradient.to}
                                     onChange={(e) =>
-                                      onUpdateSettings({
-                                        wallpaper: {
-                                          ...settings.wallpaper,
-                                          mode: 'gradient',
-                                          enabled: true,
-                                          gradientId: 'custom',
-                                          customGradient: {
-                                            ...settings.wallpaper
-                                              .customGradient,
-                                            to: e.target.value,
-                                          },
-                                        },
+                                      updateSlotGradient('custom', {
+                                        to: e.target.value,
                                       })
                                     }
                                     className="sr-only"
@@ -1030,25 +1124,16 @@ export function SettingsModal({
                                 min={0}
                                 max={360}
                                 step={5}
-                                value={settings.wallpaper.customGradient.angle}
+                                value={slotCustomGradient.angle}
                                 onChange={(e) =>
-                                  onUpdateSettings({
-                                    wallpaper: {
-                                      ...settings.wallpaper,
-                                      mode: 'gradient',
-                                      enabled: true,
-                                      gradientId: 'custom',
-                                      customGradient: {
-                                        ...settings.wallpaper.customGradient,
-                                        angle: Number(e.target.value),
-                                      },
-                                    },
+                                  updateSlotGradient('custom', {
+                                    angle: Number(e.target.value),
                                   })
                                 }
                                 className="flex-1 cove-accent-range"
                               />
                               <span className="w-10 text-right font-mono text-[11px] tabular-nums text-zinc-400">
-                                {settings.wallpaper.customGradient.angle}°
+                                {slotCustomGradient.angle}°
                               </span>
                             </div>
                           </div>

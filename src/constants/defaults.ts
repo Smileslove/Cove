@@ -84,9 +84,15 @@ export function createDefaultData(): CoveData {
         enabled: false,
         mode: 'none',
         gradientId: 'aurora-mist',
+        darkGradientId: 'aurora-northern',
         customGradient: {
           from: '#dbeafe',
           to: '#f3e8ff',
+          angle: 135,
+        },
+        darkCustomGradient: {
+          from: '#1e1b4b',
+          to: '#0f172a',
           angle: 135,
         },
         grain: true,

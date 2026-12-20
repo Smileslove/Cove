@@ -13,7 +13,10 @@ import { SearchBar } from './components/SearchBar';
 import { SettingsModal } from './components/SettingsModal';
 import { SpaceModal } from './components/SpaceModal';
 import { SpaceNav } from './components/SpaceNav';
-import { resolveGradientTone } from './constants/gradients';
+import {
+  resolveActiveGradient,
+  resolveGradientTone,
+} from './constants/gradients';
 import { useCoveStore } from './hooks/useCoveStore';
 import { useTheme } from './hooks/useTheme';
 import { LOCALES } from './i18n/locales';
@@ -72,10 +75,13 @@ export function App() {
   const isImageWallpaper =
     settings.wallpaper.mode === 'image' && Boolean(wallpaperUrl);
   const isGradientWallpaper = settings.wallpaper.mode === 'gradient';
-  const gradientTone = isGradientWallpaper
+  const activeGradient = isGradientWallpaper
+    ? resolveActiveGradient(settings.wallpaper, isDark)
+    : null;
+  const gradientTone = activeGradient
     ? resolveGradientTone(
-        settings.wallpaper.gradientId,
-        settings.wallpaper.customGradient
+        activeGradient.gradientId,
+        activeGradient.customGradient
       )
     : null;
   const hasWallpaper =
