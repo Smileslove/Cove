@@ -32,8 +32,18 @@ export function PopupApp() {
   const [title, setTitle] = useState('');
   const [shortTitle, setShortTitle] = useState('');
   const [icon, setIcon] = useState<IconSpec>({ type: 'auto' });
-  const [spaceId, setSpaceId] = useState<string>('');
-  const [targetId, setTargetId] = useState<string>(PINNED_TARGET);
+  const [spaceId, setSpaceId] = useState<string>(() => {
+    const initialSpace =
+      data.spaces.find((s) => s.id === data.settings.activeSpaceId) ??
+      data.spaces[0];
+    return initialSpace?.id ?? '';
+  });
+  const [targetId, setTargetId] = useState<string>(() => {
+    const initialSpace =
+      data.spaces.find((s) => s.id === data.settings.activeSpaceId) ??
+      data.spaces[0];
+    return initialSpace?.categories[0]?.id ?? PINNED_TARGET;
+  });
   const [savedMode, setSavedMode] = useState<'nav' | 'reading' | null>(null);
 
   const { settings, spaces, readingList } = data;
