@@ -1,9 +1,18 @@
 {
   "name": "cove-newtab",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "private": true,
   "type": "module",
-  "description": "A calm, minimalist, open-source browser new tab launcher.",
+  "description": "A calm, minimalist, open-source browser new tab extension.",
+  "license": "MIT",
+  "homepage": "https://github.com/Smileslove/Cove#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Smileslove/Cove.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Smileslove/Cove/issues"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

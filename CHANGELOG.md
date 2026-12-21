@@ -3,6 +3,19 @@
 All notable changes to **Cove** will be documented in this file.  
 Format follows [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) & [Semantic Versioning](https://semver.org/).
 
+## [0.5.1] - 2026-12-22
+
+### Added
+- **开源仓库 GitHub 引导入口**：在新标签页右下角（极低存在感悬停显露）、设置中心左侧底栏、设置「通用」开源信息卡片、设置「数据」底部页脚以及工具栏弹窗右上角新增 GitHub 仓库直达图标与标识，并在 Chrome / Firefox 扩展清单中补齐 `homepage_url` 元数据。
+- **标准开源文档与双语 README**：全面重构中文 `README.md` 并新增英文 `README.en.md`，补充设计理念、快捷操作速查表、最小权限与隐私说明以及本地开发与贡献指引。
+
+### Changed
+- **智能弹性列齐平**：卡片高度对齐策略从固定模数升级为智能弹性列齐平，消除非堆叠场景下的底部大留白，并对高度相近的相邻列自动齐平（设置项文案更新为「智能齐平 / Smart Align」）。
+
+### Fixed
+- **点阵时钟数字 `1` 字形对齐**：将点阵数字 `1` 底座调整为 5 列满宽，保证左右外框视觉对称。
+- **扩展弹窗（Popup）底部空白修复**：同步初始化默认目标分组并移除弹窗 `min-height` 限制，消除底部多余留白。
+
 ## [0.5.0] - 2026-12-21
 
 ### Added
