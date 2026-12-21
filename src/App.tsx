@@ -7,12 +7,14 @@ import { BackgroundLayer } from './components/BackgroundLayer';
 import { CategoryBoard } from './components/CategoryBoard';
 import { CategoryModal } from './components/CategoryModal';
 import { ClockHeader } from './components/ClockHeader';
+import { GitHubIcon } from './components/GitHubIcon';
 import { LinkModal } from './components/LinkModal';
 import { ReadingListDrawer } from './components/ReadingListDrawer';
 import { SearchBar } from './components/SearchBar';
 import { SettingsModal } from './components/SettingsModal';
 import { SpaceModal } from './components/SpaceModal';
 import { SpaceNav } from './components/SpaceNav';
+import { GITHUB_REPO_URL } from './constants/app';
 import {
   resolveActiveGradient,
   resolveGradientTone,
@@ -187,6 +189,22 @@ export function App() {
             <Settings size={15} strokeWidth={1.85} trigger="parent" />
           </button>
         </div>
+
+        {/* Bottom-right subtle open-source GitHub link */}
+        <a
+          href={GITHUB_REPO_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={i18nValue.t.visitGithub}
+          aria-label={i18nValue.t.visitGithub}
+          className={`fixed bottom-4 right-4 z-10 flex h-8 w-8 items-center justify-center rounded-md border transition-all ${
+            hasWallpaper
+              ? 'border-white/15 bg-black/20 text-white/55 backdrop-blur-md hover:border-white/35 hover:bg-black/40 hover:text-white'
+              : 'border-transparent text-zinc-400/70 hover:border-zinc-200 hover:bg-white/90 hover:text-zinc-900 dark:text-zinc-500/70 dark:hover:border-zinc-800 dark:hover:bg-[#111113]/90 dark:hover:text-zinc-100'
+          }`}
+        >
+          <GitHubIcon className="h-3.5 w-3.5" />
+        </a>
 
         {/* Left-rail SpaceNav renders outside main flow when position === 'left' */}
         {isLeftRail && (

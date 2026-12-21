@@ -1,6 +1,7 @@
 import BookmarkPlus from 'kubai-icons-react/line/icons/bookmark-plus';
 import { Check, Folder, Layers, Link2, Pin, Type } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { GITHUB_REPO_URL } from '../constants/app';
 import {
   resolveAccentTokens,
   resolveCornerRadiusTokens,
@@ -15,6 +16,7 @@ import {
   saveCoveData,
 } from '../storage/syncStorage';
 import type { CoveData, IconSpec, LinkItem, ReadingItem } from '../types';
+import { GitHubIcon } from './GitHubIcon';
 import { IconPicker } from './IconPicker';
 import { LinkIcon } from './LinkIcon';
 import { NamedIcon } from './NamedIcon';
@@ -249,9 +251,16 @@ export function PopupApp() {
               {i18nValue.t.popupTitle}
             </span>
           </div>
-          <span className="font-mono text-[10px] text-zinc-400 dark:text-zinc-500">
-            Cove
-          </span>
+          <a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={i18nValue.t.visitGithub}
+            aria-label={i18nValue.t.visitGithub}
+            className="flex h-6 w-6 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+          >
+            <GitHubIcon className="h-3.5 w-3.5" />
+          </a>
         </div>
 
         {savedMode ? (

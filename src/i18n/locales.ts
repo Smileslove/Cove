@@ -1,3 +1,4 @@
+import { APP_VERSION } from '../constants/app';
 import type { Locale } from '../types';
 
 export interface Dictionary {
@@ -54,6 +55,8 @@ export interface Dictionary {
   setAsDefault: string;
   defaultBadge: string;
   aboutOpenSource: string;
+  openSourceDesc: string;
+  visitGithub: string;
   themeMode: string;
   themeSystem: string;
   themeLight: string;
@@ -262,7 +265,9 @@ export const LOCALES: Record<Locale, Dictionary> = {
     wallpaperEmptyTitle: '尚未设置自定义壁纸',
     setAsDefault: '设为默认',
     defaultBadge: '当前默认',
-    aboutOpenSource: 'Cove v0.5.0 · 纯净开源 · MIT License',
+    aboutOpenSource: `Cove v${APP_VERSION} · 纯净开源 · MIT License`,
+    openSourceDesc: '纯净开源浏览器新标签页 · MIT License',
+    visitGithub: '访问 GitHub 仓库',
     themeMode: '明暗模式',
     themeSystem: '跟随系统',
     themeLight: '浅色',
@@ -469,7 +474,9 @@ export const LOCALES: Record<Locale, Dictionary> = {
     wallpaperEmptyTitle: 'No custom wallpaper set',
     setAsDefault: 'Set default',
     defaultBadge: 'Default',
-    aboutOpenSource: 'Cove v0.5.0 · Open Source · MIT License',
+    aboutOpenSource: `Cove v${APP_VERSION} · Open Source · MIT License`,
+    openSourceDesc: 'Open-source new tab launcher · MIT License',
+    visitGithub: 'View on GitHub',
     themeMode: 'Color Mode',
     themeSystem: 'System',
     themeLight: 'Light',
