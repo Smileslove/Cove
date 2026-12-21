@@ -31,7 +31,7 @@ import type {
   ListDensity,
   PinnedStyle,
 } from '../types';
-import { CategoryColumn } from './CategoryColumn';
+import { CategoryColumn, estimateCardHeightRem } from './CategoryColumn';
 import { LinkRow } from './LinkRow';
 import { NamedIcon } from './NamedIcon';
 import {
@@ -168,7 +168,7 @@ function BoardColumn({
   hasGlassCard,
   cardOpacity,
   cardStyle,
-  cardHeight,
+  stretchColumn,
   density,
   rowGap,
   isDark,
@@ -185,7 +185,7 @@ function BoardColumn({
   hasGlassCard: boolean;
   cardOpacity: number;
   cardStyle: CardStyle;
-  cardHeight: CardHeightMode;
+  stretchColumn: boolean;
   density: ListDensity;
   rowGap: number;
   isDark: boolean;
@@ -233,7 +233,7 @@ function BoardColumn({
             hasGlassCard={hasGlassCard}
             cardOpacity={cardOpacity}
             cardStyle={cardStyle}
-            cardHeight={cardHeight}
+            stretchToFill={stretchColumn}
             density={density}
             rowGap={rowGap}
             isDark={isDark}
@@ -363,6 +363,42 @@ export function CategoryBoard({
     () => buildColumnBuckets(expandedCategories, maxCols, dragColCount),
     [expandedCategories, maxCols, dragColCount]
   );
+
+  // Smart column bottom alignment: stretch a column's cards (flex: 1 0 auto)
+  // only when its natural height is within ~1.55 rows per card of the tallest column,
+  // so near-equal columns align flush while short standalone cards keep zero blank void.
+  const columnStretchFlags = useMemo(() => {
+    if (cardStyle === 'minimal' || cardHeight !== 'bento') {
+      return columnBuckets.map(() => false);
+    }
+    const nonEmptyCount = columnBuckets.filter((b) => b.length > 0).length;
+    if (nonEmptyCount <= 1) {
+      return columnBuckets.map(() => false);
+    }
+
+    const CARD_GAP_REM = 1; // matches Tailwind gap-4
+    const rowHRem =
+      density === 'compact' ? 2 : density === 'relaxed' ? 2.75 : 2.25;
+    const maxStretchPerCardRem = rowHRem * 1.55;
+
+    const colHeights = columnBuckets.map((bucket) => {
+      if (bucket.length === 0) return 0;
+      const cardsSum = bucket.reduce(
+        (sum, cat) => sum + estimateCardHeightRem(cat.items.length, density, rowGap),
+        0
+      );
+      return cardsSum + (bucket.length - 1) * CARD_GAP_REM;
+    });
+
+    const maxColHeight = Math.max(...colHeights);
+
+    return columnBuckets.map((bucket, idx) => {
+      if (bucket.length === 0) return false;
+      const deficit = maxColHeight - colHeights[idx];
+      if (deficit <= 0.01) return false;
+      return deficit / bucket.length <= maxStretchPerCardRem;
+    });
+  }, [columnBuckets, cardStyle, cardHeight, density, rowGap]);
 
   const findColumnByCategoryId = useCallback(
     (categoryId: string): number => {
@@ -718,7 +754,7 @@ export function CategoryBoard({
                   hasGlassCard={hasGlassCard}
                   cardOpacity={cardOpacity}
                   cardStyle={cardStyle}
-                  cardHeight={cardHeight}
+                  stretchColumn={columnStretchFlags[colIdx] ?? false}
                   density={density}
                   rowGap={rowGap}
                   isDark={isDark}
@@ -786,7 +822,6 @@ export function CategoryBoard({
             hasGlassCard={hasGlassCard}
             cardOpacity={cardOpacity}
             cardStyle={cardStyle}
-            cardHeight={cardHeight}
             density={density}
             rowGap={rowGap}
             isDark={isDark}

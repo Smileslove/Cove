@@ -8,7 +8,6 @@ import { CSS } from '@dnd-kit/utilities';
 import { ChevronUp, Pencil, Plus } from 'lucide-react';
 import { useI18n } from '../i18n/useI18n';
 import type {
-  CardHeightMode,
   CardStyle,
   Category,
   LinkItem,
@@ -24,7 +23,7 @@ interface CategoryColumnProps {
   hasGlassCard?: boolean;
   cardOpacity: number;
   cardStyle: CardStyle;
-  cardHeight: CardHeightMode;
+  stretchToFill?: boolean;
   density: ListDensity;
   rowGap: number;
   isDark: boolean;
@@ -36,39 +35,27 @@ interface CategoryColumnProps {
 }
 
 /**
- * Compute Bento modular height (in rem) so stacked cards align pixel-for-pixel
- * with adjacent taller cards: 1U + gap(1rem) + 1U === 2U, 2U + gap + 1U === 3U, etc.
+ * Estimate a category card's natural height (in rem) for deciding whether
+ * a column is close enough to the tallest column to stretch flush without
+ * introducing awkward bottom whitespace.
  */
-function computeBentoHeightRem(
+export function estimateCardHeightRem(
   itemCount: number,
   density: ListDensity,
   rowGapPx: number
-): string {
-  const CARD_GAP_REM = 1; // matches Tailwind gap-4 (1rem)
+): number {
   const chromeRem =
     density === 'compact' ? 2.9375 : density === 'relaxed' ? 3.4375 : 3.1875;
   const rowHRem =
     density === 'compact' ? 2 : density === 'relaxed' ? 2.75 : 2.25;
   const rowGapRem = rowGapPx / 16;
 
-  const oneItemRem = chromeRem + rowHRem + 0.375;
-  const fourItemRem = chromeRem + 4 * rowHRem + 3 * rowGapRem + 0.375;
-  const unitRem = Math.max(oneItemRem, (fourItemRem - CARD_GAP_REM) / 2);
-
-  const naturalRem =
+  const listRem =
     itemCount === 0
-      ? oneItemRem
-      : chromeRem + itemCount * rowHRem + (itemCount - 1) * rowGapRem + 0.25;
+      ? 2.125
+      : Math.min(26.25, itemCount * rowHRem + (itemCount - 1) * rowGapRem);
 
-  let span = 4;
-  for (const candidate of [1, 2, 3, 4]) {
-    if (candidate * unitRem + (candidate - 1) * CARD_GAP_REM >= naturalRem) {
-      span = candidate;
-      break;
-    }
-  }
-
-  return `${(span * unitRem + (span - 1) * CARD_GAP_REM).toFixed(4)}rem`;
+  return chromeRem + listRem;
 }
 
 export function CategoryColumn({
@@ -78,7 +65,7 @@ export function CategoryColumn({
   hasGlassCard = false,
   cardOpacity,
   cardStyle,
-  cardHeight,
+  stretchToFill = false,
   density,
   rowGap,
   isDark,
@@ -119,14 +106,10 @@ export function CategoryColumn({
   const useGlass = hasGlassCard || hasWallpaper;
 
   const alpha = cardOpacity / 100;
-  const useBentoHeight = !isMinimal && cardHeight === 'bento';
-  const bentoHeight = useBentoHeight
-    ? computeBentoHeightRem(category.items.length, density, rowGap)
-    : undefined;
+  const shouldStretch = !isMinimal && !isOverlay && stretchToFill;
   const cardInlineStyle: React.CSSProperties = {
     transform: CSS.Translate.toString(transform),
     transition,
-    ...(bentoHeight ? { height: bentoHeight } : {}),
     ...(useGlass && !isMinimal
       ? {
           backgroundColor: isDark
@@ -158,6 +141,8 @@ export function CategoryColumn({
       ref={setSortableRef}
       style={cardInlineStyle}
       className={`group/col isolate flex flex-col transition-[padding,background-color,border-color,opacity] duration-200 ease-out ${surfaceClass} ${
+        shouldStretch ? 'grow shrink-0' : ''
+      } ${
         isDragging ? 'border-dashed opacity-30' : ''
       } ${
         isOverlay
@@ -247,9 +232,7 @@ export function CategoryColumn({
       {/* Links List (internal scroll when a category holds many links) */}
       <div
         ref={setDroppableRef}
-        className={`cove-thin-scroll flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pr-1 transition-[gap] duration-200 ease-out ${
-          !useBentoHeight ? 'max-h-[min(420px,54vh)] min-h-[34px]' : ''
-        }`}
+        className="cove-thin-scroll flex max-h-[min(420px,54vh)] min-h-[34px] flex-1 flex-col overflow-y-auto overscroll-contain pr-1 transition-[gap] duration-200 ease-out"
         style={{ gap: `${rowGap}px` }}
       >
         <SortableContext
