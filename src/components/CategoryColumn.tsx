@@ -107,8 +107,10 @@ export function CategoryColumn({
 
   const alpha = cardOpacity / 100;
   const shouldStretch = !isMinimal && !isOverlay && stretchToFill;
+  const dragTransform = CSS.Translate.toString(transform);
   const cardInlineStyle: React.CSSProperties = {
-    transform: CSS.Translate.toString(transform),
+    transform: dragTransform ?? (useGlass ? 'translate3d(0, 0, 0)' : undefined),
+    backfaceVisibility: useGlass ? 'hidden' : undefined,
     transition,
     ...(useGlass && !isMinimal
       ? {
@@ -132,8 +134,8 @@ export function CategoryColumn({
       : 'px-1 py-0.5'
     : useGlass
       ? hasWallpaper
-        ? `rounded-[var(--cove-radius-card)] border border-white/20 ${cardPadClass} backdrop-blur-xl dark:border-white/12`
-        : `rounded-[var(--cove-radius-card)] border border-zinc-900/[0.07] shadow-[0_1px_2px_rgba(0,0,0,0.03)] ${cardPadClass} backdrop-blur-xl dark:border-white/12`
+        ? `rounded-[var(--cove-radius-card)] border border-white/20 ${cardPadClass} backdrop-blur-md dark:border-white/12`
+        : `rounded-[var(--cove-radius-card)] border border-zinc-900/[0.07] shadow-[0_1px_2px_rgba(0,0,0,0.03)] ${cardPadClass} backdrop-blur-md dark:border-white/12`
       : `rounded-[var(--cove-radius-card)] border border-zinc-200/90 bg-white ${cardPadClass} dark:border-zinc-800/90 dark:bg-[#111113]`;
 
   return (

@@ -28,7 +28,7 @@ export function BackgroundLayer({
 
   if (showImage && wallpaperUrl) {
     return (
-      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      <div className="pointer-events-none fixed inset-0 -z-10 isolate overflow-hidden transform-gpu">
         <img
           src={wallpaperUrl}
           alt=""
@@ -69,7 +69,7 @@ export function BackgroundLayer({
 
     return (
       <div
-        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden transition-colors duration-300"
+        className="pointer-events-none fixed inset-0 -z-10 isolate overflow-hidden transform-gpu transition-colors duration-300"
         style={{ backgroundColor: baseColor }}
       >
         {/* Base gradient layer (compositor-only transform drift when animated) */}
@@ -117,7 +117,7 @@ export function BackgroundLayer({
   }
 
   return (
-    <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div className="pointer-events-none fixed inset-0 -z-10 isolate overflow-hidden transform-gpu">
       <div
         className="h-full w-full transition-colors duration-200"
         style={{
