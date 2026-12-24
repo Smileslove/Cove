@@ -25,7 +25,7 @@ const GLYPHS: Record<string, string[]> = {
     '00100',
     '00100',
     '00100',
-    '11111',
+    '01110',
   ],
   '2': [
     '01110',
@@ -57,8 +57,8 @@ const GLYPHS: Record<string, string[]> = {
   '5': [
     '11111',
     '10000',
-    '10000',
     '11110',
+    '00001',
     '00001',
     '10001',
     '01110',
@@ -75,11 +75,11 @@ const GLYPHS: Record<string, string[]> = {
   '7': [
     '11111',
     '00001',
+    '00001',
     '00010',
     '00100',
-    '01000',
-    '01000',
-    '01000',
+    '00100',
+    '00100',
   ],
   '8': [
     '01110',
@@ -103,8 +103,6 @@ const GLYPHS: Record<string, string[]> = {
 };
 
 const GLYPH_ROWS = 7;
-const PAD_X = 1;
-const PAD_Y = 1;
 
 export function MatrixClock({
   value,
@@ -119,8 +117,8 @@ export function MatrixClock({
 
   const chars = core.split('').filter((c) => c in GLYPHS);
 
-  // Assemble core 7-row bitmap with 1-col seamless spacer between characters
-  const coreRows: ('0' | '1' | 'c')[][] = Array.from(
+  // Assemble core 7-row bitmap with 1-col spacer between characters
+  const grid: ('0' | '1' | 'c')[][] = Array.from(
     { length: GLYPH_ROWS },
     () => []
   );
@@ -128,30 +126,19 @@ export function MatrixClock({
   chars.forEach((ch, idx) => {
     if (idx > 0) {
       for (let r = 0; r < GLYPH_ROWS; r++) {
-        coreRows[r].push('0');
+        grid[r].push('0');
       }
     }
     const glyph = GLYPHS[ch];
     for (let r = 0; r < GLYPH_ROWS; r++) {
       for (const bit of glyph[r]) {
-        coreRows[r].push(bit === '1' ? (ch === ':' ? 'c' : '1') : '0');
+        grid[r].push(bit === '1' ? (ch === ':' ? 'c' : '1') : '0');
       }
     }
   });
 
-  const coreCols = coreRows[0]?.length ?? 0;
-  const totalCols = coreCols + PAD_X * 2;
-  const totalRows = GLYPH_ROWS + PAD_Y * 2;
-
-  // Compact 1-cell uniform unlit border around the whole matrix
-  const blankRow = (): ('0' | '1' | 'c')[] => Array(totalCols).fill('0');
-  const padSide = (): ('0' | '1' | 'c')[] => Array(PAD_X).fill('0');
-
-  const grid: ('0' | '1' | 'c')[][] = [
-    ...Array.from({ length: PAD_Y }, blankRow),
-    ...coreRows.map((row) => [...padSide(), ...row, ...padSide()]),
-    ...Array.from({ length: PAD_Y }, blankRow),
-  ];
+  const totalCols = grid[0]?.length ?? 0;
+  const totalRows = GLYPH_ROWS;
 
   // Compact, refined ~4:1 cell-to-gap proportion (integer px in sm preview for crisp dots)
   const cell = size === 'sm' ? 4 : 5.4;
@@ -164,9 +151,6 @@ export function MatrixClock({
   const defaultLitClass = hasWallpaper
     ? 'fill-white'
     : 'fill-zinc-900 dark:fill-zinc-100';
-  const unlitClass = hasWallpaper
-    ? 'fill-white/14'
-    : 'fill-zinc-900/[0.055] dark:fill-white/[0.065]';
 
   return (
     <div className="inline-flex items-end gap-2">
@@ -184,18 +168,14 @@ export function MatrixClock({
       >
         {grid.map((row, r) =>
           row.map((state, c) => {
+            if (state === '0') return null;
+
             const x = c * step;
             const y = r * step;
-            const isLit = state === '1' || state === 'c';
-            const fillClass = !isLit
-              ? unlitClass
-              : color
-                ? ''
-                : defaultLitClass;
-            const inlineStyle: React.CSSProperties | undefined =
-              isLit && color
-                ? { fill: color }
-                : undefined;
+            const fillClass = color ? '' : defaultLitClass;
+            const inlineStyle: React.CSSProperties | undefined = color
+              ? { fill: color }
+              : undefined;
 
             if (variant === 'pixel') {
               return (
