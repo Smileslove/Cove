@@ -1,5 +1,11 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import {
+  getCnFestivalInfo,
+  getStatutoryDayInfo,
+  type FestivalInfo,
+  type StatutoryDayInfo,
+} from '../constants/cnHolidays';
 import type { Locale } from '../types';
 
 interface CalendarPopoverProps {
@@ -9,6 +15,8 @@ interface CalendarPopoverProps {
 }
 
 interface LunarInfo {
+  monthText: string;
+  dayNum: number;
   shortLabel: string;
   fullLabel: string;
   isMonthStart: boolean;
@@ -78,6 +86,8 @@ function getLunarInfo(date: Date): LunarInfo | null {
       .replace(/^十二月$/, '腊月');
     const isMonthStart = dayNum === 1;
     const info: LunarInfo = {
+      monthText,
+      dayNum: Number.isFinite(dayNum) ? dayNum : 0,
       shortLabel: isMonthStart ? monthText : dayText,
       fullLabel: `${monthText}${dayText}`,
       isMonthStart,
@@ -88,6 +98,32 @@ function getLunarInfo(date: Date): LunarInfo | null {
   } catch {
     return null;
   }
+}
+
+function getDayCnMeta(date: Date): {
+  lunar: LunarInfo | null;
+  festival: FestivalInfo | null;
+  statutory: StatutoryDayInfo | null;
+} {
+  const lunar = getLunarInfo(date);
+  const tomorrow = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate() + 1
+  );
+  const tomorrowLunar = getLunarInfo(tomorrow);
+  const isNewYearsEve =
+    tomorrowLunar?.monthText === '正月' && tomorrowLunar?.dayNum === 1;
+
+  const festival = getCnFestivalInfo(
+    date,
+    lunar?.monthText ?? null,
+    lunar?.dayNum ?? null,
+    isNewYearsEve
+  );
+  const statutory = getStatutoryDayInfo(date);
+
+  return { lunar, festival, statutory };
 }
 
 function getIsoWeekNumber(date: Date): number {
@@ -153,12 +189,15 @@ export function CalendarPopover({
         gridStart.getMonth(),
         gridStart.getDate() + idx
       );
+      const cnMeta = isZh ? getDayCnMeta(date) : null;
       return {
         date,
         inMonth: date.getMonth() === viewMonth,
         isToday: isSameDay(date, today),
         isWeekend: date.getDay() === 0 || date.getDay() === 6,
-        lunar: isZh ? getLunarInfo(date) : null,
+        lunar: cnMeta?.lunar ?? null,
+        festival: cnMeta?.festival ?? null,
+        statutory: cnMeta?.statutory ?? null,
       };
     });
   }, [viewYear, viewMonth, today, isZh]);
@@ -174,12 +213,27 @@ export function CalendarPopover({
         year: 'numeric',
       });
 
-  const selectedLunar = isZh ? getLunarInfo(selectedDate) : null;
+  const selectedCnMeta = isZh ? getDayCnMeta(selectedDate) : null;
+  const selectedLunar = selectedCnMeta?.lunar ?? null;
+  const selectedFestival = selectedCnMeta?.festival ?? null;
+  const selectedStatutory = selectedCnMeta?.statutory ?? null;
   const selectedWeek = getIsoWeekNumber(selectedDate);
+
+  const selectedExtraText = (() => {
+    if (!isZh) return '';
+    if (selectedFestival) return ` · ${selectedFestival.fullLabel}`;
+    if (selectedStatutory) {
+      return selectedStatutory.kind === 'off'
+        ? ` · ${selectedStatutory.holidayName}假期`
+        : ` · ${selectedStatutory.holidayName}调休`;
+    }
+    return '';
+  })();
+
   const footerDateText = isZh
     ? `${selectedDate.getMonth() + 1}月${selectedDate.getDate()}日${
         selectedLunar ? ` · 农历${selectedLunar.fullLabel}` : ''
-      }`
+      }${selectedExtraText}`
     : selectedDate.toLocaleDateString('en-US', {
         weekday: 'short',
         month: 'short',
@@ -248,6 +302,25 @@ export function CalendarPopover({
       <div className="grid grid-cols-7 gap-0.5">
         {cells.map((cell) => {
           const isSelected = isSameDay(cell.date, selectedDate);
+          const isOff = cell.statutory?.kind === 'off';
+          const isWork = cell.statutory?.kind === 'work';
+          const subLabel =
+            cell.festival?.shortLabel ?? cell.lunar?.shortLabel ?? '';
+
+          const cellSurfaceClass = cell.isToday
+            ? 'cove-accent-solid font-semibold shadow-2xs'
+            : isSelected
+              ? 'border border-zinc-300 bg-zinc-100/90 text-zinc-950 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-50'
+              : cell.inMonth
+                ? isOff
+                  ? 'bg-emerald-500/[0.06] text-zinc-800 hover:bg-emerald-500/[0.12] dark:bg-emerald-400/[0.08] dark:text-zinc-100 dark:hover:bg-emerald-400/[0.14]'
+                  : isWork
+                    ? 'bg-amber-500/[0.06] text-zinc-800 hover:bg-amber-500/[0.12] dark:bg-amber-400/[0.08] dark:text-zinc-100 dark:hover:bg-amber-400/[0.14]'
+                    : cell.isWeekend
+                      ? 'text-zinc-500 hover:bg-zinc-100/80 dark:text-zinc-400 dark:hover:bg-zinc-800/70'
+                      : 'text-zinc-800 hover:bg-zinc-100/80 dark:text-zinc-200 dark:hover:bg-zinc-800/70'
+                : 'text-zinc-400/45 hover:bg-zinc-100/50 dark:text-zinc-600/60 dark:hover:bg-zinc-800/40';
+
           return (
             <button
               key={cell.date.toISOString()}
@@ -259,34 +332,43 @@ export function CalendarPopover({
                   setViewMonth(cell.date.getMonth());
                 }
               }}
-              className={`flex flex-col items-center justify-center rounded-[var(--cove-radius-ctrl)] transition-colors ${
+              className={`relative flex flex-col items-center justify-center rounded-[var(--cove-radius-ctrl)] transition-colors ${
                 isZh ? 'h-10' : 'h-8'
-              } ${
-                cell.isToday
-                  ? 'cove-accent-solid font-semibold shadow-2xs'
-                  : isSelected
-                    ? 'border border-zinc-300 bg-zinc-100/90 text-zinc-950 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-50'
-                    : cell.inMonth
-                      ? cell.isWeekend
-                        ? 'text-zinc-500 hover:bg-zinc-100/80 dark:text-zinc-400 dark:hover:bg-zinc-800/70'
-                        : 'text-zinc-800 hover:bg-zinc-100/80 dark:text-zinc-200 dark:hover:bg-zinc-800/70'
-                      : 'text-zinc-400/45 hover:bg-zinc-100/50 dark:text-zinc-600/60 dark:hover:bg-zinc-800/40'
-              }`}
+              } ${cellSurfaceClass}`}
             >
+              {isZh && cell.statutory && (
+                <span
+                  className={`pointer-events-none absolute right-[3px] top-[2px] text-[8px] font-semibold leading-none ${
+                    cell.isToday
+                      ? 'opacity-85'
+                      : !cell.inMonth
+                        ? 'opacity-45'
+                        : isOff
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : 'text-amber-600 dark:text-amber-400'
+                  }`}
+                >
+                  {isOff ? '休' : '班'}
+                </span>
+              )}
               <span className="font-mono text-[12px] leading-none tabular-nums">
                 {cell.date.getDate()}
               </span>
-              {isZh && cell.lunar && (
+              {isZh && subLabel && (
                 <span
-                  className={`mt-0.5 text-[9px] leading-none ${
+                  className={`mt-0.5 max-w-full truncate px-0.5 text-[9px] leading-none ${
                     cell.isToday
                       ? 'opacity-85'
-                      : cell.lunar.isMonthStart && cell.inMonth
-                        ? 'font-medium text-zinc-700 dark:text-zinc-300'
-                        : 'opacity-55'
+                      : !cell.inMonth
+                        ? 'opacity-50'
+                        : cell.festival?.major
+                          ? 'font-medium text-rose-600 dark:text-rose-400'
+                          : cell.festival || cell.lunar?.isMonthStart
+                            ? 'font-medium text-zinc-700 dark:text-zinc-300'
+                            : 'opacity-55'
                   }`}
                 >
-                  {cell.lunar.shortLabel}
+                  {subLabel}
                 </span>
               )}
             </button>
@@ -295,8 +377,21 @@ export function CalendarPopover({
       </div>
 
       {/* Subtle Footer */}
-      <div className="mt-2.5 flex items-center justify-between border-t border-zinc-100 px-1 pt-2 text-[11px] text-zinc-400 dark:border-zinc-800/80 dark:text-zinc-500">
-        <span className="truncate">{footerDateText}</span>
+      <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-zinc-100 px-1 pt-2 text-[11px] text-zinc-400 dark:border-zinc-800/80 dark:text-zinc-500">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <span className="truncate">{footerDateText}</span>
+          {isZh && selectedStatutory && (
+            <span
+              className={`shrink-0 rounded px-1 py-0.5 text-[9px] font-semibold leading-none ${
+                selectedStatutory.kind === 'off'
+                  ? 'bg-emerald-500/12 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-400'
+                  : 'bg-amber-500/12 text-amber-600 dark:bg-amber-400/15 dark:text-amber-400'
+              }`}
+            >
+              {selectedStatutory.kind === 'off' ? '休' : '班'}
+            </span>
+          )}
+        </div>
         <span className="shrink-0 font-mono text-[10px] tabular-nums">
           {isZh ? `第${selectedWeek}周` : `W${selectedWeek}`}
         </span>
