@@ -61,6 +61,7 @@ export function createDefaultData(): CoveData {
       pageTitle: '',
       showSearchBar: true,
       autoFocusSearch: true,
+      zenMode: false,
       openInNewTab: false,
       openSearchInNewTab: false,
       columns: 'auto',

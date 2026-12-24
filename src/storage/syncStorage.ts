@@ -101,6 +101,7 @@ export function normalizeCoveData(
   const mergedSettings = {
     ...defaults.settings,
     ...(partial.settings ?? {}),
+    zenMode: Boolean(partial.settings?.zenMode),
     cornerRadius: normalizedCornerRadius,
     clock: {
       ...defaults.settings.clock,

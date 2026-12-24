@@ -379,7 +379,7 @@ interface ClockHeaderProps {
 export function ClockHeader({ clock, locale, hasWallpaper }: ClockHeaderProps) {
   if (!clock.show) return null;
   return (
-    <header className="flex flex-col items-center">
+    <header data-zen-ignore="true" className="flex flex-col items-center">
       <ClockDisplay
         clock={clock}
         locale={locale}

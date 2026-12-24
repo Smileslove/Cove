@@ -1496,6 +1496,16 @@ export function SettingsModal({
                     onChange={(v) => onUpdateSettings({ columns: v })}
                   />
                 </div>
+
+                <div className={rowClass}>
+                  <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                    {t.zenModeLabel}
+                  </span>
+                  <Toggle
+                    checked={Boolean(settings.zenMode)}
+                    onChange={(v) => onUpdateSettings({ zenMode: v })}
+                  />
+                </div>
               </div>
             )}
 

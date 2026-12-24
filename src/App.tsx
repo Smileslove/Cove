@@ -2,6 +2,7 @@ import Bookmark from 'kubai-icons-react/line/icons/bookmark';
 import FolderPlus from 'kubai-icons-react/line/icons/folder-plus';
 import Plus from 'kubai-icons-react/line/icons/plus';
 import Settings from 'kubai-icons-react/line/icons/settings';
+import { Eye, EyeOff } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { BackgroundLayer } from './components/BackgroundLayer';
 import { CategoryBoard } from './components/CategoryBoard';
@@ -88,6 +89,7 @@ export function App() {
     isImageWallpaper || (isGradientWallpaper && gradientTone === 'dark');
   const hasGlassCard = isImageWallpaper || isGradientWallpaper;
   const isLeftRail = settings.spaceNavPosition === 'left';
+  const isZen = Boolean(settings.zenMode);
 
   const i18nValue = useMemo(
     () => ({
@@ -122,13 +124,43 @@ export function App() {
     link: LinkItem | null;
   }>({ open: false, target: 'category', categoryId: '', link: null });
 
+  const toggleZenMode = () => {
+    updateSettings({ zenMode: !isZen });
+  };
+
+  const handleCanvasDoubleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (
+      settingsOpen ||
+      readingOpen ||
+      spaceModal.open ||
+      categoryModal.open ||
+      linkModal.open
+    ) {
+      return;
+    }
+    const target = e.target as HTMLElement | null;
+    if (!target) return;
+    if (
+      target.closest(
+        'a, button, input, textarea, select, label, [role="dialog"], [role="button"], [role="menu"], [data-zen-ignore="true"]'
+      )
+    ) {
+      return;
+    }
+    window.getSelection()?.removeAllRanges();
+    toggleZenMode();
+  };
+
   const topActionBtnClass = hasWallpaper
     ? 'border-white/20 bg-black/30 text-white/80 backdrop-blur-md hover:border-white/40 hover:bg-black/45 hover:text-white'
     : 'border-zinc-200 bg-white text-zinc-500 hover:border-zinc-400 hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#111113] dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-100';
 
   return (
     <I18nContext.Provider value={i18nValue}>
-      <div className="relative min-h-screen w-full text-zinc-900 dark:text-zinc-100">
+      <div
+        onDoubleClick={handleCanvasDoubleClick}
+        className="relative min-h-screen w-full text-zinc-900 dark:text-zinc-100"
+      >
         <BackgroundLayer
           isDark={isDark}
           preset={preset}
@@ -137,45 +169,76 @@ export function App() {
         />
 
         {/* Top-right subtle controls */}
-        <div className="fixed right-4 top-4 z-20 flex items-center gap-1.5">
+        <div
+          data-zen-ignore="true"
+          className={`fixed right-4 top-4 z-20 flex items-center gap-1.5 transition-opacity duration-200 ${
+            isZen
+              ? 'opacity-45 hover:opacity-100 focus-within:opacity-100'
+              : 'opacity-100'
+          }`}
+        >
+          {!isZen && (
+            <>
+              <button
+                type="button"
+                onClick={() => setReadingOpen(true)}
+                title={i18nValue.t.readingListTitle}
+                aria-label={i18nValue.t.readingListTitle}
+                className={`relative flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${topActionBtnClass}`}
+              >
+                <Bookmark size={15} strokeWidth={1.85} trigger="parent" />
+                {unreadReadingCount > 0 && (
+                  <span className="cove-accent-solid pointer-events-none absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 font-mono text-[10px] font-medium leading-none shadow-xs">
+                    {unreadReadingCount > 99 ? '99+' : unreadReadingCount}
+                  </span>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setLinkModal({
+                    open: true,
+                    target: 'pinned',
+                    categoryId: '',
+                    link: null,
+                  })
+                }
+                title={i18nValue.t.addPinned}
+                aria-label={i18nValue.t.addPinned}
+                className={`flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${topActionBtnClass}`}
+              >
+                <Plus size={15} strokeWidth={1.85} trigger="parent" />
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setCategoryModal({ open: true, category: null })
+                }
+                title={i18nValue.t.addCategory}
+                aria-label={i18nValue.t.addCategory}
+                className={`flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${topActionBtnClass}`}
+              >
+                <FolderPlus size={15} strokeWidth={1.85} trigger="parent" />
+              </button>
+            </>
+          )}
           <button
             type="button"
-            onClick={() => setReadingOpen(true)}
-            title={i18nValue.t.readingListTitle}
-            aria-label={i18nValue.t.readingListTitle}
-            className={`relative flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${topActionBtnClass}`}
-          >
-            <Bookmark size={15} strokeWidth={1.85} trigger="parent" />
-            {unreadReadingCount > 0 && (
-              <span className="cove-accent-solid pointer-events-none absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 font-mono text-[10px] font-medium leading-none shadow-xs">
-                {unreadReadingCount > 99 ? '99+' : unreadReadingCount}
-              </span>
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              setLinkModal({
-                open: true,
-                target: 'pinned',
-                categoryId: '',
-                link: null,
-              })
+            onClick={toggleZenMode}
+            title={
+              isZen ? i18nValue.t.exitZenMode : i18nValue.t.enterZenMode
             }
-            title={i18nValue.t.addPinned}
-            aria-label={i18nValue.t.addPinned}
+            aria-label={
+              isZen ? i18nValue.t.exitZenMode : i18nValue.t.enterZenMode
+            }
+            aria-pressed={isZen}
             className={`flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${topActionBtnClass}`}
           >
-            <Plus size={15} strokeWidth={1.85} trigger="parent" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setCategoryModal({ open: true, category: null })}
-            title={i18nValue.t.addCategory}
-            aria-label={i18nValue.t.addCategory}
-            className={`flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${topActionBtnClass}`}
-          >
-            <FolderPlus size={15} strokeWidth={1.85} trigger="parent" />
+            {isZen ? (
+              <Eye className="h-[15px] w-[15px]" strokeWidth={1.85} />
+            ) : (
+              <EyeOff className="h-[15px] w-[15px]" strokeWidth={1.85} />
+            )}
           </button>
           <button
             type="button"
@@ -189,22 +252,26 @@ export function App() {
         </div>
 
         {/* Left-rail SpaceNav renders outside main flow when position === 'left' */}
-        {isLeftRail && (
-          <SpaceNav
-            spaces={spaces}
-            activeSpaceId={activeSpace.id}
-            position="left"
-            hasWallpaper={hasWallpaper}
-            onSelect={selectSpace}
-            onAdd={() => setSpaceModal({ open: true, space: null })}
-            onEdit={(sp) => setSpaceModal({ open: true, space: sp })}
-          />
+        {!isZen && isLeftRail && (
+          <div data-zen-ignore="true" className="cove-animate-fade-in">
+            <SpaceNav
+              spaces={spaces}
+              activeSpaceId={activeSpace.id}
+              position="left"
+              hasWallpaper={hasWallpaper}
+              onSelect={selectSpace}
+              onAdd={() => setSpaceModal({ open: true, space: null })}
+              onEdit={(sp) => setSpaceModal({ open: true, space: sp })}
+            />
+          </div>
         )}
 
         {/* Main Canvas */}
         <main
-          className={`mx-auto flex min-h-screen w-full max-w-7xl flex-col px-5 pb-14 pt-10 sm:px-8 sm:pt-12 ${
-            isLeftRail ? 'md:pl-24' : ''
+          className={`mx-auto flex min-h-screen w-full max-w-7xl flex-col px-5 transition-[padding] duration-300 ease-out sm:px-8 ${
+            isZen
+              ? 'pb-20 pt-[26vh] sm:pt-[28vh]'
+              : `pb-14 pt-10 sm:pt-12 ${isLeftRail ? 'md:pl-24' : ''}`
           }`}
         >
           {/* Clock */}
@@ -216,7 +283,10 @@ export function App() {
 
           {/* Search Bar */}
           {settings.showSearchBar && (
-            <div className={settings.clock.show ? 'mt-5' : 'mt-4'}>
+            <div
+              data-zen-ignore="true"
+              className={settings.clock.show ? 'mt-5' : 'mt-4'}
+            >
               <SearchBar
                 engines={searchEngines}
                 activeEngineId={settings.activeSearchEngineId}
@@ -234,23 +304,26 @@ export function App() {
           )}
 
           {/* Centered SpaceNav when position === 'center' */}
-          {!isLeftRail && (
-            <div className="mt-4">
-              <SpaceNav
-                spaces={spaces}
-                activeSpaceId={activeSpace.id}
-                position="center"
-                hasWallpaper={hasWallpaper}
-                onSelect={selectSpace}
-                onAdd={() => setSpaceModal({ open: true, space: null })}
-                onEdit={(sp) => setSpaceModal({ open: true, space: sp })}
-              />
+          {!isZen && !isLeftRail && (
+            <div className="cove-animate-fade-up mt-4 flex justify-center">
+              <div data-zen-ignore="true">
+                <SpaceNav
+                  spaces={spaces}
+                  activeSpaceId={activeSpace.id}
+                  position="center"
+                  hasWallpaper={hasWallpaper}
+                  onSelect={selectSpace}
+                  onAdd={() => setSpaceModal({ open: true, space: null })}
+                  onEdit={(sp) => setSpaceModal({ open: true, space: sp })}
+                />
+              </div>
             </div>
           )}
 
           {/* Unified Pinned Strip + Multi-Column Categorized Links (cross-container DnD) */}
-          <div className="mt-4 w-full">
-            <CategoryBoard
+          {!isZen && (
+            <div className="cove-animate-fade-up mt-4 w-full">
+              <CategoryBoard
               pinned={activeSpace.pinned}
               categories={activeSpace.categories}
               columns={settings.columns}
@@ -305,7 +378,8 @@ export function App() {
                 })
               }
             />
-          </div>
+            </div>
+          )}
         </main>
 
         {/* Modals & Settings Drawer */}

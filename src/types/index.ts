@@ -116,6 +116,7 @@ export interface AppSettings {
   pageTitle: string;
   showSearchBar: boolean;
   autoFocusSearch: boolean;
+  zenMode: boolean;
   openInNewTab: boolean;
   openSearchInNewTab: boolean;
   columns: 'auto' | 2 | 3 | 4;

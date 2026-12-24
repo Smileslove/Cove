@@ -147,6 +147,9 @@ export interface Dictionary {
   openSearchInNewTab: string;
   autoFocusSearch: string;
   showSearchBar: string;
+  zenModeLabel: string;
+  enterZenMode: string;
+  exitZenMode: string;
   pageTitleLabel: string;
   pageTitlePlaceholder: string;
   columnsLabel: string;
@@ -372,6 +375,9 @@ export const LOCALES: Record<Locale, Dictionary> = {
     openSearchInNewTab: '在新标签页中打开搜索结果',
     autoFocusSearch: '打开时自动聚焦搜索框',
     showSearchBar: '显示搜索框',
+    zenModeLabel: '简洁模式（仅保留时钟与搜索）',
+    enterZenMode: '简洁模式（双击空白处切换）',
+    exitZenMode: '退出简洁模式（双击空白处切换）',
     pageTitleLabel: '标签页标题',
     pageTitlePlaceholder: 'Cove',
     columnsLabel: '每行列数',
@@ -595,6 +601,9 @@ export const LOCALES: Record<Locale, Dictionary> = {
     openSearchInNewTab: 'Open search results in new tab',
     autoFocusSearch: 'Auto-focus search bar on open',
     showSearchBar: 'Show Search Bar',
+    zenModeLabel: 'Zen Mode (Clock & Search only)',
+    enterZenMode: 'Zen Mode (double-click blank area)',
+    exitZenMode: 'Exit Zen Mode (double-click blank area)',
     pageTitleLabel: 'Tab Title',
     pageTitlePlaceholder: 'Cove',
     columnsLabel: 'Columns',

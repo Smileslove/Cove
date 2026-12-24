@@ -141,6 +141,7 @@ export function CategoryColumn({
   return (
     <section
       ref={setSortableRef}
+      data-zen-ignore="true"
       style={cardInlineStyle}
       className={`group/col isolate flex flex-col transition-[padding,background-color,border-color,opacity] duration-200 ease-out ${surfaceClass} ${
         shouldStretch ? 'grow shrink-0' : ''
