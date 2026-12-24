@@ -14,9 +14,36 @@
 [![Browsers](https://img.shields.io/badge/Chrome_%7C_Edge_%7C_Arc_%7C_Firefox-supported-10b981?style=flat-square)](#installation)
 [![License](https://img.shields.io/badge/License-MIT-3b82f6?style=flat-square)](./LICENSE)
 
-[简体中文](./README.md) · **English** · [Installation](#installation) · [Changelog](./CHANGELOG.md) · [Issues](https://github.com/Smileslove/Cove/issues)
+[简体中文](./README.md) · **English** · [Screenshots](#screenshots) · [Installation](#installation) · [Changelog](./CHANGELOG.md) · [Issues](https://github.com/Smileslove/Cove/issues)
 
 </div>
+
+---
+
+## Screenshots
+
+<p align="center">
+  <img src="./docs/screenshots/hero-light.jpg" alt="Cove Light Aurora Home" width="100%" />
+</p>
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/screenshots/dark-calendar.jpg" alt="Dark Aurora & Lunar Holiday Calendar" />
+      <br /><sub>Dark Aurora Wallpaper · Lunar, Festivals & Statutory Holiday Calendar</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/screenshots/zen-mode.jpg" alt="Zen Mode" />
+      <br /><sub>Zen Mode · Double-click blank canvas to hide navigation</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <img src="./docs/screenshots/settings.jpg" alt="Settings Center & Clock Weight" width="76%" />
+      <br /><sub>Settings Center · Minimal Clock Weight (Light / Regular / Bold) & Live Preview</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -37,6 +64,7 @@ Many new-tab extensions grow bloated over time with forced sign-ins, news feeds,
 - **Multi-Space Organization**: Separate bookmarks by context (e.g., `Home`, `Work`, `Daily`) with a one-click switch between **Centered Pills** and a **Left Floating Rail**.
 - **Top Pinned Strip**: Each space includes an ungrouped quick-access strip with automatic short-name extraction, **Icon + Short Name / Icon Only** modes, and bidirectional drag-and-drop with categories below.
 - **Free Column Stacking & Smart Alignment**: Choose `Auto / 2 / 3 / 4` columns with automatic centering when you have fewer groups. Stack short categories vertically in one column or drop them into the right slot to form a new column. Switch between **Smart Align** (eliminates awkward bottom gaps while aligning similarly tall columns) and **Fit Content**. Tall categories scroll cleanly inside fixed headers, and collapsed groups tuck neatly into a bottom floating pill bar.
+- **One-Click Zen Mode**: Toggle via the top-right eye button, **double-clicking any blank canvas area**, or Settings. Hides spaces, pinned links, and categories while gliding the Clock + Search bar into optical vertical center (instant local bookmark search remains available), with state persisted across tabs.
 
 ### Visual Craft & Customization
 
@@ -45,7 +73,7 @@ Many new-tab extensions grow bloated over time with forced sign-ins, news feeds,
   - **36 Curated Gradients (Independent Day & Night Slots)**: Aurora Mesh, OKLCH Soft Light, and Dusk palettes, with separate day/night gradient slots, custom start/end colors and `0°–360°` angle, subtle film grain, zero-repaint GPU ambient motion, and automatic foreground contrast adaptation.
   - **Local HD Image Wallpapers**: Stored exclusively in local IndexedDB (zero sync quota cost) with adjustable blur, scrim dimming, and glass card opacity.
 - **Fine-Grained Appearance & Local Fonts**: Light / Dark / System mode, 10 curated accent colors + custom color picker, corner radius presets & `0–20px` slider, global font size scaling, and a font picker powered by `queryLocalFonts()` with automatic monospace (`Mono`) detection.
-- **5 Crafted Clocks & Popover Lunar Calendar**: **Minimal** (rolling digits), **Flip** (Braun/Fliqlo aesthetic), **Dot Matrix**, **Pixel** (custom LED color), and **Analog** (Swiss dial), all with optional independent clock typography. Click the date beneath the clock to open a lightweight calendar popover with week numbers and native `Intl` Chinese lunar dates.
+- **5 Crafted Clocks & Popover Holiday Calendar**: **Minimal** (rolling digits + **Light / Regular / Bold** numeral weight), **Flip** (Braun/Fliqlo aesthetic), **Borderless Dot Matrix**, **Pixel** (custom LED color), and **Analog** (Swiss dial), all with optional independent typography. Click the date beneath the clock to open a lightweight calendar popover with week numbers, native `Intl` lunar dates, traditional festivals, and offline 2025–2027 Chinese statutory holiday / makeup-workday badges in `zh-CN` mode.
 - **4-Tier Icon System**: Native offline Chrome `/_favicon/` → 86 curated animated **Kubai** icons & **Lucide** line icons → **Simple Icons** in official brand colors → clean monogram badge fallback.
 
 ### Search, Reading List & Quick Capture
@@ -104,7 +132,8 @@ When loading an unpacked extension, browsers tie the extension ID and local stor
 | --- | --- |
 | `Tab` (empty search bar) | Cycle through search engines |
 | `↑` / `↓` + `Enter` (while typing) | Jump directly to matched bookmarks or reading-list items |
-| Click date under clock | Toggle the lightweight calendar popover |
+| Double-click blank canvas / wallpaper | Toggle **Zen Mode** (Clock & Search only) |
+| Click date under clock | Toggle the calendar popover (with holidays & lunar info in `zh-CN`) |
 | Drag a category to the right dashed slot | Split into a new column (or stack vertically onto an existing column) |
 | Right-click on any page or link | Save to Cove bookmarks or add to Reading List |
 | `Esc` | Close active modal, drawer, or settings |
