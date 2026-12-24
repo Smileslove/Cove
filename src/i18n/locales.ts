@@ -43,6 +43,7 @@ export interface Dictionary {
   settingsSearch: string;
   settingsLayout: string;
   settingsData: string;
+  settingsAbout: string;
   navGeneral: string;
   navAppearance: string;
   navWallpaper: string;
@@ -50,6 +51,7 @@ export interface Dictionary {
   navClock: string;
   navSearch: string;
   navData: string;
+  navAbout: string;
   wallpaperDropHint: string;
   wallpaperEmptyTitle: string;
   setAsDefault: string;
@@ -57,6 +59,12 @@ export interface Dictionary {
   aboutOpenSource: string;
   openSourceDesc: string;
   visitGithub: string;
+  aboutTagline: string;
+  aboutRepoLabel: string;
+  aboutReleasesLabel: string;
+  aboutIssuesLabel: string;
+  aboutLicenseLabel: string;
+  aboutPrivacyNote: string;
   themeMode: string;
   themeSystem: string;
   themeLight: string;
@@ -260,6 +268,7 @@ export const LOCALES: Record<Locale, Dictionary> = {
     settingsSearch: '搜索引擎管理',
     settingsLayout: '页面布局',
     settingsData: '数据同步与备份',
+    settingsAbout: '关于 Cove',
     navGeneral: '通用',
     navAppearance: '外观',
     navWallpaper: '壁纸',
@@ -267,6 +276,7 @@ export const LOCALES: Record<Locale, Dictionary> = {
     navClock: '时钟',
     navSearch: '搜索',
     navData: '数据',
+    navAbout: '关于',
     wallpaperDropHint: '支持 JPG / PNG / WebP，点击选择本地高清图片',
     wallpaperEmptyTitle: '尚未设置自定义壁纸',
     setAsDefault: '设为默认',
@@ -274,6 +284,12 @@ export const LOCALES: Record<Locale, Dictionary> = {
     aboutOpenSource: `Cove v${APP_VERSION} · 纯净开源 · MIT License`,
     openSourceDesc: '纯净开源浏览器新标签页 · MIT License',
     visitGithub: '访问 GitHub 仓库',
+    aboutTagline: '纯净、克制、打开即走的开源浏览器新建标签页插件。',
+    aboutRepoLabel: 'GitHub 仓库',
+    aboutReleasesLabel: '版本与更新日志',
+    aboutIssuesLabel: '问题反馈与建议',
+    aboutLicenseLabel: '开源协议',
+    aboutPrivacyNote: '零账号 · 零埋点 · 数据仅保存在你的浏览器或自建同步空间',
     themeMode: '明暗模式',
     themeSystem: '跟随系统',
     themeLight: '浅色',
@@ -475,6 +491,7 @@ export const LOCALES: Record<Locale, Dictionary> = {
     settingsSearch: 'Search Engines',
     settingsLayout: 'Layout',
     settingsData: 'Sync & Backup',
+    settingsAbout: 'About Cove',
     navGeneral: 'General',
     navAppearance: 'Appearance',
     navWallpaper: 'Wallpaper',
@@ -482,6 +499,7 @@ export const LOCALES: Record<Locale, Dictionary> = {
     navClock: 'Clock',
     navSearch: 'Search',
     navData: 'Data',
+    navAbout: 'About',
     wallpaperDropHint: 'Supports JPG / PNG / WebP — stored locally in IndexedDB',
     wallpaperEmptyTitle: 'No custom wallpaper set',
     setAsDefault: 'Set default',
@@ -489,6 +507,12 @@ export const LOCALES: Record<Locale, Dictionary> = {
     aboutOpenSource: `Cove v${APP_VERSION} · Open Source · MIT License`,
     openSourceDesc: 'Open-source new tab launcher · MIT License',
     visitGithub: 'View on GitHub',
+    aboutTagline: 'A calm, minimalist, open-source browser new tab extension.',
+    aboutRepoLabel: 'GitHub Repository',
+    aboutReleasesLabel: 'Releases & Changelog',
+    aboutIssuesLabel: 'Issues & Feedback',
+    aboutLicenseLabel: 'License',
+    aboutPrivacyNote: 'No accounts · No telemetry · Data stays in your browser or own sync server',
     themeMode: 'Color Mode',
     themeSystem: 'System',
     themeLight: 'Light',

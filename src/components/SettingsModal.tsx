@@ -2,6 +2,7 @@ import type { KubaiIconComponent } from 'kubai-icons-react';
 import KubaiClock from 'kubai-icons-react/line/icons/clock';
 import KubaiDatabase from 'kubai-icons-react/line/icons/database';
 import KubaiImage from 'kubai-icons-react/line/icons/image';
+import KubaiInfo from 'kubai-icons-react/line/icons/info';
 import KubaiLayoutGrid from 'kubai-icons-react/line/icons/layout-grid';
 import KubaiPalette from 'kubai-icons-react/line/icons/palette';
 import KubaiSearch from 'kubai-icons-react/line/icons/search';
@@ -23,7 +24,13 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { APP_VERSION, GITHUB_REPO_URL } from '../constants/app';
+import {
+  APP_VERSION,
+  GITHUB_ISSUES_URL,
+  GITHUB_LICENSE_URL,
+  GITHUB_RELEASES_URL,
+  GITHUB_REPO_URL,
+} from '../constants/app';
 import {
   ACCENT_COLORS,
   CORNER_RADIUS_PRESETS,
@@ -86,7 +93,8 @@ type SettingsTab =
   | 'layout'
   | 'clock'
   | 'search'
-  | 'data';
+  | 'data'
+  | 'about';
 
 function Toggle({
   checked,
@@ -279,6 +287,7 @@ export function SettingsModal({
     { id: 'clock', label: t.navClock, icon: KubaiClock },
     { id: 'search', label: t.navSearch, icon: KubaiSearch },
     { id: 'data', label: t.navData, icon: KubaiDatabase },
+    { id: 'about', label: t.navAbout, icon: KubaiInfo },
   ];
 
   const handleWallpaperChange = async (
@@ -421,6 +430,7 @@ export function SettingsModal({
               {activeTab === 'clock' && t.settingsClock}
               {activeTab === 'search' && t.settingsSearch}
               {activeTab === 'data' && t.settingsData}
+              {activeTab === 'about' && t.settingsAbout}
             </h2>
             <button
               type="button"
@@ -561,100 +571,63 @@ export function SettingsModal({
           <div className="flex-1 overflow-y-auto px-5 py-4">
             {/* TAB 0: GENERAL */}
             {activeTab === 'general' && (
-              <div className="space-y-3.5">
-                <div className={cardGroupClass}>
-                  <div className={rowClass}>
-                    <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
-                      {t.language}
-                    </span>
-                    <Segmented<Locale>
-                      value={settings.locale}
-                      options={[
-                        { id: 'zh-CN', label: '简体中文' },
-                        { id: 'en-US', label: 'English' },
-                      ]}
-                      onChange={(v) => onUpdateSettings({ locale: v })}
-                    />
-                  </div>
-                  <div className={rowClass}>
-                    <span className="shrink-0 text-xs font-medium text-zinc-700 dark:text-zinc-200">
-                      {t.pageTitleLabel}
-                    </span>
-                    <input
-                      type="text"
-                      value={settings.pageTitle}
-                      onChange={(e) =>
-                        onUpdateSettings({ pageTitle: e.target.value })
-                      }
-                      placeholder={t.pageTitlePlaceholder}
-                      maxLength={40}
-                      className="w-44 rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-right text-xs text-zinc-800 placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
-                    />
-                  </div>
-                  <div className={rowClass}>
-                    <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
-                      {t.openInNewTab}
-                    </span>
-                    <Toggle
-                      checked={settings.openInNewTab}
-                      onChange={(v) => onUpdateSettings({ openInNewTab: v })}
-                    />
-                  </div>
-                  <div className={rowClass}>
-                    <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
-                      {t.openSearchInNewTab}
-                    </span>
-                    <Toggle
-                      checked={settings.openSearchInNewTab}
-                      onChange={(v) =>
-                        onUpdateSettings({ openSearchInNewTab: v })
-                      }
-                    />
-                  </div>
-                  <div className={rowClass}>
-                    <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
-                      {t.autoFocusSearch}
-                    </span>
-                    <Toggle
-                      checked={settings.autoFocusSearch}
-                      onChange={(v) => onUpdateSettings({ autoFocusSearch: v })}
-                    />
-                  </div>
+              <div className={cardGroupClass}>
+                <div className={rowClass}>
+                  <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                    {t.language}
+                  </span>
+                  <Segmented<Locale>
+                    value={settings.locale}
+                    options={[
+                      { id: 'zh-CN', label: '简体中文' },
+                      { id: 'en-US', label: 'English' },
+                    ]}
+                    onChange={(v) => onUpdateSettings({ locale: v })}
+                  />
                 </div>
-
-                {/* Open Source / GitHub Card */}
-                <div className="flex items-center justify-between gap-3 rounded-[var(--cove-radius-card)] border border-zinc-200/80 bg-zinc-50/40 px-3.5 py-2.5 dark:border-zinc-800 dark:bg-zinc-950/35">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <img
-                      src="./icons/cove.svg"
-                      alt="Cove"
-                      className="h-7 w-7 shrink-0 rounded-md"
-                    />
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                          Cove
-                        </span>
-                        <span className="rounded bg-zinc-200/70 px-1.5 py-0.5 font-mono text-[10px] leading-none text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
-                          v{APP_VERSION}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 truncate text-[11px] text-zinc-500 dark:text-zinc-400">
-                        {t.openSourceDesc}
-                      </p>
-                    </div>
-                  </div>
-                  <a
-                    href={GITHUB_REPO_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title={t.visitGithub}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--cove-radius-ctrl)] border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-400 hover:text-zinc-950 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-500 dark:hover:text-white"
-                  >
-                    <GitHubIcon className="h-3.5 w-3.5 shrink-0" />
-                    <span>GitHub</span>
-                    <ArrowUpRight className="h-3 w-3 opacity-60" />
-                  </a>
+                <div className={rowClass}>
+                  <span className="shrink-0 text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                    {t.pageTitleLabel}
+                  </span>
+                  <input
+                    type="text"
+                    value={settings.pageTitle}
+                    onChange={(e) =>
+                      onUpdateSettings({ pageTitle: e.target.value })
+                    }
+                    placeholder={t.pageTitlePlaceholder}
+                    maxLength={40}
+                    className="w-44 rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-right text-xs text-zinc-800 placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                  />
+                </div>
+                <div className={rowClass}>
+                  <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                    {t.openInNewTab}
+                  </span>
+                  <Toggle
+                    checked={settings.openInNewTab}
+                    onChange={(v) => onUpdateSettings({ openInNewTab: v })}
+                  />
+                </div>
+                <div className={rowClass}>
+                  <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                    {t.openSearchInNewTab}
+                  </span>
+                  <Toggle
+                    checked={settings.openSearchInNewTab}
+                    onChange={(v) =>
+                      onUpdateSettings({ openSearchInNewTab: v })
+                    }
+                  />
+                </div>
+                <div className={rowClass}>
+                  <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                    {t.autoFocusSearch}
+                  </span>
+                  <Toggle
+                    checked={settings.autoFocusSearch}
+                    onChange={(v) => onUpdateSettings({ autoFocusSearch: v })}
+                  />
                 </div>
               </div>
             )}
@@ -1935,22 +1908,95 @@ export function SettingsModal({
                     {t.resetDefaults}
                   </button>
                 </div>
+              </div>
+              );
+            })()}
 
-                <div className="flex items-center justify-center pt-1">
+            {/* TAB 7: ABOUT */}
+            {activeTab === 'about' && (
+              <div className="space-y-3.5">
+                {/* Brand Hero Card */}
+                <div className="flex items-center justify-between gap-4 rounded-[var(--cove-radius-card)] border border-zinc-200/80 bg-zinc-50/50 p-4 dark:border-zinc-800 dark:bg-zinc-950/40">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <img
+                      src="./icons/cove.svg"
+                      alt="Cove"
+                      className="h-10 w-10 shrink-0 rounded-xl shadow-xs"
+                    />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+                          Cove
+                        </span>
+                        <span className="rounded bg-zinc-200/75 px-1.5 py-0.5 font-mono text-[10px] font-medium leading-none text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+                          v{APP_VERSION}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                        {t.aboutTagline}
+                      </p>
+                    </div>
+                  </div>
                   <a
                     href={GITHUB_REPO_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                     title={t.visitGithub}
-                    className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 dark:text-zinc-500 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-200"
+                    className="cove-accent-solid inline-flex shrink-0 items-center gap-1.5 rounded-[var(--cove-radius-ctrl)] px-3 py-1.5 text-xs font-medium transition-opacity hover:opacity-90"
                   >
-                    <GitHubIcon className="h-3 w-3 shrink-0" />
-                    <span>{t.aboutOpenSource}</span>
+                    <GitHubIcon className="h-3.5 w-3.5 shrink-0" />
+                    <span>GitHub</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 opacity-75" />
                   </a>
                 </div>
+
+                {/* Open Source Links */}
+                <div className={`${cardGroupClass} overflow-hidden`}>
+                  {[
+                    {
+                      label: t.aboutRepoLabel,
+                      value: 'Smileslove/Cove',
+                      href: GITHUB_REPO_URL,
+                    },
+                    {
+                      label: t.aboutReleasesLabel,
+                      value: `v${APP_VERSION}`,
+                      href: GITHUB_RELEASES_URL,
+                    },
+                    {
+                      label: t.aboutIssuesLabel,
+                      value: 'GitHub Issues',
+                      href: GITHUB_ISSUES_URL,
+                    },
+                    {
+                      label: t.aboutLicenseLabel,
+                      value: 'MIT License',
+                      href: GITHUB_LICENSE_URL,
+                    },
+                  ].map((item) => (
+                    <a
+                      key={item.href}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`${rowClass} transition-colors hover:bg-zinc-100/75 dark:hover:bg-zinc-900/70`}
+                    >
+                      <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                        {item.label}
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-400 dark:text-zinc-500">
+                        <span>{item.value}</span>
+                        <ArrowUpRight className="h-3 w-3 opacity-70" />
+                      </span>
+                    </a>
+                  ))}
+                </div>
+
+                <p className="pt-1 text-center text-[11px] text-zinc-400 dark:text-zinc-500">
+                  {t.aboutPrivacyNote}
+                </p>
               </div>
-              );
-            })()}
+            )}
           </div>
         </div>
       </div>
