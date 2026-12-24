@@ -3,6 +3,11 @@
 All notable changes to **Cove** will be documented in this file.  
 Format follows [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) & [Semantic Versioning](https://semver.org/).
 
+## [0.5.3] - 2026-12-24
+
+### Added
+- **月历节日、节气与法定调休标注（纯离线）**：中文月历浮层新增公历节日、中国传统农历节日（含大小月精准除夕）及算法节气（清明、冬至）展示，并离线内置国务院办公厅 2025–2027 年法定节假日安排，在日期右上角提供克制的「休 / 班」微角标与淡色底纹，底部状态栏同步联动展示节日全称与假期/调休状态（零网络请求、零额外权限）。
+
 ## [0.5.2] - 2026-12-24
 
 ### Added

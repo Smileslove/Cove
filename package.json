@@ -1,6 +1,6 @@
 {
   "name": "cove-newtab",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "private": true,
   "type": "module",
   "description": "A calm, minimalist, open-source browser new tab extension.",
