@@ -1640,47 +1640,67 @@ export function SettingsModal({
                         />
                       </div>
 
-                      <div className={rowClass}>
-                        <span className="text-xs text-zinc-700 dark:text-zinc-300">
-                          {t.clockCustomFontToggle}
-                        </span>
-                        <Toggle
-                          checked={settings.clock.useCustomFont}
-                          onChange={(v) =>
-                            onUpdateSettings({
-                              clock: { ...settings.clock, useCustomFont: v },
-                            })
-                          }
-                        />
-                      </div>
+                      {(() => {
+                        const isGraphicClock =
+                          settings.clock.style === 'dot-matrix' ||
+                          settings.clock.style === 'pixel' ||
+                          settings.clock.style === 'analog';
+                        if (isGraphicClock && !settings.clock.showDate) {
+                          return null;
+                        }
+                        return (
+                          <>
+                            <div className={rowClass}>
+                              <span className="text-xs text-zinc-700 dark:text-zinc-300">
+                                {isGraphicClock
+                                  ? t.clockDateOnlyFontToggle
+                                  : t.clockCustomFontToggle}
+                              </span>
+                              <Toggle
+                                checked={settings.clock.useCustomFont}
+                                onChange={(v) =>
+                                  onUpdateSettings({
+                                    clock: {
+                                      ...settings.clock,
+                                      useCustomFont: v,
+                                    },
+                                  })
+                                }
+                              />
+                            </div>
 
-                      {settings.clock.useCustomFont && (
-                        <div className={rowClass}>
-                          <span className="text-xs text-zinc-700 dark:text-zinc-300">
-                            {t.clockCustomFontLabel}
-                          </span>
-                          <div className="w-56">
-                            <FontSelect
-                              fontPreset={settings.clock.fontPreset}
-                              customFont={settings.clock.customFont}
-                              placement="up"
-                              onChange={(patch) =>
-                                onUpdateSettings({
-                                  clock: {
-                                    ...settings.clock,
-                                    ...(patch.fontPreset !== undefined
-                                      ? { fontPreset: patch.fontPreset }
-                                      : {}),
-                                    ...(patch.customFont !== undefined
-                                      ? { customFont: patch.customFont }
-                                      : {}),
-                                  },
-                                })
-                              }
-                            />
-                          </div>
-                        </div>
-                      )}
+                            {settings.clock.useCustomFont && (
+                              <div className={rowClass}>
+                                <span className="text-xs text-zinc-700 dark:text-zinc-300">
+                                  {isGraphicClock
+                                    ? t.clockDateOnlyFontLabel
+                                    : t.clockCustomFontLabel}
+                                </span>
+                                <div className="w-56">
+                                  <FontSelect
+                                    fontPreset={settings.clock.fontPreset}
+                                    customFont={settings.clock.customFont}
+                                    placement="up"
+                                    onChange={(patch) =>
+                                      onUpdateSettings({
+                                        clock: {
+                                          ...settings.clock,
+                                          ...(patch.fontPreset !== undefined
+                                            ? { fontPreset: patch.fontPreset }
+                                            : {}),
+                                          ...(patch.customFont !== undefined
+                                            ? { customFont: patch.customFont }
+                                            : {}),
+                                        },
+                                      })
+                                    }
+                                  />
+                                </div>
+                              </div>
+                            )}
+                          </>
+                        );
+                      })()}
                     </>
                   )}
                 </div>

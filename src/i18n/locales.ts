@@ -125,6 +125,8 @@ export interface Dictionary {
   clockStyleAnalog: string;
   clockCustomFontToggle: string;
   clockCustomFontLabel: string;
+  clockDateOnlyFontToggle: string;
+  clockDateOnlyFontLabel: string;
   clockMatrixColorLabel: string;
   use24Hour: string;
   showDate: string;
@@ -336,6 +338,8 @@ export const LOCALES: Record<Locale, Dictionary> = {
     clockStyleAnalog: '表盘',
     clockCustomFontToggle: '时钟与日期使用独立字体',
     clockCustomFontLabel: '时钟字体',
+    clockDateOnlyFontToggle: '日期使用独立字体',
+    clockDateOnlyFontLabel: '日期字体',
     clockMatrixColorLabel: '矩阵亮灯颜色',
     use24Hour: '24 小时制',
     showDate: '显示日期',
@@ -545,6 +549,8 @@ export const LOCALES: Record<Locale, Dictionary> = {
     clockStyleAnalog: 'Analog',
     clockCustomFontToggle: 'Independent clock & date font',
     clockCustomFontLabel: 'Clock Font',
+    clockDateOnlyFontToggle: 'Independent date font',
+    clockDateOnlyFontLabel: 'Date Font',
     clockMatrixColorLabel: 'Matrix Accent Color',
     use24Hour: '24-Hour Time',
     showDate: 'Show Date',
