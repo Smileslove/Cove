@@ -45,6 +45,7 @@ import type {
   AppSettings,
   CardHeightMode,
   CardStyle,
+  ClockFontWeight,
   ClockStyle,
   CoveData,
   FontSizePreset,
@@ -1575,6 +1576,27 @@ export function SettingsModal({
                           }
                         />
                       </div>
+
+                      {settings.clock.style === 'minimal' && (
+                        <div className={rowClass}>
+                          <span className="text-xs text-zinc-700 dark:text-zinc-300">
+                            {t.clockFontWeightLabel}
+                          </span>
+                          <Segmented<ClockFontWeight>
+                            value={settings.clock.fontWeight ?? 'light'}
+                            options={[
+                              { id: 'light', label: t.clockFontWeightLight },
+                              { id: 'normal', label: t.clockFontWeightNormal },
+                              { id: 'bold', label: t.clockFontWeightBold },
+                            ]}
+                            onChange={(v) =>
+                              onUpdateSettings({
+                                clock: { ...settings.clock, fontWeight: v },
+                              })
+                            }
+                          />
+                        </div>
+                      )}
 
                       {(settings.clock.style === 'dot-matrix' ||
                         settings.clock.style === 'pixel') && (

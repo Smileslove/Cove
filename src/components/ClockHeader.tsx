@@ -254,7 +254,21 @@ export function ClockDisplay({
     }
 
     // Minimal Modern (Apple / Bonjourr inspired optical typography + rolling digits)
-    const minimalColonClass = `mx-[0.06em] -translate-y-[0.07em] font-extralight ${
+    const minimalWeight = clock.fontWeight ?? 'light';
+    const minimalDigitWeightClass =
+      minimalWeight === 'bold'
+        ? 'font-bold tracking-[-0.02em]'
+        : minimalWeight === 'normal'
+          ? 'font-normal tracking-[-0.025em]'
+          : 'font-light tracking-[-0.03em]';
+    const minimalColonWeightClass =
+      minimalWeight === 'bold'
+        ? 'font-semibold'
+        : minimalWeight === 'normal'
+          ? 'font-light'
+          : 'font-extralight';
+
+    const minimalColonClass = `mx-[0.06em] -translate-y-[0.07em] ${minimalColonWeightClass} ${
       hasWallpaper
         ? 'text-white/60'
         : 'text-zinc-400/85 dark:text-zinc-600'
@@ -271,7 +285,7 @@ export function ClockDisplay({
         }`}
       >
         <span
-          className={`inline-flex items-center font-light tracking-[-0.03em] ${
+          className={`inline-flex items-center ${minimalDigitWeightClass} ${
             size === 'sm'
               ? 'text-[34px]'
               : 'text-[56px] sm:text-[64px]'

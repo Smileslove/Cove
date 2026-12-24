@@ -19,6 +19,8 @@ export type FontPresetId = 'system' | 'sans' | 'mono' | 'serif' | 'rounded';
 
 export type ClockStyle = 'minimal' | 'flip' | 'dot-matrix' | 'pixel' | 'analog';
 
+export type ClockFontWeight = 'light' | 'normal' | 'bold';
+
 export type IconSpec =
   | { type: 'auto' }
   | { type: 'kubai'; name: string; color?: string }
@@ -98,6 +100,7 @@ export interface ClockConfig {
   useCustomFont: boolean;
   fontPreset: FontPresetId;
   customFont: string;
+  fontWeight?: ClockFontWeight;
   matrixColor?: string;
 }
 

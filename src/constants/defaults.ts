@@ -80,6 +80,7 @@ export function createDefaultData(): CoveData {
         useCustomFont: false,
         fontPreset: 'mono',
         customFont: '',
+        fontWeight: 'light',
       },
       wallpaper: {
         enabled: false,

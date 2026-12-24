@@ -90,6 +90,14 @@ export function normalizeCoveData(
     normalizedCornerRadius = 8;
   }
 
+  const rawClockWeight = partial.settings?.clock?.fontWeight;
+  const normalizedClockWeight =
+    rawClockWeight === 'light' ||
+    rawClockWeight === 'normal' ||
+    rawClockWeight === 'bold'
+      ? rawClockWeight
+      : defaults.settings.clock.fontWeight;
+
   const mergedSettings = {
     ...defaults.settings,
     ...(partial.settings ?? {}),
@@ -98,6 +106,7 @@ export function normalizeCoveData(
       ...defaults.settings.clock,
       ...(partial.settings?.clock ?? {}),
       style: normalizedClockStyle,
+      fontWeight: normalizedClockWeight,
     },
     wallpaper: {
       ...defaults.settings.wallpaper,
