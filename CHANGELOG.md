@@ -3,6 +3,19 @@
 All notable changes to **Cove** will be documented in this file.  
 Format follows [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) & [Semantic Versioning](https://semver.org/).
 
+## [0.5.2] - 2026-12-24
+
+### Added
+- **极简时钟数字字重调节**：在「设置 → 时钟」为极简时钟新增 **细 / 标准 / 粗**（`Light / Regular / Bold`）三档字重切换，搭配温润圆体、优雅衬线等独立字体可呈现更贴近 Apple 锁屏的数字观感。
+
+### Changed
+- **点阵 / 像素时钟视觉精修**：移除未亮灯的灰色底格与外框留白，让点阵和像素数字与任意纯色、渐变和图片壁纸自然融合；同步优化数字 `1`（3 列匀称底座）、`5`（抬升中横与圆润下弧）与 `7`（居中竖笔）的 `5×7` 字形比例。
+- **时钟字体设置交互优化**：切换至点阵、像素或表盘等图形时钟时，独立字体开关文案动态切换为「日期使用独立字体」，并在关闭日期显示时自动隐藏。
+
+### Fixed
+- **Manifest V3 CSP 内联脚本警告修复**：将 `index.html` 与 `popup.html` 中的 0ms 防闪烁主题启动脚本抽离为同源外链脚本（`boot-newtab.js` / `boot-popup.js`），彻底消除浏览器扩展加载时的 CSP 拦截警告，并确保首帧防闪烁真正生效。
+- **扩展图标白边修复**：从矢量源文件重新导出透明背景的 `16 / 48 / 128px` PNG 图标，消除工具栏圆角图标四周的白色边角。
+
 ## [0.5.1] - 2026-12-22
 
 ### Added
