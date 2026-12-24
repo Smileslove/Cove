@@ -177,7 +177,7 @@ export function NamedIconPicker({ value, onChange }: NamedIconPickerProps) {
       {/* Always-visible Palette Row: pick color first to preview all icons live */}
       <ColorPaletteRow value={activeColor} onChange={handleSelectColor} />
 
-      <div className="grid max-h-36 grid-cols-8 gap-1 overflow-y-auto pr-0.5">
+      <div className="grid h-36 content-start grid-cols-8 gap-1 overflow-y-auto pr-0.5">
         {pack === 'kubai' ? (
           filteredKubai.length > 0 ? (
             filteredKubai.map((entry) => {
@@ -208,7 +208,7 @@ export function NamedIconPicker({ value, onChange }: NamedIconPickerProps) {
               );
             })
           ) : (
-            <p className="col-span-8 py-4 text-center text-xs text-zinc-400">
+            <p className="col-span-8 flex h-32 items-center justify-center text-xs text-zinc-400">
               {t.noIconsFound}
             </p>
           )
@@ -244,7 +244,7 @@ export function NamedIconPicker({ value, onChange }: NamedIconPickerProps) {
             );
           })
         ) : (
-          <p className="col-span-8 py-4 text-center text-xs text-zinc-400">
+          <p className="col-span-8 flex h-32 items-center justify-center text-xs text-zinc-400">
             {t.noIconsFound}
           </p>
         )}
